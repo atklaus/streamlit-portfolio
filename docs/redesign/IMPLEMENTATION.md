@@ -25,6 +25,11 @@ telemetry accepts schedule/manual events; the older analytics trigger is disable
 Publishing `redesign/application-foundation` matches none of these push triggers.
 Do not open/merge a production change or dispatch a workflow for this handoff.
 
+GitHub recorded a failed run for the existing triggerless `analytics.yaml` during
+branch publication. The Actions jobs endpoint returned zero jobs, so no pipeline,
+publication or deployment job executed. This workflow file is unchanged from
+`master`; do not confuse that failure with a completed foundation verification run.
+
 ## Integrated baseline
 
 Discovery `8e2d6b9` and baseline `0a4beeb` are locally integrated into
