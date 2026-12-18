@@ -2,6 +2,29 @@
 
 December 17, 2026. Production has not changed.
 
+## Resume in another workspace
+
+Use the GitHub branch `redesign/application-foundation`. This handoff includes the
+discovery documentation, baseline fixes and foundation source. Resume dependency
+installation and runtime/browser verification below; do not repeat discovery.
+The local checkpoint IDs recorded here identify the original implementation work.
+If GitHub publication recreates commit metadata through the connected service,
+use the published branch head as the handoff revision; its file tree must match
+the local source exactly.
+
+Local virtual environments, `node_modules`, package caches, temporary previews and
+credentials are excluded. There is intentionally no npm lockfile or generated API
+contract until normal installation and export succeed in the receiving workspace.
+
+## Branch publication safety
+
+The default branch's four workflow files were checked before handoff. CI and Fly
+deployment accept pushes to `master`; the Fly job also explicitly requires that
+ref and event. Analytics accepts pushes only to `main` or `master`. Nightly
+telemetry accepts schedule/manual events; the older analytics trigger is disabled.
+Publishing `redesign/application-foundation` matches none of these push triggers.
+Do not open/merge a production change or dispatch a workflow for this handoff.
+
 ## Integrated baseline
 
 Discovery `8e2d6b9` and baseline `0a4beeb` are locally integrated into
