@@ -12,8 +12,10 @@
     "test": "node scripts/test.mjs",
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .prerender && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "verify": "npm run typecheck && npm test && npm run build",
-    "test:browser": "playwright test"
+    "verify": "npm run contracts:check && npm run typecheck && npm test && npm run build",
+    "test:browser": "playwright test",
+    "contracts": "openapi-typescript ../contracts/openapi.json -o src/api/openapi.generated.ts",
+    "contracts:check": "openapi-typescript ../contracts/openapi.json -o src/api/openapi.generated.ts --check"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -25,6 +27,7 @@
     "@types/node": "20.14.0",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
+    "openapi-typescript": "^7.10.1",
     "typescript": "5.5.3",
     "vite": "6.4.1"
   }

@@ -40,7 +40,8 @@ def _merge_into(canonical: Document, incoming: Document) -> None:
     canonical.references.extend(incoming.references)
 
 
-def merge_documents(documents: List[Document]) -> Tuple[List[Document], List[DocumentMapping]]:
+def merge_documents(documents: List[Document], *, doc_merge_threshold: int | None = None) -> Tuple[List[Document], List[DocumentMapping]]:
+    doc_merge_threshold = config.doc_merge_threshold if doc_merge_threshold is None else doc_merge_threshold
     canonical_docs: List[Document] = []
     mappings: List[DocumentMapping] = []
 
@@ -93,7 +94,7 @@ def merge_documents(documents: List[Document]) -> Tuple[List[Document], List[Doc
                 best_score = score
                 best_idx = idx
 
-        if best_idx is not None and best_score >= config.doc_merge_threshold:
+        if best_idx is not None and best_score >= doc_merge_threshold:
             _merge_into(canonical_docs[best_idx], doc)
             mappings.append(
                 DocumentMapping(

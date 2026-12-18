@@ -25,7 +25,7 @@ Updated December 17, 2026 to reflect the accepted scope. This backlog and
 | F05 | P1 | Blocked | Isolated preview deployment with no production bindings/domain. Private Site registered, not deployed; source Git host cannot be resolved. Temporary React component snapshot is a local review artifact, not a Vite bundle. |
 | F06 | P1 | Source review fixes applied | Reviewer corrections for route normalization, theme initialization, keyboard order, ARIA labels and verifier environments are applied. Complete runtime/build review before integration. |
 
-## Next: Open Data & AI Stack explorer
+## Open Data & AI Stack explorer (implemented)
 
 | ID | Priority | Work | Acceptance |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Updated December 17, 2026 to reflect the accepted scope. This backlog and
 | S02 | P1 | Architecture and inspector | Lazy-loaded graph, keyboard/list alternative, URL selection, mobile inspector and meaningful alternatives/tradeoffs. |
 | S03 | P1 | Verify claims | Distinguish conceptual/runnable profiles, licenses, managed-service costs and operating effort. |
 
-## Then: Platform case study and lineage
+## Platform case study and lineage (source snapshot implemented)
 
 | ID | Priority | Work | Acceptance |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Updated December 17, 2026 to reflect the accepted scope. This backlog and
 | A01 | P1 | Pipeline evidence | Resolve workflow ownership and actual raw -> transform -> publication -> consumer behavior before claiming health. Do not blindly re-enable schedules. |
 | A02 | P2 | Quality evidence | Replace or remove placeholder GX checkpoint after validating dbt coverage; never show green for checks that did not run. |
 
-## Then: Reference Cleaner
+## Reference Cleaner (bounded workflow implemented)
 
 | ID | Priority | Work | Acceptance |
 | --- | --- | --- | --- |
@@ -64,3 +64,17 @@ Updated December 17, 2026 to reflect the accepted scope. This backlog and
 | T02 | P2 | Telemetry | Preserve fields/partitions, prevent duplicate events, keep uploads out of logs and require authorization for admin queries. |
 | R02 | Release gate | Public ownership/routing transfer | Move all five shared assets together; finite legacy mapping, true 404s, caching, `/app` upload/WebSocket/health and canonicals verified. |
 | R03 | Release gate | Cutover/rollback | Reviewed deployment and prior-release selection rehearsed, then final production approval. |
+
+
+## Current status correction
+
+The historical F01–F06 environment-blocker wording above is superseded by the
+current verification entry in IMPLEMENTATION.md. Local runtime F01–F04 pass;
+F05 private hosted preview and F06 independent release review remain open.
+S01–S03 are implemented as curated, conceptual profiles with source links, not
+an exhaustive runtime compatibility engine. P01–P02 implement a parsed,
+allowlisted source snapshot; deployed pipeline evidence (A01–A02) remains open.
+B01–B03 implement the new bounded API workflow, tested sample/upload/review/export;
+advanced legacy controls and legacy-global configuration cleanup are still open.
+X01 implements browser Life, Happy Prime and a simplified seeded ellipse demo.
+C01 includes the first essay. N01–N02, L01, T01–T02, R02–R03 remain open.

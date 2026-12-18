@@ -44,9 +44,12 @@ def main() -> int:
         commands.append(["npm", "--prefix", "web", "run", "verify"])
         if args.browser:
             commands.append(["npm", "--prefix", "web", "run", "test:browser"])
+    command_env = os.environ.copy()
+    if args.browser and not args.legacy_only and not args.python_only:
+        command_env["DATABUILDS_API_PYTHON"] = api_python
     for command in commands:
         print("Running: " + " ".join(command), flush=True)
-        result = subprocess.run(command, cwd=ROOT)
+        result = subprocess.run(command, cwd=ROOT, env=command_env)
         if result.returncode:
             return result.returncode
     return 0

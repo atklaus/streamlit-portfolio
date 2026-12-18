@@ -1,6 +1,285 @@
 {
   "components": {
     "schemas": {
+      "CleanerArtifact": {
+        "properties": {
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "text"
+        ],
+        "title": "CleanerArtifact",
+        "type": "object"
+      },
+      "CleanerExportRequest": {
+        "properties": {
+          "approved": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Approved",
+            "type": "array"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/CleanerFile"
+            },
+            "maxItems": 5,
+            "title": "Files",
+            "type": "array"
+          },
+          "mode": {
+            "default": "clean",
+            "enum": [
+              "clean",
+              "merge"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "operation_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/CleanerOptions"
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scopus",
+                  "wos",
+                  "both"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample"
+          }
+        },
+        "required": [
+          "operation_id",
+          "approved"
+        ],
+        "title": "CleanerExportRequest",
+        "type": "object"
+      },
+      "CleanerFile": {
+        "properties": {
+          "content": {
+            "maxLength": 2796204,
+            "title": "Content",
+            "type": "string"
+          },
+          "suffix": {
+            "enum": [
+              ".csv",
+              ".txt"
+            ],
+            "title": "Suffix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suffix",
+          "content"
+        ],
+        "title": "CleanerFile",
+        "type": "object"
+      },
+      "CleanerOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_merge_threshold": {
+            "default": 90,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Auto Merge Threshold",
+            "type": "integer"
+          },
+          "doc_merge_threshold": {
+            "default": 90,
+            "maximum": 100.0,
+            "minimum": 50.0,
+            "title": "Doc Merge Threshold",
+            "type": "integer"
+          },
+          "max_candidates_per_ref": {
+            "default": 50,
+            "maximum": 50.0,
+            "minimum": 5.0,
+            "title": "Max Candidates Per Ref",
+            "type": "integer"
+          },
+          "review_threshold": {
+            "default": 88,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Review Threshold",
+            "type": "integer"
+          }
+        },
+        "title": "CleanerOptions",
+        "type": "object"
+      },
+      "CleanerPair": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "raw_reference_a": {
+            "title": "Raw Reference A",
+            "type": "string"
+          },
+          "raw_reference_b": {
+            "title": "Raw Reference B",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "raw_reference_a",
+          "raw_reference_b",
+          "confidence"
+        ],
+        "title": "CleanerPair",
+        "type": "object"
+      },
+      "CleanerRequest": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/CleanerFile"
+            },
+            "maxItems": 5,
+            "title": "Files",
+            "type": "array"
+          },
+          "mode": {
+            "default": "clean",
+            "enum": [
+              "clean",
+              "merge"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/CleanerOptions"
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scopus",
+                  "wos",
+                  "both"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample"
+          }
+        },
+        "title": "CleanerRequest",
+        "type": "object"
+      },
+      "CleanerResult": {
+        "properties": {
+          "exports": {
+            "items": {
+              "$ref": "#/components/schemas/CleanerArtifact"
+            },
+            "title": "Exports",
+            "type": "array"
+          },
+          "operation_id": {
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/CleanerPair"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CleanerSummary"
+          }
+        },
+        "required": [
+          "operation_id",
+          "summary",
+          "pairs",
+          "exports"
+        ],
+        "title": "CleanerResult",
+        "type": "object"
+      },
+      "CleanerSummary": {
+        "properties": {
+          "clusters": {
+            "title": "Clusters",
+            "type": "integer"
+          },
+          "documents": {
+            "title": "Documents",
+            "type": "integer"
+          },
+          "review_pairs": {
+            "title": "Review Pairs",
+            "type": "integer"
+          },
+          "unique_references": {
+            "title": "Unique References",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "documents",
+          "unique_references",
+          "clusters",
+          "review_pairs"
+        ],
+        "title": "CleanerSummary",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthResponse": {
         "additionalProperties": false,
         "properties": {
@@ -24,6 +303,39 @@
         },
         "title": "HealthResponse",
         "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
       }
     }
   },
@@ -33,6 +345,88 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/cleaner/analyze": {
+      "post": {
+        "operationId": "analyze_references",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analyze References",
+        "tags": [
+          "reference-cleaner"
+        ]
+      }
+    },
+    "/api/v1/cleaner/export": {
+      "post": {
+        "operationId": "export_references",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanerExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanerResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export References",
+        "tags": [
+          "reference-cleaner"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Liveness only; makes no assertions about data freshness or model availability.",

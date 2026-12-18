@@ -45,7 +45,7 @@ export function Layout({ children, pathname }: { children: ReactNode; pathname: 
     <header className="site-header" onKeyDown={event => { if (menuOpen && event.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus(); } }}><div className="shell header-inner">
       <a href="/" className="brand" aria-label="DataBuilds home"><span className="brand-mark" aria-hidden="true"><i/><i/><i/><i/></span>databuilds<span className="brand-period">.</span></a>
       <div className="header-controls"><button ref={menuButton} type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="main-navigation" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}><span/><span/></button><nav id="main-navigation" aria-label="Main navigation" className={menuOpen ? 'main-navigation is-open' : 'main-navigation'} onKeyDown={event => { if (event.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus(); } }}>
-        {navigation.map(item => <a key={item.path} href={item.path} aria-current={pathname === item.path ? "page" : undefined} className={pathname === item.path ? "active" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
+        {navigation.map(item => <a key={item.path} href={item.path} aria-current={pathname === item.path ? "page" : undefined} className={pathname === item.path || pathname.startsWith(item.path + "/") ? "active" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
       </nav><ThemePicker/></div>
     </div></header>
     <main id="main" className="shell" tabIndex={-1}>{children}</main>

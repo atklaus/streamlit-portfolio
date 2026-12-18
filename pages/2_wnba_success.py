@@ -18,6 +18,7 @@ import datetime
 import html as html_lib
 import numpy as np
 from shared.telemetry import page_guard, track_submission
+from projects.wnba_success.probability import positive_probability
 
 
 with page_guard(os.path.basename(__file__)):
@@ -1163,20 +1164,6 @@ with page_guard(os.path.basename(__file__)):
 
         return search_dict, predict_clicked
 
-    def _safe_probability(model, model_input):
-        if hasattr(model, "predict_proba"):
-            try:
-                return float(model.predict_proba(model_input)[0, 1])
-            except Exception:
-                pass
-        if hasattr(model, "decision_function"):
-            try:
-                score = float(model.decision_function(model_input)[0])
-                return float(1.0 / (1.0 + np.exp(-score)))
-            except Exception:
-                pass
-        return None
-
     def run_prediction(search_dict):
         with st.spinner("Running model..."):
             log_mem("wnba_predict:before_data")
@@ -1195,9 +1182,7 @@ with page_guard(os.path.basename(__file__)):
                 return None
 
             predicted_value = int(model.predict(model_input)[0])
-            probability = _safe_probability(model, model_input)
-            if probability is None:
-                probability = 0.65 if predicted_value == 1 else 0.35
+            probability = positive_probability(model, model_input)
 
             attribution = get_player_feature_contributions(model, model_input, top_n=8)
             if attribution is None:
@@ -1221,8 +1206,8 @@ with page_guard(os.path.basename(__file__)):
                 "player_name": str(base_df["player_name"].iloc[0]),
                 "inputs": search_dict.copy(),
                 "predicted_value": predicted_value,
-                "probability": float(probability),
-                "confidence_band": _confidence_band(float(probability)),
+                "probability": probability,
+                "confidence_band": _confidence_band(probability) if probability is not None else "Unavailable",
                 "display_df": display_df,
                 "display_cols": display_cols,
                 "attribution": attribution,
@@ -1247,14 +1232,17 @@ with page_guard(os.path.basename(__file__)):
     def render_prediction(result):
         with _card_container():
             st.markdown("### Prediction")
-            st.markdown(
-                f"## Estimated Elite Impact Likelihood: {result['probability']:.0%}"
-            )
-            st.progress(int(max(0.0, min(1.0, result["probability"])) * 100))
+            if result["probability"] is None:
+                st.warning("The classifier returned a label, but a probability is unavailable.")
+            else:
+                st.markdown(
+                    f"## Estimated Elite Impact Likelihood: {result['probability']:.0%}"
+                )
+                st.progress(int(max(0.0, min(1.0, result["probability"])) * 100))
 
             pcol1, pcol2, pcol3 = st.columns([1, 1, 2])
             pcol1.metric("Player", result["player_name"])
-            pcol2.metric("Confidence band", result["confidence_band"])
+            pcol2.metric("Likelihood band", result["confidence_band"])
             pcol3.metric(
                 "Elite label",
                 "Elite Tier" if result["predicted_value"] == 1 else "Not Elite Tier",

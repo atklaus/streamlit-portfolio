@@ -2,3 +2,5 @@ fastapi==0.119.0
 pydantic==2.11.10
 starlette==0.48.0
 uvicorn==0.37.0
+pandas==2.3.3
+rapidfuzz==3.14.3

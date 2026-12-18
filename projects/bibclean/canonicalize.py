@@ -55,7 +55,11 @@ def canonicalize_references(
     auto_merge_threshold: int | None = None,
     review_threshold: int | None = None,
     return_review_pairs: bool = False,
+    max_candidates_per_ref: int | None = None,
 ) -> Tuple[pd.DataFrame, Dict, Dict[str, str]] | Tuple[pd.DataFrame, Dict, Dict[str, str], pd.DataFrame]:
+    auto_merge_threshold = config.auto_merge_threshold if auto_merge_threshold is None else auto_merge_threshold
+    review_threshold = config.review_threshold if review_threshold is None else review_threshold
+    max_candidates_per_ref = config.max_candidates_per_ref if max_candidates_per_ref is None else max_candidates_per_ref
     raw_list = [r.strip() for r in raw_references if r and str(r).strip()]
     if not raw_list:
         mapping_df = pd.DataFrame(
@@ -74,9 +78,9 @@ def canonicalize_references(
             "auto_merged_clusters": 0,
             "manual_review_count": 0,
             "thresholds": {
-                "auto_merge_threshold": auto_merge_threshold or config.auto_merge_threshold,
-                "review_threshold": review_threshold or config.review_threshold,
-                "max_candidates_per_ref": config.max_candidates_per_ref,
+                "auto_merge_threshold": auto_merge_threshold,
+                "review_threshold": review_threshold,
+                "max_candidates_per_ref": max_candidates_per_ref,
             },
         }
         if return_review_pairs:
@@ -90,8 +94,6 @@ def canonicalize_references(
             return mapping_df, summary, {}, review_pairs_df
         return mapping_df, summary, {}
     unique_raws = sorted(set(raw_list))
-    auto_merge_threshold = auto_merge_threshold or config.auto_merge_threshold
-    review_threshold = review_threshold or config.review_threshold
 
     refs: List[Reference] = [_build_reference(raw) for raw in unique_raws]
     index_by_raw = {ref.raw: idx for idx, ref in enumerate(refs)}
@@ -109,7 +111,7 @@ def canonicalize_references(
     for indices in blocks.values():
         indices.sort(key=lambda i: refs[i].raw)
         for offset, i in enumerate(indices):
-            compare_to = indices[offset + 1 : offset + 1 + config.max_candidates_per_ref]
+            compare_to = indices[offset + 1 : offset + 1 + max_candidates_per_ref]
             for j in compare_to:
                 confidence, reason = score_pair(refs[i], refs[j])
                 if confidence > best_score[i]:
@@ -202,7 +204,7 @@ def canonicalize_references(
         "thresholds": {
             "auto_merge_threshold": auto_merge_threshold,
             "review_threshold": review_threshold,
-            "max_candidates_per_ref": config.max_candidates_per_ref,
+            "max_candidates_per_ref": max_candidates_per_ref,
         },
         "review_pair_count": len(review_pairs),
     }

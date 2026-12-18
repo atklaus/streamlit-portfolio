@@ -31,14 +31,20 @@ Prepared on `redesign/application-foundation`:
 - Unified verification coordinates legacy Python, an independent API interpreter
   and web checks. No new infrastructure service is introduced.
 
-**Foundation is not yet accepted as complete.** Adam reported normal npm install,
-TypeScript, all 12 frontend tests, Vite build, Python 3.11/API tests, contract
-generation and HTTP checks for all six routes passing in another workspace at
-`670ec8e`. Generated lockfiles/contracts were not pushed. Browser QA, supported
-locked legacy regressions, final CI/unified verification, independent runtime
-review and an isolated preview remain required. This conversation still has
-registry DNS and localhost restrictions; resume those checks in the verified
-workspace. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the evidence boundary.
+**Foundation runtime checks pass in the current workspace.** The normal lockfile,
+contract export, supported legacy and API checks, type checks, Vite build and
+real browser QA are verified. Isolated hosted preview and independent release
+review remain outstanding.
+
+## Current implementation status
+
+The earlier sandbox blocker is resolved for local development in the current
+workspace. Foundation runtime verification, Stack, the sanitized dbt-source
+Platform explorer and first Notes essay are implemented. A bounded full-stack
+Reference Cleaner and browser-native Lab are also implemented. Existing Streamlit
+destinations remain accessible for advanced workflows and unmigrated models.
+The owner-only hosted preview remains blocked; no production cutover has occurred.
+See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the exact verification evidence.
 
 ## Major deliverables after the foundation
 

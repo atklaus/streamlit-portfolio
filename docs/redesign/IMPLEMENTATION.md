@@ -175,3 +175,54 @@ or runtime data are included. Notes contains the first essay, Better data is an 
 strategy. Unified verification passed 24 Python, 2 API, 13 frontend and 9 real
 browser tests on all seven editorial routes. The owner-private Site remains
 unpublished: source preparation failed even with the installed trust bundle.
+
+## Reference Cleaner and Lab increment
+
+The React Cleaner supports Scopus CSV, WoS TXT, combined exports, predefined
+samples, explicit numeric thresholds (including zero), manually approved candidate
+pairs, and download of cleaned files, mapping CSVs, reviewed pairs and summary.
+The independent FastAPI runtime uses the existing parsing and matching code. The
+new stateless service takes immutable run options with no writes to module-global
+configuration; it owns temporary file cleanup, bounds request size, documents,
+references, candidate lists and concurrent operations. Export recomputes against
+the exact same inputs and options, validated by an operation fingerprint. The old
+Streamlit page and its advanced controls remain available until complete parity.
+No new data store, account model or model-serving dependency was introduced.
+OpenAPI and generated TypeScript contracts are drift-checked in verification.
+
+The three Lab experiments run in React without API infrastructure: Conway's Life
+(toroidal boundaries), Happy Prime (correct handling of 1 and invalid inputs), and
+a deterministic Monte Carlo overlap of congruent ellipses. The latter deliberately
+uses a seeded numerical PRNG and simpler geometry than the original War and Peace
+generator; the original remains linked. All existing Streamlit routes stay intact.
+
+### Run the branch locally
+
+Install the frontend from its lockfile and the API in its own Python 3.11 environment:
+
+```
+cd web && npm ci && npm run build && cd ..
+python3.11 -m venv api/.venv
+api/.venv/bin/python -m pip install -r api/requirements-dev.txt
+api/.venv/bin/python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second shell, run `npm --prefix web run preview` and open
+`http://127.0.0.1:4173`. The preview proxy forwards API requests. Use
+`npm --prefix web exec playwright install chromium` before browser verification.
+Run the unified verifier in the supported legacy environment with `--browser`;
+it launches both Vite preview and the API. No production services are used.
+
+Remaining: full advanced Cleaner options/legacy UI config isolation, WNBA
+model-correct API and evaluation, full landscape inference migration with
+resource/coverage validation, original ellipse feature parity where useful,
+isolated hosted preview, independent review, and production routing/rollback.
+
+Final local verification for the Cleaner/Lab increment: 24 legacy/source tests,
+7 API tests, 17 frontend checks, 12 Chromium browser tests over eight routes,
+TypeScript/OpenAPI drift and production Vite build all passed. Desktop Home,
+Stack, Platform and Cleaner plus dark mobile Stack were visually reviewed.
+The WNBA legacy page also no longer synthesizes a probability or converts an
+uncalibrated decision score into one; two targeted checks confirm positive-class
+ordering and unavailable/invalid probability handling. This is a narrow
+correctness improvement, not the WNBA migration/evaluation.

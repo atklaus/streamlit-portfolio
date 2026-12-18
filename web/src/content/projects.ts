@@ -32,7 +32,7 @@ export const navigation = [
 ] as const;
 
 export const routeTitles: Record<string, string> = {
-  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/stack': 'Stack',
+  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/work/reference-cleaner': 'Reference Cleaner', '/stack': 'Stack',
   '/notes': 'Notes', '/lab': 'Lab', '/about': 'About',
 };
 
