@@ -31,11 +31,14 @@ Prepared on `redesign/application-foundation`:
 - Unified verification coordinates legacy Python, an independent API interpreter
   and web checks. No new infrastructure service is introduced.
 
-**Foundation is not yet accepted as complete.** Component type checks and 12 web
-rendering/safety tests pass; full Vite installation/build, API execution, generated
-contract verification, browser QA and isolated deployment are blocked by the host.
-The user changed access settings, but a subsequent check still found registry DNS
-failures and denied localhost binding. See [IMPLEMENTATION.md](IMPLEMENTATION.md).
+**Foundation is not yet accepted as complete.** Adam reported normal npm install,
+TypeScript, all 12 frontend tests, Vite build, Python 3.11/API tests, contract
+generation and HTTP checks for all six routes passing in another workspace at
+`670ec8e`. Generated lockfiles/contracts were not pushed. Browser QA, supported
+locked legacy regressions, final CI/unified verification, independent runtime
+review and an isolated preview remain required. This conversation still has
+registry DNS and localhost restrictions; resume those checks in the verified
+workspace. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the evidence boundary.
 
 ## Major deliverables after the foundation
 

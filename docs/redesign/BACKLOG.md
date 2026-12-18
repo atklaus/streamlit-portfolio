@@ -18,10 +18,10 @@ Updated December 17, 2026 to reflect the accepted scope. This backlog and
 
 | ID | Priority | Status | Acceptance |
 | --- | --- | --- | --- |
-| F01 | P1 | Source prepared; install/build blocked | Install/lock React, TypeScript, Vite and Router normally; full typecheck/build pass. Do not hand-author a fake lockfile or replace Vite to claim a build. |
+| F01 | P1 | External install/typecheck/build reported passing at `670ec8e` | Regenerate and commit the normal npm lockfile in the working workspace. Do not hand-author a fake lockfile or replace Vite to claim a build. |
 | F02 | P1 | Source/type/SSR checks pass; browser QA blocked | Tokens, responsive navigation, theme persistence/system preference, prototype-based homepage. Verify 375/768/1440px, hydration, keyboard interactions, theme changes and reduced motion in the real browser. |
-| F03 | P1 | API source prepared; runtime blocked | Independent API environment; typed health operation; generate OpenAPI and TS type, run ASGI tests and contract drift check. No speculative project endpoints. |
-| F04 | P1 | Partly verified | Unified command runs legacy, independent API and web checks. Legacy: 21 pass. Pure UI type checks and 12 web rendering/safety tests pass with cached tooling. |
+| F03 | P1 | Both API tests and contract generation externally reported passing | Regenerate/commit OpenAPI and TS type, then run contract drift check. Keep the API environment independent; no speculative project endpoints. |
+| F04 | P1 | Partly verified | Unified command runs supported locked legacy, independent API and web checks. Legacy: 21 pass on unsupported Python locally. External workspace reports Python 3.11, 12 web tests, Vite/API checks and HTTP for six routes passing. Full supported legacy verification and final CI remain open. |
 | F05 | P1 | Blocked | Isolated preview deployment with no production bindings/domain. Private Site registered, not deployed; source Git host cannot be resolved. Temporary React component snapshot is a local review artifact, not a Vite bundle. |
 | F06 | P1 | Source review fixes applied | Reviewer corrections for route normalization, theme initialization, keyboard order, ARIA labels and verifier environments are applied. Complete runtime/build review before integration. |
 

@@ -16,6 +16,33 @@ Local virtual environments, `node_modules`, package caches, temporary previews a
 credentials are excluded. There is intentionally no npm lockfile or generated API
 contract until normal installation and export succeed in the receiving workspace.
 
+## Independent verification reported after handoff
+
+Adam reported successful verification in another workspace at GitHub commit
+`670ec8edd87aa718804535df5e512e50f26c32a0`:
+
+- Normal npm installation, TypeScript checks, all 12 frontend tests and the Vite
+  production build passed.
+- Python 3.11 installation, both API tests and API contract generation passed.
+- Local HTTP requests succeeded for all six editorial routes.
+
+These are reported results from that workspace, not new checks performed in this
+restricted session. The generated npm lockfile and API contracts were not pushed.
+Regenerate and commit those normally in the working workspace. Do not repeat
+discovery or rebuild the existing foundation.
+
+Remaining foundation acceptance: desktop/tablet/mobile browser review, hydration,
+keyboard navigation, theme persistence, supported locked legacy regression tests,
+final CI/unified verification, independent runtime review and an isolated preview.
+Then continue Stack, Platform, Cleaner, remaining migrations, essays and release
+readiness in the roadmap order. Production cutover still requires explicit approval.
+
+This conversation's execution session was checked again after the expanded request:
+npm/PyPI/GitHub shell DNS still fails, localhost binding is denied, and Python 3.11
+is not on its PATH. The working workspace's access has not transferred to this
+session. Resume execution in that workspace; the GitHub source branch is the shared
+handoff. Do not bypass the current session's permission controls.
+
 ## Branch publication safety
 
 The default branch's four workflow files were checked before handoff. CI and Fly
@@ -75,9 +102,10 @@ settings, but a subsequent normal check still found `ENOTFOUND` for npm/PyPI and
 because sandbox approvals and permission requests are disabled. No workaround
 should bypass those controls.
 
-Full Vite build/Router checks, API execution, generated-contract drift check,
-hydration, browser accessibility and responsive QA remain unverified. No fake npm
-lockfile or replacement Vite implementation has been committed.
+Vite build/type checks, API execution and contract generation passed in the other
+workspace as reported above. Browser hydration, accessibility/responsive QA,
+committed generated files and the full supported verification gate remain open.
+No fake npm lockfile or replacement Vite implementation has been committed.
 
 A self-contained HTML snapshot was generated from the actual React components and
 cached React runtime, with a review-only hash-navigation adapter. It is not the
