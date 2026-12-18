@@ -25,10 +25,10 @@ jobs:
           poetry run python -m pip install pytest
       - name: Import checks
         run: |
-          poetry run python -m compileall app pages projects shared
+          poetry run python -m compileall -q app.py app pages projects shared lib scripts analytics/pipelines
       - name: Run tests
         run: |
-          poetry run pytest projects/bibclean/tests
+          poetry run pytest -q tests projects/bibclean/tests
 
   deploy:
     # Deploy only on pushes to master, never on PRs.

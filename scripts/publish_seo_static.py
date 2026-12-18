@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 from pathlib import Path
@@ -70,10 +71,17 @@ def _build_client():
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Explicit legacy site asset release. Defaults to a dry run.")
+    parser.add_argument("--publish", action="store_true", help="Write the five site-owned assets to R2.")
+    args = parser.parse_args(argv)
     try:
-        bucket = _require_env("R2_BUCKET")
         payloads = _load_files()
+        if not args.publish:
+            for key, body, content_type in payloads:
+                print(f"Dry run: {key} ({len(body)} bytes, {content_type})")
+            return 0
+        bucket = _require_env("R2_BUCKET")
         client = _build_client()
         for key, body, content_type in payloads:
             client.put_object(

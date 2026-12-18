@@ -33,7 +33,8 @@ def _parse_models(values: list[str]) -> list[str]:
 
 
 def _quote_ident(part: str) -> str:
-    return f'"{part.replace("\"", "\"\"")}"'
+    escaped = part.replace('"', '""')
+    return f'"{escaped}"'
 
 
 def _qualified_model(name: str) -> str:

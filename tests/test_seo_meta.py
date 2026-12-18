@@ -56,6 +56,7 @@ def test_apply_page_meta_passes_absolute_social_image_url(monkeypatch):
         app_name="DataBuilds.dev",
         site_url="https://databuilds.dev",
         social_image_url="/static/images/ads_logo.png",
+        app_base_path="/app",
     )
     page = SimpleNamespace(
         key="home",
@@ -66,12 +67,18 @@ def test_apply_page_meta_passes_absolute_social_image_url(monkeypatch):
 
     monkeypatch.setattr(shared_seo, "get_settings", lambda: settings)
     monkeypatch.setattr(shared_seo, "get_page_by_file", lambda _name: page)
-    monkeypatch.setattr(shared_seo, "page_url", lambda _page, _base: "https://databuilds.dev/")
+    def _page_url(actual_page, base, app_base_path):
+        assert actual_page is page
+        assert base == "https://databuilds.dev"
+        assert app_base_path == "/app"
+        return "https://databuilds.dev/app/"
+
+    monkeypatch.setattr(shared_seo, "page_url", _page_url)
     monkeypatch.setattr(shared_seo, "inject_social_meta", lambda **kwargs: captured.update(kwargs))
 
     shared_seo.apply_page_meta("pages/0_home.py")
 
     assert captured["title"] == "DataBuilds.dev"
     assert captured["description"] == "Landing page"
-    assert captured["url"] == "https://databuilds.dev/"
+    assert captured["url"] == "https://databuilds.dev/app/"
     assert captured["image_url"] == "https://databuilds.dev/static/images/ads_logo.png"
