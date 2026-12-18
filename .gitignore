@@ -129,6 +129,12 @@ celerybeat.pid
 !.streamlit/config.toml
 !.streamlit/secrets.example.toml
 .venv
+node_modules/
+web/dist/
+web/.prerender/
+web/.vite/
+web/.test-build/
+.preview/
 data/
 env/
 venv/

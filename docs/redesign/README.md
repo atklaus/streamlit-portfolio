@@ -1,5 +1,10 @@
 # DataBuilds redesign: discovery and migration proposal
 
+> Historical discovery snapshot. The accepted implementation sequence and current
+> status are in [ROADMAP.md](ROADMAP.md), [BACKLOG.md](BACKLOG.md) and
+> [IMPLEMENTATION.md](IMPLEMENTATION.md). The user explicitly included minimal FastAPI
+> in the first foundation increment.
+
 **Date:** December 17, 2026. **Status:** proposed for review, no application rewrite started.
 
 Build an editorial React site alongside the existing Streamlit application. Start with Home, Work, About, a small Lab index, and one substantive DataBuilds platform case study with lineage inspection. Keep the working demos at `/app/*` while migrating them individually. The first slice does not need FastAPI, a database, or an architecture configurator.

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -12,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python-only", action="store_true")
+    parser.add_argument("--legacy-only", action="store_true", help="Verify only the maintained Streamlit runtime.")
+    parser.add_argument("--api-python", help="API environment interpreter; defaults to api/.venv/bin/python.")
     parser.add_argument("--allow-unsupported-python", action="store_true",
                         help="Run partial checks on an unsupported interpreter; report this limitation.")
     args = parser.parse_args()
@@ -22,16 +25,21 @@ def main() -> int:
         print("Continuing with partial environment verification.", flush=True)
     source_paths = ["app.py", "app", "pages", "projects", "shared", "lib", "scripts", "analytics/pipelines"]
     tests = ["tests", "projects/bibclean/tests"]
-    if (ROOT / "api").exists():
-        source_paths.append("api")
-        tests.append("api/tests")
     commands = [
         [sys.executable, "-m", "compileall", "-q", *source_paths],
         [sys.executable, "-m", "pytest", "-q", *tests],
     ]
-    if (ROOT / "api/export_contracts.py").exists():
-        commands.append([sys.executable, "-m", "api.export_contracts", "--check"])
-    if (ROOT / "web/package.json").exists() and not args.python_only:
+    if (ROOT / "api/export_contracts.py").exists() and not args.legacy_only:
+        api_python = args.api_python or os.environ.get("DATABUILDS_API_PYTHON") or str(ROOT / "api/.venv/bin/python")
+        if not Path(api_python).is_file():
+            print("API environment is missing. Install api/requirements-dev.txt in api/.venv or pass --api-python.", flush=True)
+            return 2
+        commands.extend([
+            [api_python, "-m", "compileall", "-q", "api"],
+            [api_python, "-m", "pytest", "-q", "api/tests"],
+            [api_python, "-m", "api.export_contracts", "--check"],
+        ])
+    if (ROOT / "web/package.json").exists() and not args.python_only and not args.legacy_only:
         commands.append(["npm", "--prefix", "web", "run", "verify"])
     for command in commands:
         print("Running: " + " ".join(command), flush=True)

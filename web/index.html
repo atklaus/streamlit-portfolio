@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>DataBuilds | Better data. Better intelligence.</title>
+    <meta name="description" content="Adam Klaus builds data platforms, applied intelligence and useful software. Explore the work and the engineering decisions behind it." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      let preference = 'system';
+      try { preference = localStorage.getItem('databuilds-theme') || 'system'; } catch {}
+      document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
+        ? preference : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/entry-client.tsx"></script>
+  </body>
+</html>

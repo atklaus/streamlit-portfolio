@@ -29,7 +29,9 @@ must never use the production asset prefixes. A new app API is reserved under
 
 `poetry run python scripts/verify.py` runs supported-Python compile checks and all
 regression tests, and includes API contract and web checks when those directories
-exist. `--python-only` is useful when checking the maintained legacy runtime.
+exist. API checks use the independent `api/.venv/bin/python`, overridable with
+`--api-python` or `DATABUILDS_API_PYTHON`. `--legacy-only` checks the maintained
+Streamlit runtime; `--python-only` checks both Python environments without the web.
 `--allow-unsupported-python` explicitly permits a partial check in constrained
 environments; it does not certify Python/runtime compatibility.
 

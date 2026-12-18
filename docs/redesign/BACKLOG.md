@@ -1,62 +1,66 @@
-# Prioritized implementation backlog
+# DataBuilds implementation backlog
 
-Proposed December 17, 2026. Discovery only is complete to the limits described in [README.md](README.md). No item below is represented as implemented.
+Updated December 17, 2026 to reflect the accepted scope. This backlog and
+[ROADMAP.md](ROADMAP.md) supersede the implementation order in the historical
+[discovery report](README.md). Prepared source is not a verified deliverable.
 
-## First scope: establish the baseline, then build the new front door
+## Baseline and release safety
 
-| ID | Priority | Work | Depends on | Done when |
-| --- | --- | --- | --- | --- |
-| D01 | P0 | Reproduce the baseline on supported Python with locked dependencies | Environment permitting installs and localhost | All 17 existing tests run; known failure reproduced; landscape upload/inference, local browser navigation and current workflows assessed. Record any remaining environment blocks. |
-| D02 | P0 | Repair verification coverage and the stale SEO test double | D01 for final validation | CI runs `tests` and `projects/bibclean/tests`; supported-Python compile covers entrypoint, lib, pipelines and scripts too. Fix any confirmed syntax incompatibility in scoped follow-up. Document one developer verify command. |
-| W01 | P1 | Scaffold `web/` with React/TypeScript/Vite and React Router static prerender | Review of proposal | Locked dependencies; lint/typecheck/build commands; editorial content in initial HTML; no runtime Node server or API required. Existing application paths remain intact. |
-| W02 | P1 | Implement editorial shell, tokens and Home | W01 | Prototype hierarchy preserved; light/dark/system theme, persisted preference, skip link, keyboard menu, readable typography; no generic dashboard chrome. |
-| W03 | P1 | Work, Lab and About content | W02 | Real project descriptions, direct legacy demo links, verified contact/background facts. No invented adoption, model quality or employer-confidential case-study claims. No empty Stack/Notes links. |
-| P01 | P1 | Sanitize platform artifact into a small versioned contract | D02 | Allowlisted nodes/edges/columns and source metadata; no raw telemetry, secrets, macro source, compiled SQL or arbitrary storage URLs. Fixture checks for source/model/test nodes, missing catalog/run data, stable IDs and dangling dependencies. Clearly distinguish repository versus deployed snapshots. |
-| P02 | P1 | Platform case study + selectable lineage | P01, W02 | Real architecture narrative, read-only graph and contextual inspector, URL selection/deep link, model search/list and mobile sheet. Timestamp/staleness visible; no manufactured live status. No backend needed. |
-| W04 | P1 | Automated and independent verification of the preview | W03, P02 | Lint/typecheck/build, artifact adapter tests, browser smoke for navigation/deep links/keyboard/inspector, targeted accessibility checks and visual review at 375/768/1440px in both themes. Reviewer findings resolved or explicitly recorded. |
-
-W01 through W04 are the recommended first user-visible implementation. Do not bundle FastAPI, project rewrites, dependency removal, analytics repairs, publishing, or a Stack configurator into this change.
-
-## Separate analytics and release tracks
-
-These can proceed independently of the static preview. Analytics health must be resolved before displaying a claim of current pipeline health. Release items are required before any production cutover.
-
-| ID | Priority | Work | Done when |
+| ID | Priority | Status | Acceptance/evidence |
 | --- | --- | --- | --- |
-| A01 | P1 | Decide analytics workflow ownership | One intended entrypoint/schedule documented; DuckDB/dbt versions aligned and integration-tested; duplicate/disabled workflows deliberately retired or retained. No blind schedule re-enablement. |
-| A02 | P1 | Verify where dbt relations are actually materialized and served | Trace raw catalog -> transformed relation -> publication -> consumer. Resolve `r2_iceberg.analytics` schema-name rewriting versus catalog references and local warehouse persistence. Update README to match evidence. |
-| A03 | P1 | Make artifact publication and freshness explicit | Verify publisher under supported Python, choose published Parquet versus catalog reads for public serving, add metadata with build/revision/time, stale/missing states, and fail on publication failure. Validate with a non-production storage prefix. |
-| A04 | P2 | Replace placeholder quality checks | Remove unused GX checkpoint/dependencies or replace with specific validated checks not covered by dbt. No green quality indicator when checks never ran. |
-| R01 | P1, release gate | Define static preview/release ownership | New web output has a separate preview target and versioned release prefix. Explicit ownership for `index.html`, `sitemap.xml`, `robots.txt`, `og-image.png` and `favicon.ico` prevents analytics from overwriting the site. R2 dbt/GX namespaces unaffected. |
-| R02 | P1, release gate | Update Worker routing in a separate reviewed change | Web route allowlist served before legacy redirects; unknown route 404, finite legacy mapping, immutable hashed assets and revalidated HTML; `/app` redirect, WebSocket, multipart uploads, health and SEO routes verified. |
-| R03 | P1, release gate | Rehearse cutover and rollback | Previous release selectable without rebuilding; sitemap/canonicals/OG metadata checked; old project URLs still work. Obtain final deployment approval only after a concrete preview is ready. |
+| D01 | P0 | Partial environment validation | Supported Python, locked dependencies and local browser workflows remain required. Six offline workflows execute successfully through AppTest; local socket binding and normal package installs are blocked. |
+| D02 | P0 | Locally integrated, `0a4beeb` | SEO mock verifies `/app`; CI includes root regressions; compile covers entrypoint, lib, scripts and pipelines. 21 tests pass in available Python 3.12.8, outside the supported range. |
+| D03 | P0 | Locally integrated, `0a4beeb` | Scheduled DuckDB matches lockfile 1.4.4; drift regression protects it. Credentialed catalog compatibility is not yet verified. |
+| R01 | P0 | Locally integrated, `0a4beeb` | Site documents/branding belong to explicit site releases; analytics cannot invoke the publisher; default CLI does no network writes even with credentials configured. |
+| D04 | P0 | Complete locally, `8e2d6b9` | Reviewed discovery documentation committed/integrated without a production push. |
 
-## Product migrations
+## Foundation, current branch
 
-| ID | Priority | Work | Done when |
+| ID | Priority | Status | Acceptance |
 | --- | --- | --- | --- |
-| B01 | P1, after first preview | Extract Reference Cleaner orchestration | Explicit immutable run options replace module mutation; zero thresholds handled deliberately; temporary files owned/cleaned; parsing/matching/export functions callable without Streamlit. |
-| B02 | P1 | FastAPI + Pydantic and generated TypeScript contracts | Small router/service adapter; stable operation IDs, generated client drift check; file count/size/record limits, clear invalid-input errors, bounded execution. No generic repository abstraction or job queue. |
-| B03 | P1 | Cleaner React review workflow | Upload/sample -> configure -> match review -> export; Scopus/WoS/merge output parity, explicit manual decisions and consistent config. Browser upload/download round trips and two concurrent option sets verified. |
-| N01 | P2 | Extract WNBA data access, features and inference | Same offline outputs and feature ordering; missing-feature contract, request timeout/fallback and model/version provenance explicit. No invented probability if model scoring fails. Live scraping tested separately. |
-| N02 | P2 | WNBA Explore / Under the Hood / Evaluation | Clear target population and top-quartile definition; versioned evaluation evidence with split/cohort/class balance and limitations. Hardcoded metrics labeled as historical until reproduced. Keep original paper as methodology history. |
-| L01 | P2 | Landscape model/runtime parity | Supported interpreter installs TF/OpenCV; known image fixtures, numeric ranges, tile coverage, tiny/extreme-aspect inputs and upload bounds verified. Keep artifact hashes; separate pipeline changes from framework upgrades. |
-| L02 | P2 | Landscape React experience | Image-first layout, meaningful tile inspector and results. Remove visible Streamlit warnings in maintained legacy version separately. Runtime options only where useful; benchmark warmed/cold inference and memory before optimizing. |
-| X01 | P3 | Lab migration and correctness | Fix Happy Prime 0/1/invalid inputs before presenting it as an explanation; check Game of Life rule fixtures and ellipse validation/convergence. Prefer browser-side simulations where simpler, preserving the text-seeded RNG as an intentional experiment. |
+| F01 | P1 | Source prepared; install/build blocked | Install/lock React, TypeScript, Vite and Router normally; full typecheck/build pass. Do not hand-author a fake lockfile or replace Vite to claim a build. |
+| F02 | P1 | Source/type/SSR checks pass; browser QA blocked | Tokens, responsive navigation, theme persistence/system preference, prototype-based homepage. Verify 375/768/1440px, hydration, keyboard interactions, theme changes and reduced motion in the real browser. |
+| F03 | P1 | API source prepared; runtime blocked | Independent API environment; typed health operation; generate OpenAPI and TS type, run ASGI tests and contract drift check. No speculative project endpoints. |
+| F04 | P1 | Partly verified | Unified command runs legacy, independent API and web checks. Legacy: 21 pass. Pure UI type checks and 12 web rendering/safety tests pass with cached tooling. |
+| F05 | P1 | Blocked | Isolated preview deployment with no production bindings/domain. Private Site registered, not deployed; source Git host cannot be resolved. Temporary React component snapshot is a local review artifact, not a Vite bundle. |
+| F06 | P1 | Source review fixes applied | Reviewer corrections for route normalization, theme initialization, keyboard order, ARIA labels and verifier environments are applied. Complete runtime/build review before integration. |
 
-## Content and simplification
+## Next: Open Data & AI Stack explorer
 
-| ID | Priority | Work | Done when |
+| ID | Priority | Work | Acceptance |
 | --- | --- | --- | --- |
-| S01 | P2 | First Stack architecture | One curated open data architecture with local and small hosted profiles. Separate tested from conceptual parts; explain compute/storage/serving ownership and tradeoffs. No universal tool compatibility engine. |
-| C01 | P2 | First evergreen Note | A specific engineering argument grounded in this site, such as batch artifacts versus request-time compute, with one useful interactive explanation if it earns its place. |
-| C02 | P2 | Case-study/evaluation convention | Problem, constraints, architecture, decisions, evidence, limitations and source revision. Explore/Under the Hood/Evaluation are capability-based, not mandatory empty tabs. |
-| T01 | P2 | Split runtime dependency groups | Lightweight API/core; optional landscape inference; test tooling outside main runtime; analytics separate. Preserve serialization pins and verify install/build per target. |
-| T02 | P3 | Remove confirmed dormant code and dependencies | Import/reference review, fixture parity and image build verify removals of unused menu/cookie/cloud helpers, duplicate telemetry readers, stale generated files and imports. No sweeping Python upgrade. |
-| T03 | P2, before new public endpoints | Keep telemetry private and compatible | Existing event fields and partitions preserved. Browser/backend ownership prevents double pageviews/submissions; no raw uploads logged; local development cannot send production telemetry. Do not expose admin queries without real authentication. |
+| S01 | P1 | One architecture, two profiles | Local and small hosted deployment assumptions/ownership; no universal compatibility engine. |
+| S02 | P1 | Architecture and inspector | Lazy-loaded graph, keyboard/list alternative, URL selection, mobile inspector and meaningful alternatives/tradeoffs. |
+| S03 | P1 | Verify claims | Distinguish conceptual/runnable profiles, licenses, managed-service costs and operating effort. |
 
-## Verification convention for subsequent changes
+## Then: Platform case study and lineage
 
-Use one branch or worktree per reviewable slice. Keep the current Streamlit behavior as a parity reference. Run focused domain tests for changed behavior, the existing full suite, supported-Python compile and import checks, and the web checks relevant to the slice. Add golden fixtures at extraction boundaries rather than duplicating implementation details in tests. Run independent review before merging and summarize what was actually validated, including blocked integrations.
+| ID | Priority | Work | Acceptance |
+| --- | --- | --- | --- |
+| P01 | P1 | Sanitized artifact contract | Allowlisted nodes, edges, columns, timestamps and revision; no secrets, macro source, compiled SQL, telemetry or arbitrary object URLs. |
+| P02 | P1 | Case study and lineage | Search/select/inspect models, accessible list, mobile sheet, stale/missing states and distinction between source/deployed snapshots. |
+| A01 | P1 | Pipeline evidence | Resolve workflow ownership and actual raw -> transform -> publication -> consumer behavior before claiming health. Do not blindly re-enable schedules. |
+| A02 | P2 | Quality evidence | Replace or remove placeholder GX checkpoint after validating dbt coverage; never show green for checks that did not run. |
 
-Freeze a source/artifact revision for each comparison. Do not treat a successful HTTP response, a green workflow with skipped checks, a rendered graph, or model execution as evidence of data freshness or model quality.
+## Then: Reference Cleaner
+
+| ID | Priority | Work | Acceptance |
+| --- | --- | --- | --- |
+| B01 | P1 | Extract orchestration | Immutable run options, no module-global mutation, deliberate zero thresholds and owned temporary-file cleanup. |
+| B02 | P1 | Typed project API | Real upload/review/export contracts, stable operation IDs, generated client, input limits and bounded execution. |
+| B03 | P1 | Review interface | Scopus/WoS/merge parity, explicit manual decisions, concurrent option isolation and browser upload/download byte checks. |
+
+## Remaining migrations, essays and cutover
+
+| ID | Priority | Work | Acceptance |
+| --- | --- | --- | --- |
+| N01 | P2 | WNBA services/UI | Preserve offline results and feature order; remove synthetic probabilities; define missing-feature/error contracts. Deferred from foundation. |
+| N02 | P2 | WNBA evaluation | Versioned reproducible evidence, target/cohort definition and limitations. Deferred from foundation. |
+| L01 | P2 | Landscape | Runtime/artifact parity, tile coverage, extreme/tiny inputs and upload bounds before optimization. |
+| X01 | P3 | Lab | Rule/correctness fixtures, valid input handling and simple browser-side execution where appropriate. |
+| C01 | P2 | Notes | Specific essays and explanations grounded in the actual work; no invented evaluation/adoption claims. |
+| C02 | P2 | Case-study convention | Explore / Under the Hood / Evaluation only where each has substantive evidence. |
+| T01 | P2 | Targeted simplification | Separate runtime needs and remove confirmed dormant code after parity checks; no broad refactor. |
+| T02 | P2 | Telemetry | Preserve fields/partitions, prevent duplicate events, keep uploads out of logs and require authorization for admin queries. |
+| R02 | Release gate | Public ownership/routing transfer | Move all five shared assets together; finite legacy mapping, true 404s, caching, `/app` upload/WebSocket/health and canonicals verified. |
+| R03 | Release gate | Cutover/rollback | Reviewed deployment and prior-release selection rehearsed, then final production approval. |

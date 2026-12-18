@@ -1,0 +1,81 @@
+# Implementation handoff
+
+December 17, 2026. Production has not changed.
+
+## Integrated baseline
+
+Discovery `8e2d6b9` and baseline `0a4beeb` are locally integrated into
+`redesign/integration`. The canonical checkout is untouched. No production push,
+workflow dispatch, model/data publication or deployment occurred.
+
+21 regression checks pass. Independent review found no blocker; both test-strengthening
+suggestions were applied. Actual supported Python 3.10/3.11 and DuckDB 1.4.4 catalog
+compatibility remain unverified. Cached runtime: Python 3.12.8, DuckDB 1.4.0.
+
+## Foundation source
+
+`redesign/application-foundation` contains six editorial routes, tokenized styling,
+responsive navigation, system/light/dark preference and the interactive engineering
+diagram. Existing demos use explicit `https://databuilds.dev/app/*` links. Static
+rendering and client routing share the same page components and normalized paths.
+
+The finite editorial output uses Vite's client/server build and a small prerender
+step. It needs no always-on Node server. The small shell uses plain CSS tokens;
+Tailwind/shadcn/Radix remain selective options for richer product interactions.
+
+The API contains only Pydantic-typed liveness at `/api/v1/health`, plus schema export
+code. Dependencies are independent of legacy ML/Streamlit packages. No database,
+storage client, authentication or background-job scaffold was added. Generated
+contracts are pending real FastAPI installation, not hand-authored substitutes.
+
+## Checks performed
+
+- `.venv/bin/python scripts/verify.py --allow-unsupported-python --legacy-only`: 21 tests pass.
+- A fresh AppTest probe completed all six offline workflows after the baseline changes.
+- Cached TypeScript 5.5.3 checked actual Pages, Layout, Architecture and server code.
+- `node web/scripts/test.mjs`: 12 checks pass, including six route renders, H1/ARIA
+  targets, trailing slashes, not-found output, menu order and legacy destinations.
+- Independent source review corrections applied: route/case normalization, theme
+  initialization, menu keyboard order, Work label and independent API verification.
+- All six model artifact hashes still match discovery.
+
+## Blocked validation and preview
+
+Shell registry DNS and localhost socket binding are blocked. The user updated
+settings, but a subsequent normal check still found `ENOTFOUND` for npm/PyPI and
+`Operation not permitted` for localhost. Escalation was rejected by host policy
+because sandbox approvals and permission requests are disabled. No workaround
+should bypass those controls.
+
+Full Vite build/Router checks, API execution, generated-contract drift check,
+hydration, browser accessibility and responsive QA remain unverified. No fake npm
+lockfile or replacement Vite implementation has been committed.
+
+A self-contained HTML snapshot was generated from the actual React components and
+cached React runtime, with a review-only hash-navigation adapter. It is not the
+Vite bundle. The browser rejects `file:` URLs, so it was not visually inspected.
+The artifact is `.preview/databuilds-foundation-preview.html` (ignored by Git).
+
+An isolated private Site was registered as
+`appgprj_6b249c7dd7e08191a51a8015932d1602`, but **was not deployed**. Its source Git
+host cannot be resolved here. Reuse this ID if publication continues; no production
+bucket, domain, credentials or telemetry was attached.
+
+Foundation remains unmerged pending the blocked checks. Reopen/refresh execution
+with registry access and localhost enabled, then:
+
+```
+cd web
+npm install
+npm run verify
+cd ..
+python3.10 -m venv api/.venv
+api/.venv/bin/python -m pip install -r api/requirements-dev.txt
+api/.venv/bin/python -m api.export_contracts
+poetry run python scripts/verify.py
+```
+
+Commit the normally generated npm lockfile after successful installation/build.
+Finalize new web/API CI checks with verified inputs, inspect the real preview, then
+publish only to the isolated private target. Existing expanded legacy CI stays in
+place. Do not merge into a production-deploying branch while verification is open.
