@@ -150,3 +150,28 @@ from the npm-packaged browser was used through the optional
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` override. CI uses standard Playwright installation.
 This is runtime verification, not a deployed preview or an independent reviewer
 sign-off. Production remains untouched.
+
+## Stack, platform and Notes increment
+
+The open stack explorer now distinguishes workstation and small hosted profiles,
+seven selectable layers, managed costs and software/model licenses, with links to
+official sources. Profile and layer selection is shareable in query parameters.
+The native CSS architecture and button flow are intentionally simpler than a graph
+library for this finite, keyboard-accessible diagram.
+
+The platform page uses a generated, allowlisted source snapshot (11 nodes).
+The local target disables Iceberg models; use the actual configured target for
+a credential-free parse, which does not run models or connect to production:
+
+```
+dbt parse --project-dir analytics/dbt --profiles-dir analytics/dbt --target iceberg --target-path /tmp/databuilds-dbt-iceberg --no-partial-parse
+python scripts/generate_lineage.py /tmp/databuilds-dbt-iceberg/manifest.json
+```
+
+The public artifact includes reviewed labels, selected documented column names,
+dependencies, parse time and a digest of dbt sources. Tests reject unreviewed
+dependencies and source fingerprint drift. No deployed freshness/quality assertions
+or runtime data are included. Notes contains the first essay, Better data is an AI
+strategy. Unified verification passed 24 Python, 2 API, 13 frontend and 9 real
+browser tests on all seven editorial routes. The owner-private Site remains
+unpublished: source preparation failed even with the installed trust bundle.

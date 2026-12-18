@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { routeDocuments } from './routes.mjs';
 
 test('all public navigation destinations have route documents', () => {
-  assert.deepEqual(Object.keys(routeDocuments), ['/', '/work', '/stack', '/notes', '/lab', '/about']);
+  assert.deepEqual(Object.keys(routeDocuments), ['/', '/work', '/work/platform', '/stack', '/notes', '/lab', '/about']);
 });
 
 test('preview remains non-indexable and does not enable telemetry', async () => {

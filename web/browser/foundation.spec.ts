@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const routes = ['/', '/work/', '/stack/', '/notes/', '/lab/', '/about/'];
+const routes = ['/', '/work/', '/work/platform/', '/stack/', '/notes/', '/lab/', '/about/'];
 for (const width of [375, 768, 1440]) {
   test(`all editorial routes render and hydrate at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
