@@ -1,0 +1,261 @@
+{
+  "scope": "offline-input app probes with .env and Streamlit secret lookup disabled",
+  "started_at": "2026-12-18T02:27:09.950883+00:00",
+  "status": "completed",
+  "limitations": [
+    "This probe does not run browser/responsive checks or verify download bytes.",
+    "This probe does not run credentialed R2/Iceberg integration, dbt builds, or live scraping.",
+    "Interpreter is outside declared >=3.10,<3.12 range.",
+    "Installed dependencies differ from poetry.lock; see differences."
+  ],
+  "context_notes": [],
+  "source_commit": "484d4be9d914ef4fd8267ff14feb0b8c0ec7e1a1",
+  "environment": {
+    "python": "3.12.8",
+    "streamlit": "1.50.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.1",
+    "scikit-learn": "1.7.2",
+    "duckdb": "1.4.0",
+    "python-dotenv": "1.2.2"
+  },
+  "supported_python": false,
+  "dependency_differences": {
+    "streamlit": {
+      "actual": "1.50.0",
+      "locked": "1.54.0"
+    },
+    "pandas": {
+      "actual": "2.2.1",
+      "locked": "2.3.3"
+    },
+    "duckdb": {
+      "actual": "1.4.0",
+      "locked": "1.4.4"
+    },
+    "python-dotenv": {
+      "actual": "1.2.2",
+      "locked": "1.2.1"
+    }
+  },
+  "pytest": {
+    "exit_code": 1,
+    "output": ".....F...........                                                        [100%]\n=================================== FAILURES ===================================\n____________ test_apply_page_meta_passes_absolute_social_image_url _____________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x120ae9670>\n\n    def test_apply_page_meta_passes_absolute_social_image_url(monkeypatch):\n        settings = SimpleNamespace(\n            app_name=\"DataBuilds.dev\",\n            site_url=\"https://databuilds.dev\",\n            social_image_url=\"/static/images/ads_logo.png\",\n        )\n        page = SimpleNamespace(\n            key=\"home\",\n            title=\"Home\",\n            description=\"Landing page\",\n        )\n        captured: dict[str, str] = {}\n    \n        monkeypatch.setattr(shared_seo, \"get_settings\", lambda: settings)\n        monkeypatch.setattr(shared_seo, \"get_page_by_file\", lambda _name: page)\n        monkeypatch.setattr(shared_seo, \"page_url\", lambda _page, _base: \"https://databuilds.dev/\")\n        monkeypatch.setattr(shared_seo, \"inject_social_meta\", lambda **kwargs: captured.update(kwargs))\n    \n>       shared_seo.apply_page_meta(\"pages/0_home.py\")\n\ntests/test_seo_meta.py:72: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npage_name = 'pages/0_home.py'\n\n    def apply_page_meta(page_name: str) -> None:\n        settings = get_settings()\n        app_base_path = getattr(settings, \"app_base_path\", \"\")\n        image_url = _absolute_url(settings.site_url, settings.social_image_url)\n        page = get_page_by_file(page_name)\n        if page is None:\n            title = settings.app_name\n            description = \"End-to-end data products, pipelines, and applied ML.\"\n            url = settings.site_url.rstrip(\"/\") + app_path(\"/\", app_base_path)\n        else:\n            title = settings.app_name if page.key == \"home\" else f\"{page.title} | {settings.app_name}\"\n            description = page.description\n>           url = page_url(page, settings.site_url, app_base_path)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           TypeError: test_apply_page_meta_passes_absolute_social_image_url.<locals>.<lambda>() takes 2 positional arguments but 3 were given\n\nshared/seo.py:36: TypeError\n=========================== short test summary info ============================\nFAILED tests/test_seo_meta.py::test_apply_page_meta_passes_absolute_social_image_url\n1 failed, 16 passed in 0.92s\n"
+  },
+  "entrypoint": {
+    "exceptions": [],
+    "errors": [],
+    "warnings": []
+  },
+  "page_initialization": {
+    "0_home.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "1_landscape_img.py": {
+      "exceptions": [
+        "No module named 'cv2'"
+      ],
+      "errors": [],
+      "warnings": []
+    },
+    "2_wnba_success.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": [
+        "Offline mode enabled. Using fixture data for predictions.",
+        "Not a guarantee: this is a statistical estimate from historical patterns."
+      ]
+    },
+    "3_data_platform.py": {
+      "exceptions": [],
+      "errors": [
+        "Failed to load manifest.json from https://public.databuilds.dev/dbt_docs/latest/manifest.json: HTTPSConnectionPool(host='public.databuilds.dev', port=443): Max retries exceeded with url: /dbt_docs/latest/manifest.json (Caused by NameResolutionError(\"HTTPSConnection(host='public.databuilds.dev', port=443): Failed to resolve 'public.databuilds.dev' ([Errno 8] nodename nor servname provided, or not known)\"))"
+      ],
+      "warnings": []
+    },
+    "4_game_of_life.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "5_ellipses.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "6_happy_prime.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "8_bibliometrix_reference_cleaner.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "9_telemetry.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "navigation": {
+    "2_wnba_success.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": [
+        "Offline mode enabled. Using fixture data for predictions.",
+        "Not a guarantee: this is a statistical estimate from historical patterns."
+      ]
+    },
+    "4_game_of_life.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "5_ellipses.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "6_happy_prime.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "8_bibliometrix_reference_cleaner.py": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "workflows": {
+    "bibclean_scopus": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": [],
+      "stage": "processed",
+      "summary": {
+        "total_reference_instances": 19,
+        "unique_reference_count": 19,
+        "clusters": 14,
+        "auto_merged_clusters": 5,
+        "manual_review_count": 0,
+        "thresholds": {
+          "auto_merge_threshold": 85,
+          "review_threshold": 85,
+          "max_candidates_per_ref": 50
+        },
+        "review_pair_count": 0,
+        "input_format": "scopus_csv",
+        "document_count": 5
+      },
+      "downloads": 4
+    },
+    "bibclean_wos": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": [],
+      "stage": "processed",
+      "summary": {
+        "total_reference_instances": 16,
+        "unique_reference_count": 16,
+        "clusters": 11,
+        "auto_merged_clusters": 5,
+        "manual_review_count": 0,
+        "thresholds": {
+          "auto_merge_threshold": 85,
+          "review_threshold": 85,
+          "max_candidates_per_ref": 50
+        },
+        "review_pair_count": 0,
+        "input_format": "wos_plaintext",
+        "document_count": 4
+      },
+      "downloads": 4
+    },
+    "wnba_offline": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": [
+        "Offline mode enabled. Using fixture data for predictions.",
+        "Not a guarantee: this is a statistical estimate from historical patterns."
+      ],
+      "prediction": {
+        "player_name": "Aaliyah Boston",
+        "predicted_value": 0,
+        "probability": 0.026568039601457,
+        "confidence_band": "Low"
+      }
+    },
+    "game_of_life": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": []
+    },
+    "ellipses": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": [],
+      "info": [
+        "Estimation of the Overlapping Area between Ellipse 1 and 2: \n\n**2.24**"
+      ]
+    },
+    "happy_prime": {
+      "exceptions": [],
+      "errors": [],
+      "warnings": [],
+      "result": [
+        "13 is a happy prime"
+      ]
+    }
+  },
+  "finished_at": "2026-12-18T02:27:16.540337+00:00",
+  "has_findings": true,
+  "record_type": "Historical discovery record, December 17, 2026. Reproduction output goes to a fresh path.",
+  "published_browser_observations": {
+    "date": "2026-12-17",
+    "scope": "Read-only published page inspection; no file uploads or product submissions.",
+    "routes": [
+      "/app/",
+      "/app/data_platform",
+      "/app/wnba_success",
+      "/app/landscape_img",
+      "/app/bibliometrix_reference_cleaner",
+      "/app/game_of_life",
+      "/app/ellipses",
+      "/app/happy_prime"
+    ],
+    "desktop": "Homepage and featured project screenshots; Lab controls and explanations inspected through accessibility state.",
+    "mobile_homepage": {
+      "width": 375,
+      "height": 812,
+      "observation": "Single-column cards and hero content visible; no full mobile workflow or keyboard audit performed."
+    },
+    "apex": "Navigating https://databuilds.dev redirected to /app/.",
+    "platform": "Model table and model detail inspector rendered. Generated Feb 19, 2026 6:51 PM, seven models, displayed failure count zero; not independently validated as current pipeline health.",
+    "landscape": "Upload/results interface rendered with visible session_state/default-value warning for landscape_preprocess_mode.",
+    "wnba": "Page and season selector rendered while live data was loading; live scraping completion was not established."
+  },
+  "session_validation_limits": {
+    "local_server": "streamlit run attempted on 127.0.0.1:8501; socket bind failed with sandbox PermissionError.",
+    "package_downloads": "pip package download attempted; DNS resolution failed. Used cached wheels in a separate .venv.",
+    "model_runtime": "OpenCV and TensorFlow unavailable locally; no landscape model inference result was validated.",
+    "integration": "No R2/Iceberg credentialed run, dbt build, Docker build, or live scrape completion validated.",
+    "admin_enabled_without_credentials": "Fresh-process AppTest reached expected attach failure: missing local analytics/artifacts/warehouse.duckdb.",
+    "sitemap_validator": "Passed for the generated sitemap containing nine URLs; redirect/canonical correctness not established."
+  },
+  "independent_review": {
+    "result": "No remaining blockers after corrections.",
+    "scope": "Source and discovery-document review, not a second production runtime audit.",
+    "corrections": [
+      "Transfer ownership of all five SEO publisher keys at cutover.",
+      "Protect historical observations from reproduction output.",
+      "Measure environment differences and record per-check/partial failures.",
+      "Disable dotenv and Streamlit secrets during local app probes."
+    ],
+    "rerun": "Reviewed probe completed with findings, zero probe-level errors, all six offline workflows executed. Existing test failure remains."
+  }
+}

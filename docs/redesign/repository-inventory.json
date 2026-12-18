@@ -1,0 +1,970 @@
+{
+  "files": [
+    ".DS_Store",
+    ".dockerignore",
+    ".github/workflows/analytics.yaml",
+    ".github/workflows/analytics_pipeline.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/telemetry_iceberg_nightly.yaml",
+    ".gitignore",
+    ".streamlit/config.toml",
+    ".vscode/settings.json",
+    "Dockerfile",
+    "README.md",
+    "__pycache__/config.cpython-38.pyc",
+    "analytics/dbt/.user.yml",
+    "analytics/dbt/README.md",
+    "analytics/dbt/dbt_project.yml",
+    "analytics/dbt/logs/query_log.sql",
+    "analytics/dbt/macros/generate_schema_name.sql",
+    "analytics/dbt/macros/r2_iceberg.sql",
+    "analytics/dbt/models/debug/dbg_telemetry_source_latest_files.sql",
+    "analytics/dbt/models/marts/fct_errors_daily.sql",
+    "analytics/dbt/models/marts/fct_pageviews_daily.sql",
+    "analytics/dbt/models/marts/fct_sessions_daily.sql",
+    "analytics/dbt/models/marts/fct_sessions_daily_comparison.sql",
+    "analytics/dbt/models/marts/telemetry_submission_daily.sql",
+    "analytics/dbt/models/marts/telemetry_submissions.sql",
+    "analytics/dbt/models/schema.yml",
+    "analytics/dbt/models/sources.yml",
+    "analytics/dbt/models/staging/stg_website_events.sql",
+    "analytics/dbt/models/staging/stg_website_sessions.sql",
+    "analytics/dbt/profiles.yml",
+    "analytics/great_expectations/.gitignore",
+    "analytics/great_expectations/checkpoints/hsqi_checkpoint.yml",
+    "analytics/great_expectations/expectations/hsqi_suite.json",
+    "analytics/great_expectations/great_expectations.yml",
+    "analytics/pipelines/build_events_parquet.py",
+    "analytics/pipelines/publish_dbt_marts.py",
+    "app.py",
+    "app/__init__.py",
+    "app/config.py",
+    "app/layout/__init__.py",
+    "app/layout/header.py",
+    "app/shared_ui/__init__.py",
+    "app/shared_ui/base.css",
+    "app/shared_ui/st_utils.py",
+    "app/shared_ui/theme.py",
+    "app/ui/__init__.py",
+    "app/ui/cards.py",
+    "conftest.py",
+    "docs/INFRA_R2_PUBLIC.md",
+    "docs/PORTFOLIO.md",
+    "docs/landscape_img_ui_pipeline_update.md",
+    "docs/seo.md",
+    "docs/telemetry_audit.md",
+    "docs/telemetry_paths.md",
+    "fly.toml",
+    "lib/__init__.py",
+    "lib/analytics/__init__.py",
+    "lib/analytics/marts.py",
+    "lib/duckdb_iceberg.py",
+    "lib/errors/__init__.py",
+    "lib/errors/boundary.py",
+    "lib/errors/logging.py",
+    "lib/ops/__init__.py",
+    "lib/ops/memory.py",
+    "lib/seo.py",
+    "lib/storage/__init__.py",
+    "lib/storage/io.py",
+    "lib/storage/paths.py",
+    "lib/storage/s3_compat.py",
+    "lib/telemetry/__init__.py",
+    "lib/telemetry/privacy.py",
+    "lib/telemetry/schema.py",
+    "lib/telemetry_store.py",
+    "pages/0_home.py",
+    "pages/1_landscape_img.py",
+    "pages/2_wnba_success.py",
+    "pages/3_data_platform.py",
+    "pages/4_game_of_life.py",
+    "pages/5_ellipses.py",
+    "pages/6_happy_prime.py",
+    "pages/8_bibliometrix_reference_cleaner.py",
+    "pages/9_telemetry.py",
+    "poetry.lock",
+    "projects/README.md",
+    "projects/__init__.py",
+    "projects/bibclean/README.md",
+    "projects/bibclean/__init__.py",
+    "projects/bibclean/apply/__init__.py",
+    "projects/bibclean/apply/scopus_apply.py",
+    "projects/bibclean/apply/wos_apply.py",
+    "projects/bibclean/bibclean_demo.py",
+    "projects/bibclean/canonicalize.py",
+    "projects/bibclean/cli.py",
+    "projects/bibclean/config.py",
+    "projects/bibclean/fixtures/bibclean_demo/document_mapping.csv",
+    "projects/bibclean/fixtures/bibclean_demo/merged_reference_mapping.csv",
+    "projects/bibclean/fixtures/bibclean_demo/merged_review_pairs.csv",
+    "projects/bibclean/fixtures/bibclean_demo/merged_scopus.csv",
+    "projects/bibclean/fixtures/bibclean_demo/scopus_cleaned.csv",
+    "projects/bibclean/fixtures/bibclean_demo/scopus_reference_mapping.csv",
+    "projects/bibclean/fixtures/bibclean_demo/scopus_review_pairs.csv",
+    "projects/bibclean/fixtures/bibclean_demo/wos_cleaned.txt",
+    "projects/bibclean/fixtures/bibclean_demo/wos_reference_mapping.csv",
+    "projects/bibclean/fixtures/bibclean_demo/wos_review_pairs.csv",
+    "projects/bibclean/fixtures/scopus_sample.csv",
+    "projects/bibclean/fixtures/wos_sample.txt",
+    "projects/bibclean/io/__init__.py",
+    "projects/bibclean/io/detect.py",
+    "projects/bibclean/io/scopus_csv.py",
+    "projects/bibclean/io/wos_plaintext.py",
+    "projects/bibclean/match/__init__.py",
+    "projects/bibclean/match/blocking.py",
+    "projects/bibclean/match/cluster.py",
+    "projects/bibclean/match/scoring.py",
+    "projects/bibclean/merge.py",
+    "projects/bibclean/models.py",
+    "projects/bibclean/normalize/__init__.py",
+    "projects/bibclean/normalize/parse.py",
+    "projects/bibclean/normalize/text.py",
+    "projects/bibclean/tests/test_mode_a_scopus.py",
+    "projects/bibclean/tests/test_mode_a_wos.py",
+    "projects/bibclean/tests/test_mode_b_merge.py",
+    "projects/bibclean/utils.py",
+    "projects/ellipses/AreaOfEllipse.py",
+    "projects/ellipses/README.md",
+    "projects/ellipses/__init__.py",
+    "projects/ellipses/war-and-peace.txt",
+    "projects/game_of_life/GameofLife.py",
+    "projects/game_of_life/README.md",
+    "projects/game_of_life/__init__.py",
+    "projects/happy_prime/README.md",
+    "projects/happy_prime/__init__.py",
+    "projects/happy_prime/happy_prime.py",
+    "projects/job_prep/README.md",
+    "projects/job_prep/__init__.py",
+    "projects/job_prep/assets/Cover_Letter.docx",
+    "projects/job_prep/job_prep.py",
+    "projects/landscape_img/README.md",
+    "projects/landscape_img/__init__.py",
+    "projects/landscape_img/experiments/clf.py",
+    "projects/landscape_img/inference.py",
+    "projects/landscape_img/model/keras_metadata.pb",
+    "projects/landscape_img/model/saved_model.pb",
+    "projects/landscape_img/model/variables/variables.data-00000-of-00001",
+    "projects/landscape_img/model/variables/variables.index",
+    "projects/wnba_success/README.md",
+    "projects/wnba_success/__init__.py",
+    "projects/wnba_success/assets/Predicting_WNBA_Success.pdf",
+    "projects/wnba_success/fixtures/offline_catalog.json",
+    "projects/wnba_success/model/feature_schema.json",
+    "projects/wnba_success/model/wnba_success_model.joblib",
+    "pyproject.toml",
+    "scripts/load_telemetry_to_iceberg.py",
+    "scripts/publish_seo_static.py",
+    "scripts/run_gx.py",
+    "scripts/validate_sitemap.py",
+    "shared/__init__.py",
+    "shared/cloud_functions.py",
+    "shared/duckdb_client.py",
+    "shared/errors_ui.py",
+    "shared/layout/__init__.py",
+    "shared/layout/transition.py",
+    "shared/logging/__init__.py",
+    "shared/logging/ops.py",
+    "shared/logging/telemetry.py",
+    "shared/pages.py",
+    "shared/seo.py",
+    "shared/settings.py",
+    "shared/telemetry/__init__.py",
+    "shared/telemetry/config.py",
+    "shared/telemetry/session.py",
+    "shared/telemetry/sinks.py",
+    "shared/telemetry/submission.py",
+    "shared/telemetry/telemetry.py",
+    "shared/urls.py",
+    "shared/utils.py",
+    "static/files/Adam_Klaus_Resume.pdf",
+    "static/images/ads_logo.png",
+    "static/images/bibclean/screenshot.svg",
+    "static/images/favicon.ico",
+    "static/images/frisbee.jpeg",
+    "static/images/landscape_img/screenshot.svg",
+    "static/images/og_image_1200x630.png",
+    "static/images/wnba_success/screenshot.svg",
+    "static/index.html",
+    "static/robots.txt",
+    "static/sitemap.xml",
+    "tests/conftest.py",
+    "tests/test_error_boundary.py",
+    "tests/test_seo_meta.py",
+    "tests/test_storage_config.py",
+    "tests/test_storage_gzip.py",
+    "tests/test_storage_paths.py",
+    "tests/test_telemetry_submission.py",
+    "tests/test_urls.py",
+    "workers/public_r2/src/index.js",
+    "workers/public_r2/wrangler.toml"
+  ],
+  "imports": {
+    "analytics/pipelines/build_events_parquet.py": [
+      "__future__",
+      "argparse",
+      "boto3",
+      "botocore",
+      "datetime",
+      "duckdb",
+      "gzip",
+      "io",
+      "json",
+      "lib",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "tempfile",
+      "typing"
+    ],
+    "analytics/pipelines/publish_dbt_marts.py": [
+      "__future__",
+      "argparse",
+      "datetime",
+      "duckdb",
+      "json",
+      "lib",
+      "os",
+      "pathlib",
+      "re"
+    ],
+    "app.py": [
+      "app",
+      "lib",
+      "shared",
+      "streamlit"
+    ],
+    "app/__init__.py": [],
+    "app/config.py": [
+      "dotenv",
+      "os",
+      "shared"
+    ],
+    "app/layout/__init__.py": [],
+    "app/layout/header.py": [
+      "lib",
+      "pathlib",
+      "re",
+      "shared",
+      "streamlit"
+    ],
+    "app/shared_ui/__init__.py": [],
+    "app/shared_ui/st_utils.py": [
+      "base64",
+      "streamlit"
+    ],
+    "app/shared_ui/theme.py": [
+      "pathlib",
+      "streamlit"
+    ],
+    "app/ui/__init__.py": [],
+    "app/ui/cards.py": [
+      "__future__",
+      "app",
+      "dataclasses",
+      "pathlib",
+      "streamlit"
+    ],
+    "conftest.py": [
+      "os",
+      "sys"
+    ],
+    "lib/__init__.py": [],
+    "lib/analytics/__init__.py": [
+      "marts",
+      "streamlit"
+    ],
+    "lib/analytics/marts.py": [
+      "__future__",
+      "duckdb",
+      "json",
+      "lib",
+      "typing"
+    ],
+    "lib/duckdb_iceberg.py": [
+      "__future__",
+      "duckdb",
+      "os",
+      "streamlit",
+      "typing"
+    ],
+    "lib/errors/__init__.py": [
+      "boundary",
+      "logging"
+    ],
+    "lib/errors/boundary.py": [
+      "__future__",
+      "lib",
+      "os",
+      "shared",
+      "streamlit",
+      "typing",
+      "uuid"
+    ],
+    "lib/errors/logging.py": [
+      "__future__",
+      "datetime",
+      "logging",
+      "os",
+      "shared",
+      "traceback",
+      "typing"
+    ],
+    "lib/ops/__init__.py": [
+      "memory"
+    ],
+    "lib/ops/memory.py": [
+      "__future__",
+      "os",
+      "resource"
+    ],
+    "lib/seo.py": [
+      "__future__",
+      "json",
+      "streamlit"
+    ],
+    "lib/storage/__init__.py": [
+      "io",
+      "paths",
+      "s3_compat"
+    ],
+    "lib/storage/io.py": [
+      "__future__",
+      "gzip",
+      "s3_compat",
+      "typing"
+    ],
+    "lib/storage/paths.py": [
+      "__future__",
+      "datetime",
+      "os"
+    ],
+    "lib/storage/s3_compat.py": [
+      "__future__",
+      "boto3",
+      "botocore",
+      "dataclasses",
+      "functools",
+      "os",
+      "streamlit",
+      "typing"
+    ],
+    "lib/telemetry/__init__.py": [
+      "schema"
+    ],
+    "lib/telemetry/privacy.py": [
+      "__future__",
+      "json",
+      "typing"
+    ],
+    "lib/telemetry/schema.py": [
+      "__future__",
+      "datetime",
+      "hashlib",
+      "json",
+      "typing"
+    ],
+    "lib/telemetry_store.py": [
+      "__future__",
+      "dataclasses",
+      "datetime",
+      "duckdb",
+      "lib",
+      "os",
+      "pandas",
+      "streamlit",
+      "typing"
+    ],
+    "pages/0_home.py": [
+      "app",
+      "os",
+      "shared",
+      "streamlit"
+    ],
+    "pages/1_landscape_img.py": [
+      "__future__",
+      "app",
+      "hashlib",
+      "lib",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "projects",
+      "shared",
+      "streamlit",
+      "tensorflow",
+      "time"
+    ],
+    "pages/2_wnba_success.py": [
+      "app",
+      "base64",
+      "bs4",
+      "datetime",
+      "html",
+      "joblib",
+      "json",
+      "lib",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "random",
+      "re",
+      "requests",
+      "shared",
+      "sklearn",
+      "streamlit",
+      "time"
+    ],
+    "pages/3_data_platform.py": [
+      "app",
+      "datetime",
+      "os",
+      "pandas",
+      "requests",
+      "shared",
+      "streamlit",
+      "typing"
+    ],
+    "pages/4_game_of_life.py": [
+      "app",
+      "os",
+      "plotly",
+      "projects",
+      "shared",
+      "streamlit",
+      "time"
+    ],
+    "pages/5_ellipses.py": [
+      "app",
+      "bs4",
+      "datetime",
+      "joblib",
+      "numpy",
+      "os",
+      "pandas",
+      "pickle",
+      "plotly",
+      "projects",
+      "random",
+      "re",
+      "requests",
+      "shared",
+      "sklearn",
+      "streamlit",
+      "time"
+    ],
+    "pages/6_happy_prime.py": [
+      "app",
+      "bs4",
+      "datetime",
+      "joblib",
+      "numpy",
+      "os",
+      "pandas",
+      "pickle",
+      "plotly",
+      "projects",
+      "random",
+      "re",
+      "requests",
+      "shared",
+      "sklearn",
+      "streamlit",
+      "time"
+    ],
+    "pages/8_bibliometrix_reference_cleaner.py": [
+      "app",
+      "contextlib",
+      "json",
+      "os",
+      "pandas",
+      "pathlib",
+      "projects",
+      "shared",
+      "streamlit",
+      "tempfile"
+    ],
+    "pages/9_telemetry.py": [
+      "app",
+      "datetime",
+      "json",
+      "lib",
+      "os",
+      "pandas",
+      "shared",
+      "streamlit",
+      "typing",
+      "uuid"
+    ],
+    "projects/__init__.py": [],
+    "projects/bibclean/__init__.py": [
+      "canonicalize",
+      "io"
+    ],
+    "projects/bibclean/apply/__init__.py": [],
+    "projects/bibclean/apply/scopus_apply.py": [
+      "io",
+      "pandas"
+    ],
+    "projects/bibclean/apply/wos_apply.py": [
+      "typing"
+    ],
+    "projects/bibclean/bibclean_demo.py": [
+      "pandas",
+      "pathlib",
+      "projects"
+    ],
+    "projects/bibclean/canonicalize.py": [
+      "__future__",
+      "match",
+      "models",
+      "normalize",
+      "pandas",
+      "typing"
+    ],
+    "projects/bibclean/cli.py": [
+      "__future__",
+      "apply",
+      "argparse",
+      "canonicalize",
+      "io",
+      "json",
+      "logging",
+      "merge",
+      "os",
+      "pandas",
+      "typing",
+      "utils"
+    ],
+    "projects/bibclean/config.py": [],
+    "projects/bibclean/io/__init__.py": [],
+    "projects/bibclean/io/detect.py": [
+      "csv",
+      "os",
+      "typing"
+    ],
+    "projects/bibclean/io/scopus_csv.py": [
+      "csv",
+      "models",
+      "normalize",
+      "pandas",
+      "typing",
+      "utils"
+    ],
+    "projects/bibclean/io/wos_plaintext.py": [
+      "dataclasses",
+      "models",
+      "normalize",
+      "typing",
+      "utils"
+    ],
+    "projects/bibclean/match/__init__.py": [],
+    "projects/bibclean/match/blocking.py": [
+      "models",
+      "re"
+    ],
+    "projects/bibclean/match/cluster.py": [
+      "models",
+      "typing"
+    ],
+    "projects/bibclean/match/scoring.py": [
+      "models",
+      "rapidfuzz",
+      "re",
+      "typing"
+    ],
+    "projects/bibclean/merge.py": [
+      "__future__",
+      "dataclasses",
+      "models",
+      "normalize",
+      "rapidfuzz",
+      "typing",
+      "utils"
+    ],
+    "projects/bibclean/models.py": [
+      "dataclasses",
+      "typing"
+    ],
+    "projects/bibclean/normalize/__init__.py": [],
+    "projects/bibclean/normalize/parse.py": [
+      "re",
+      "text",
+      "typing"
+    ],
+    "projects/bibclean/normalize/text.py": [
+      "re",
+      "unicodedata"
+    ],
+    "projects/bibclean/tests/test_mode_a_scopus.py": [
+      "pathlib",
+      "projects"
+    ],
+    "projects/bibclean/tests/test_mode_a_wos.py": [
+      "pathlib",
+      "projects"
+    ],
+    "projects/bibclean/tests/test_mode_b_merge.py": [
+      "pathlib",
+      "projects"
+    ],
+    "projects/bibclean/utils.py": [
+      "hashlib",
+      "os",
+      "typing"
+    ],
+    "projects/ellipses/AreaOfEllipse.py": [
+      "math",
+      "os",
+      "pandas"
+    ],
+    "projects/ellipses/__init__.py": [
+      "AreaOfEllipse"
+    ],
+    "projects/game_of_life/GameofLife.py": [
+      "numpy",
+      "os",
+      "pandas"
+    ],
+    "projects/game_of_life/__init__.py": [
+      "GameofLife"
+    ],
+    "projects/happy_prime/__init__.py": [
+      "happy_prime"
+    ],
+    "projects/happy_prime/happy_prime.py": [],
+    "projects/job_prep/__init__.py": [],
+    "projects/job_prep/job_prep.py": [
+      "datetime",
+      "docx",
+      "docx2pdf",
+      "enum",
+      "inspect",
+      "itertools",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "re",
+      "sys",
+      "unicodedata"
+    ],
+    "projects/landscape_img/__init__.py": [],
+    "projects/landscape_img/experiments/clf.py": [
+      "cv2",
+      "numpy",
+      "os",
+      "tensorflow"
+    ],
+    "projects/landscape_img/inference.py": [
+      "__future__",
+      "cv2",
+      "dataclasses",
+      "numpy",
+      "typing"
+    ],
+    "projects/wnba_success/__init__.py": [],
+    "scripts/load_telemetry_to_iceberg.py": [
+      "__future__",
+      "dataclasses",
+      "datetime",
+      "duckdb",
+      "lib",
+      "os",
+      "pathlib",
+      "sys",
+      "typing"
+    ],
+    "scripts/publish_seo_static.py": [
+      "__future__",
+      "boto3",
+      "botocore",
+      "os",
+      "pathlib",
+      "sys"
+    ],
+    "scripts/run_gx.py": [
+      "__future__",
+      "great_expectations",
+      "os",
+      "pathlib",
+      "shutil"
+    ],
+    "scripts/validate_sitemap.py": [
+      "__future__",
+      "pathlib",
+      "re",
+      "sys",
+      "xml"
+    ],
+    "shared/__init__.py": [],
+    "shared/cloud_functions.py": [
+      "app",
+      "boto3",
+      "botocore",
+      "datetime",
+      "dotenv",
+      "extra_streamlit_components",
+      "gzip",
+      "io",
+      "json",
+      "lib",
+      "os",
+      "pandas",
+      "secrets",
+      "socket",
+      "streamlit",
+      "subprocess",
+      "time"
+    ],
+    "shared/duckdb_client.py": [
+      "__future__",
+      "duckdb",
+      "os",
+      "pandas",
+      "pathlib",
+      "re",
+      "streamlit",
+      "typing"
+    ],
+    "shared/errors_ui.py": [
+      "__future__",
+      "shared",
+      "streamlit"
+    ],
+    "shared/layout/__init__.py": [
+      "transition"
+    ],
+    "shared/layout/transition.py": [
+      "__future__",
+      "streamlit",
+      "typing"
+    ],
+    "shared/logging/__init__.py": [
+      "ops",
+      "telemetry"
+    ],
+    "shared/logging/ops.py": [
+      "__future__",
+      "contextvars",
+      "datetime",
+      "json",
+      "lib",
+      "logging",
+      "os",
+      "sys",
+      "time",
+      "typing"
+    ],
+    "shared/logging/telemetry.py": [
+      "__future__",
+      "contextlib",
+      "dataclasses",
+      "datetime",
+      "duckdb",
+      "fcntl",
+      "json",
+      "os",
+      "pandas",
+      "pathlib",
+      "streamlit",
+      "sys",
+      "time",
+      "traceback",
+      "typing"
+    ],
+    "shared/pages.py": [
+      "__future__",
+      "app",
+      "dataclasses",
+      "pathlib",
+      "re",
+      "shared",
+      "urllib"
+    ],
+    "shared/seo.py": [
+      "__future__",
+      "datetime",
+      "lib",
+      "pathlib",
+      "shared"
+    ],
+    "shared/settings.py": [
+      "__future__",
+      "dataclasses",
+      "os",
+      "streamlit"
+    ],
+    "shared/telemetry/__init__.py": [
+      "config",
+      "telemetry"
+    ],
+    "shared/telemetry/config.py": [
+      "__future__",
+      "dataclasses",
+      "lib",
+      "os",
+      "typing"
+    ],
+    "shared/telemetry/session.py": [
+      "__future__",
+      "dataclasses",
+      "datetime",
+      "hashlib",
+      "os",
+      "streamlit",
+      "time"
+    ],
+    "shared/telemetry/sinks.py": [
+      "__future__",
+      "config",
+      "dataclasses",
+      "datetime",
+      "duckdb",
+      "gzip",
+      "json",
+      "lib",
+      "os",
+      "pandas",
+      "session",
+      "tempfile"
+    ],
+    "shared/telemetry/submission.py": [
+      "__future__",
+      "bisect",
+      "hashlib",
+      "json",
+      "os",
+      "streamlit",
+      "time",
+      "typing"
+    ],
+    "shared/telemetry/telemetry.py": [
+      "__future__",
+      "config",
+      "contextlib",
+      "datetime",
+      "lib",
+      "session",
+      "shared",
+      "sinks",
+      "streamlit",
+      "submission",
+      "sys",
+      "time",
+      "traceback",
+      "typing",
+      "uuid"
+    ],
+    "shared/urls.py": [
+      "__future__"
+    ],
+    "shared/utils.py": [
+      "base64",
+      "boto3",
+      "bs4",
+      "json",
+      "random",
+      "re",
+      "requests",
+      "streamlit"
+    ],
+    "tests/conftest.py": [
+      "os",
+      "sys"
+    ],
+    "tests/test_error_boundary.py": [
+      "__future__",
+      "lib"
+    ],
+    "tests/test_seo_meta.py": [
+      "__future__",
+      "lib",
+      "shared",
+      "types"
+    ],
+    "tests/test_storage_config.py": [
+      "lib"
+    ],
+    "tests/test_storage_gzip.py": [
+      "lib"
+    ],
+    "tests/test_storage_paths.py": [
+      "datetime",
+      "lib"
+    ],
+    "tests/test_telemetry_submission.py": [
+      "gzip",
+      "json",
+      "re",
+      "shared"
+    ],
+    "tests/test_urls.py": [
+      "shared"
+    ]
+  },
+  "python310_parse_issues": [],
+  "streamlit_coupled_files": [
+    "app.py",
+    "app/layout/header.py",
+    "app/shared_ui/st_utils.py",
+    "app/shared_ui/theme.py",
+    "app/ui/cards.py",
+    "lib/analytics/__init__.py",
+    "lib/duckdb_iceberg.py",
+    "lib/errors/boundary.py",
+    "lib/seo.py",
+    "lib/storage/s3_compat.py",
+    "lib/telemetry_store.py",
+    "pages/0_home.py",
+    "pages/1_landscape_img.py",
+    "pages/2_wnba_success.py",
+    "pages/3_data_platform.py",
+    "pages/4_game_of_life.py",
+    "pages/5_ellipses.py",
+    "pages/6_happy_prime.py",
+    "pages/8_bibliometrix_reference_cleaner.py",
+    "pages/9_telemetry.py",
+    "shared/cloud_functions.py",
+    "shared/duckdb_client.py",
+    "shared/errors_ui.py",
+    "shared/layout/transition.py",
+    "shared/logging/telemetry.py",
+    "shared/settings.py",
+    "shared/telemetry/session.py",
+    "shared/telemetry/submission.py",
+    "shared/telemetry/telemetry.py",
+    "shared/utils.py"
+  ],
+  "source_commit": "484d4be9d914ef4fd8267ff14feb0b8c0ec7e1a1",
+  "note": "197 tracked source files at the inspected commit. AST inventory is a coupling aid, not a supported-Python compile result.",
+  "python310_parse_issues_note": "Python 3.12 ast feature_version is best-effort and did not reject PEP 701 f-string backslashes; actual Python 3.10 compilation remains required.",
+  "model_artifacts": {
+    "projects/landscape_img/model/keras_metadata.pb": {
+      "size_bytes": 29272,
+      "sha256": "c1bd2e457a07f761805af713fcd16705907ca8ed76bf21ab02a068999c1c47f8"
+    },
+    "projects/landscape_img/model/saved_model.pb": {
+      "size_bytes": 364566,
+      "sha256": "10c981248c38baa229ec965cb333e39d96eb18b1e6d76d81ce8b8e583747279f"
+    },
+    "projects/landscape_img/model/variables/variables.data-00000-of-00001": {
+      "size_bytes": 7825795,
+      "sha256": "9dc872a5bcef7a35d34c67676e243fabc9d1872eb1f0e9cd6930e98d2101bd0c"
+    },
+    "projects/landscape_img/model/variables/variables.index": {
+      "size_bytes": 4608,
+      "sha256": "eabca6d7992a7504721e0f3ebd7bc71e12db6433505f95bdc05903172ad4ace5"
+    },
+    "projects/wnba_success/model/wnba_success_model.joblib": {
+      "size_bytes": 10906,
+      "sha256": "f51213f1c0845ebd1061ec2913baef587f117fe274ea2a3378fdf639623aa604"
+    },
+    "projects/wnba_success/model/feature_schema.json": {
+      "size_bytes": 5232,
+      "sha256": "39fa04342fff412eb12fce289a6f7df8b425672013776fed4b9894e23e719618"
+    }
+  }
+}
