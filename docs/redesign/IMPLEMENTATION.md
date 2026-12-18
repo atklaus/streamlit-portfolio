@@ -135,3 +135,18 @@ Commit the normally generated npm lockfile after successful installation/build.
 Finalize new web/API CI checks with verified inputs, inspect the real preview, then
 publish only to the isolated private target. Existing expanded legacy CI stays in
 place. Do not merge into a production-deploying branch while verification is open.
+
+## Current workspace verification (December 17, 2026)
+
+The earlier environment blocker is resolved in this workspace. Normal npm
+installation and Python 3.11.18/Poetry locked legacy installation completed.
+The generated npm lockfile, OpenAPI contract and TypeScript contract are included.
+`scripts/verify.py --browser` passed: supported legacy regressions (21), both
+FastAPI tests and contract drift, TypeScript, 12 frontend tests, Vite prerender
+and 6 real Chromium browser tests (all six routes at 375/768/1440px, hydration,
+theme persistence, reduced motion, keyboard navigation and diagram interaction).
+The normal Playwright CDN download was unavailable; the real Chromium executable
+from the npm-packaged browser was used through the optional
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE` override. CI uses standard Playwright installation.
+This is runtime verification, not a deployed preview or an independent reviewer
+sign-off. Production remains untouched.

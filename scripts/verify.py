@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser", action="store_true", help="Also run browser checks with installed Chromium.")
     parser.add_argument("--python-only", action="store_true")
     parser.add_argument("--legacy-only", action="store_true", help="Verify only the maintained Streamlit runtime.")
     parser.add_argument("--api-python", help="API environment interpreter; defaults to api/.venv/bin/python.")
@@ -41,6 +42,8 @@ def main() -> int:
         ])
     if (ROOT / "web/package.json").exists() and not args.python_only and not args.legacy_only:
         commands.append(["npm", "--prefix", "web", "run", "verify"])
+        if args.browser:
+            commands.append(["npm", "--prefix", "web", "run", "test:browser"])
     for command in commands:
         print("Running: " + " ".join(command), flush=True)
         result = subprocess.run(command, cwd=ROOT)

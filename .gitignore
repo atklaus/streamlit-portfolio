@@ -134,6 +134,8 @@ web/dist/
 web/.prerender/
 web/.vite/
 web/.test-build/
+web/test-results/
+web/playwright-report/
 .preview/
 data/
 env/
