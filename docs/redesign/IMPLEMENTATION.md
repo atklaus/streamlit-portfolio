@@ -226,3 +226,20 @@ The WNBA legacy page also no longer synthesizes a probability or converts an
 uncalibrated decision score into one; two targeted checks confirm positive-class
 ordering and unavailable/invalid probability handling. This is a narrow
 correctness improvement, not the WNBA migration/evaluation.
+
+## ML migration preparation
+
+The existing WNBA offline workflow was executed through Streamlit AppTest using
+the shipped classifier under supported locked Python. It returned a finite
+positive-class probability, without errors. The fallback cannot manufacture a
+probability if the trained model does not provide one.
+
+Landscape full-coverage preprocessing previously allowed an extremely thin image
+to upscale beyond its long-edge budget. It now caps scaling and pads only the
+short dimension when needed for complete model-sized tiles. Two new tests confirm
+bottom/right coverage, tiny images and bounded extreme panoramas. The shipped
+TensorFlow model loaded and produced finite normalized six-class predictions from
+both a model-sized synthetic image and an extreme panorama (10 tiles). This is
+a runtime/shape smoke test, not a model quality evaluation. Legacy/source
+regression total after these targeted changes: 28 passing. Full WNBA and landscape
+React/FastAPI migrations and production release remain open.

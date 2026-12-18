@@ -55,12 +55,11 @@ def _resize_for_inference(
     height, width = image_rgb.shape[:2]
     short_edge = min(height, width)
     long_edge = max(height, width)
-    scale = 1.0
-
-    if short_edge < min_short_edge:
-        scale = min_short_edge / float(short_edge)
-    elif long_edge > max_long_edge:
-        scale = max_long_edge / float(long_edge)
+    if short_edge <= 0 or max_long_edge < 1 or min_short_edge < 1:
+        raise ValueError("Image and resize dimensions must be positive.")
+    # Never upscale a very thin panorama beyond the long-edge budget.
+    # Pad below the tile size after resizing instead of stretching the image.
+    scale = min(max(1.0, min_short_edge / float(short_edge)), max_long_edge / float(long_edge))
 
     if abs(scale - 1.0) < 1e-6:
         return image_rgb, 1.0
@@ -94,6 +93,12 @@ def tile_image_full_coverage(
     stride_h = max(1, tile_h - overlap)
     stride_w = max(1, tile_w - overlap)
     height, width = image_rgb.shape[:2]
+    if height < tile_h or width < tile_w:
+        image_rgb = cv2.copyMakeBorder(
+            image_rgb, 0, max(0, tile_h - height), 0, max(0, tile_w - width),
+            cv2.BORDER_REPLICATE,
+        )
+        height, width = image_rgb.shape[:2]
 
     y_starts = _grid_positions(height, tile_h, stride_h)
     x_starts = _grid_positions(width, tile_w, stride_w)
