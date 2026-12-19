@@ -15,5 +15,10 @@ await mkdir(new URL('../.test-build/', import.meta.url), { recursive: true });
 await writeFile(new URL('../.test-build/package.json', import.meta.url), '{"type":"commonjs"}\n');
 const tests = (await readdir(new URL('.', import.meta.url)))
   .filter(name => name.endsWith('.test.mjs')).map(name => `scripts/${name}`);
-const tested = spawnSync(process.execPath, ['--test', ...tests], { cwd: root, stdio: 'inherit' });
+const junit = process.env.DATABUILDS_WEB_JUNIT;
+const reporters = junit ? [
+  '--test-reporter=spec', '--test-reporter-destination=stdout',
+  '--test-reporter=junit', '--test-reporter-destination=' + junit,
+] : [];
+const tested = spawnSync(process.execPath, ['--test', ...reporters, ...tests], { cwd: root, stdio: 'inherit' });
 process.exit(tested.status ?? 1);

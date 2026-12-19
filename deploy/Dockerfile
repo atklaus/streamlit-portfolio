@@ -13,7 +13,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM
 WORKDIR /srv
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* && useradd -m site
 COPY api/requirements*.txt api/
-RUN pip install --no-cache-dir -r api/requirements.txt -r api/requirements-landscape.txt
+RUN pip install --no-cache-dir --only-binary=:all: -c api/requirements-linux-py311.constraints.txt \
+    -r api/requirements.txt -r api/requirements-landscape.txt && pip check
 COPY api/*.py api/
 COPY projects/__init__.py projects/
 COPY projects/bibclean/ projects/bibclean/

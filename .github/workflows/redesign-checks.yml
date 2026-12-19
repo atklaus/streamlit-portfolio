@@ -1,0 +1,111 @@
+name: Redesign checks
+
+on:
+  push:
+    branches: [redesign/application-foundation]
+  pull_request:
+    branches: [redesign/application-foundation, master]
+    paths:
+      - '.github/**'
+      - 'web/**'
+      - 'api/**'
+      - 'contracts/**'
+      - 'deploy/**'
+      - '.dockerignore'
+      - 'workers/**'
+      - 'static/**'
+      - 'projects/**'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'analytics/**'
+      - 'app/**'
+      - 'pages/**'
+      - 'shared/**'
+      - 'tests/**'
+      - '*.py'
+      - 'pyproject.toml'
+      - 'poetry.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redesign-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABUILDS_RELEASE: preview
+  DATABUILDS_EVENTS: disabled
+  DATABUILDS_TELEMETRY: 'off'
+  LOGGING_ENABLED: 'false'
+  WNBA_OFFLINE: '1'
+  AWS_EC2_METADATA_DISABLED: 'true'
+  TF_NUM_INTRAOP_THREADS: '2'
+  TF_NUM_INTEROP_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-redesign
+      - name: Check Python imports and OpenAPI drift
+        run: |
+          api/.venv/bin/python -m compileall -q api
+          api/.venv/bin/python -m api.export_contracts --check
+      - name: Check generated types, TypeScript, web tests and prerendered output
+        env:
+          DATABUILDS_WEB_JUNIT: ${{ runner.temp }}/web.xml
+        run: npm --prefix web run verify
+      - name: Test the API and trained artifacts
+        run: api/.venv/bin/python -m pytest -q api/tests --junitxml="$RUNNER_TEMP/api.xml"
+      - name: Check the combined release and model startup
+        run: api/.venv/bin/python -m pytest -q api/release_checks.py --junitxml="$RUNNER_TEMP/release.xml"
+      - name: Save application test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: application-reports
+          path: |
+            ${{ runner.temp }}/web.xml
+            ${{ runner.temp }}/api.xml
+            ${{ runner.temp }}/release.xml
+          retention-days: 14
+
+  legacy-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: poetry.lock
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pypoetry/artifacts
+          key: redesign-poetry-${{ runner.os }}-${{ runner.arch }}-3.11-${{ hashFiles('poetry.lock') }}
+      - name: Install the locked comparison environment
+        run: |
+          python -m pip install poetry==2.0.1
+          poetry install --only main --no-root --no-interaction
+      - name: Run existing legacy and Cleaner regression checks
+        run: |
+          poetry run python -m compileall -q app.py app pages projects shared lib scripts analytics/pipelines
+          poetry run python -m pytest -q tests projects/bibclean/tests --junitxml="$RUNNER_TEMP/legacy.xml"
+      - name: Save legacy test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: legacy-report
+          path: ${{ runner.temp }}/legacy.xml
+          retention-days: 14
