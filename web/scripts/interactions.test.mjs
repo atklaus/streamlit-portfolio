@@ -91,6 +91,11 @@ test('hydrate React, change theme, navigate Life by keyboard and run local exper
     cell.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })),
   );
   assert.equal(document.activeElement, cell.nextElementSibling);
+  await React.act(async () => {
+    window.location.hash = '#ellipses';
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+  });
+  assert.equal(target.querySelector('#ellipses').closest('[hidden]'), null);
   target.querySelector('[name=offset]').value = '8';
   await click(button('Run simulation'));
   assert.match(target.querySelector('#ellipses .lab-result').textContent, /^0.00 /);

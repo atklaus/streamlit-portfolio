@@ -8,6 +8,8 @@ import './styles/stack.css';
 import './styles/platform.css';
 import './styles/wnba.css';
 import './styles/notes.css';
+import './styles/cleaner.css';
+import './styles/lab.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Application root is missing.');
