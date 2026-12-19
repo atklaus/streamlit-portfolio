@@ -111,6 +111,10 @@ test('switching fragments keeps the board, runs the book example and compares pa
   await click(button('Pin 19 to compare'));
   await click(main.querySelector('.prime-grid button:nth-child(4)'));
   assert.match(main.querySelector('.prime-comparison').textContent,/never meet/);
+  await navigate('main');
+  assert(!main.querySelector('#happy-prime').parentElement.hidden);
+  await navigate('');
+  assert(!main.querySelector('#life').parentElement.hidden);
   await navigate('life');
   assert(!main.querySelector('#life').parentElement.hidden);
   assert.match(main.querySelector('#life').textContent,/Generation 3/);

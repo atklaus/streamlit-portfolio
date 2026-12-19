@@ -9,7 +9,8 @@ export function Lab() {
   useEffect(() => {
     function select() {
       const hash = window.location.hash;
-      setActive(experiments.some(item => item.href === '/lab' + hash) ? hash.slice(1) : 'life');
+      if (!hash) setActive('life');
+      else if (experiments.some(item => item.href === '/lab' + hash)) setActive(hash.slice(1));
     }
     select();
     window.addEventListener('hashchange', select);
