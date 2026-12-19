@@ -53,13 +53,19 @@ export function Life() {
     setActive(next);
     (grid.current?.children[next] as HTMLElement)?.focus();
   }
+  const liveCells = board.filter(Boolean).length;
   return (
     <section className="lab-experiment" id="life" aria-labelledby="life-heading">
       <div>
         <h2 id="life-heading">Conway’s Game of Life</h2>
         <p>
-          A live cell survives with two or three neighbors. A dead cell becomes live with exactly three. This
-          board wraps around its edges.
+          It's pretty incredible how much complexity you can generate with just a handful of rules.
+          Try one of the existing patterns or draw your own and see what happens.
+        </p>
+        <p>
+          A live cell survives if it has two or three live neighbors. An empty cell comes to life if it has
+          exactly three. Everything else dies or stays empty. The board wraps around, so cells on opposite
+          edges can be neighbors.
         </p>
         <div className="lab-controls">
           <button
@@ -73,13 +79,13 @@ export function Life() {
               setRunning(!running);
             }}
           >
-            {running ? 'Pause' : 'Run'}
+            {running ? 'Pause' : generation < target ? 'Resume' : 'Run'}
           </button>
           <button className="button" onClick={step} disabled={running}>
             Step
           </button>
           <button className="button" onClick={() => reset(boardFrom(12, glider))}>
-            Glider
+            Reset to glider
           </button>
           <button className="button" onClick={() => reset(board.map(() => false))}>
             Clear
@@ -87,7 +93,7 @@ export function Life() {
         </div>
         <div className="cleaner-options">
           <label>
-            Iterations
+            Generations per run (1–100)
             <input
               type="number"
               min={1}
@@ -101,7 +107,7 @@ export function Life() {
             />
           </label>
           <label>
-            Scenario
+            Starting pattern
             <select
               value=""
               onChange={(e) => {
@@ -119,7 +125,7 @@ export function Life() {
           </label>
         </div>
         <details>
-          <summary>Random board</summary>
+          <summary>Start with a random board</summary>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -134,23 +140,24 @@ export function Life() {
           >
             <div className="cleaner-options">
               <label>
-                Board size
+                Cells per side (5–100)
                 <input required name="size" type="number" min={5} max={100} defaultValue={30} />
               </label>
               <label>
-                Start probability
+                Chance each cell starts alive (0–1)
                 <input required name="prob" type="number" min={0} max={1} step="any" defaultValue={0.1} />
               </label>
             </div>
-            <button className="button button-primary">Create new board</button>
+            <p>For example, 0.1 gives each cell a 10% chance of starting alive.</p>
+            <button className="button button-primary">Create random board</button>
           </form>
         </details>
-        <p className="small-muted">
-          Toggle cells, then step or run the simulation. Use arrow keys to move and Space to toggle.
+        <p className="small-muted" id="life-instructions">
+          Click a cell to switch it on or off, or use the arrow keys to move and Space to toggle.
+          Step advances one generation at a time.
         </p>
         <p>
-          <strong>Generation {generation}</strong> · {board.filter(Boolean).length} live cells · {size} ×{' '}
-          {size}
+          <strong>Generation {generation}</strong> · {liveCells} live {liveCells === 1 ? 'cell' : 'cells'} · {size} × {size}
         </p>
       </div>
       {size <= 16 ? (
@@ -160,6 +167,7 @@ export function Life() {
           ref={grid}
           role="group"
           aria-label="Life board"
+          aria-describedby="life-instructions"
         >
           {board.map((alive, index) => (
             <button
@@ -179,6 +187,7 @@ export function Life() {
           type="button"
           className="life-large"
           aria-label={describe(active)}
+          aria-describedby="life-instructions"
           aria-pressed={board[active]}
           onKeyDown={(e) => move(e, active)}
           onClick={(e) => {
@@ -221,7 +230,10 @@ export function Ellipses() {
   const [custom, setCustom] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const [result, setResult] = useState(() => ellipseEstimate(3, 2, 2, 2000, 42));
+  const [result, setResult] = useState(() => ({
+    ...ellipseEstimate(3, 2, 2, 2000, 42),
+    source: 'Numeric seed 42',
+  }));
   const [shapes, setShapes] = useState(() => quickShapes(2));
   const scale = Math.min(320 / (result.right - result.left), 160 / (result.top - result.bottom));
   const x = (v: number) => 180 + (v - (result.left + result.right) / 2) * scale;
@@ -235,14 +247,18 @@ export function Ellipses() {
         const ellipses = [1, 2].map((i) =>
           focalEllipse([num('x' + i), num('y' + i)], [num('u' + i), num('v' + i)], num('w' + i)),
         );
-        const response = await fetch('/book-draws.u16');
-        if (!response.ok) throw new Error('The text sample is unavailable. Try again.');
-        const bytes = await response.arrayBuffer();
-        if (bytes.byteLength !== 20000) throw new Error('Unable to load the text sample.');
-        setResult(focalEstimate(ellipses, num('draws'), new DataView(bytes)));
+        const bytes = await fetch('/book-draws.u16')
+          .then((response) => response.ok ? response.arrayBuffer() : null)
+          .catch(() => null);
+        if (bytes?.byteLength !== 20000)
+          throw new Error("Couldn't load the War and Peace sequence. Try again or use the numeric seed.");
+        setResult({ ...focalEstimate(ellipses, num('draws'), new DataView(bytes)), source: 'War and Peace' });
         setShapes(ellipses);
       } else {
-        setResult(ellipseEstimate(3, 2, num('offset'), num('samples'), num('seed')));
+        setResult({
+          ...ellipseEstimate(3, 2, num('offset'), num('samples'), num('seed')),
+          source: 'Numeric seed ' + num('seed'),
+        });
         setShapes(quickShapes(num('offset')));
       }
       submission('ellipses');
@@ -255,10 +271,10 @@ export function Ellipses() {
   return (
     <section className="lab-experiment" id="ellipses" aria-labelledby="ellipse-heading">
       <div>
-        <h2 id="ellipse-heading">Monte Carlo ellipses</h2>
+        <h2 id="ellipse-heading">Monte Carlo Ellipses</h2>
         <p>
-          Estimate overlap by sampling a rectangle around two ellipses. The share of points in both shapes
-          estimates the share of the rectangle they cover together.
+          How would you calculate the overlapping area of two ellipses? One surprisingly simple approach
+          is to generate a bunch of random points and count how many land inside both.
         </p>
         <form
           onSubmit={(e) => {
@@ -278,21 +294,22 @@ export function Ellipses() {
                 }}
               >
                 <option value="quick">Equal ellipses · numeric seed</option>
-                <option value="text">Custom foci · War and Peace</option>
+                <option value="text">Custom ellipses · War and Peace</option>
               </select>
             </label>
           </div>
           {custom ? (
             <>
               <p>
-                Width is the sum of distances to the foci along the boundary. The default unit circles
-                approximate π. Each point uses two draws from the original text generator, seeded at 20.
+                Pick two focal points for each ellipse. From anywhere on its edge, the distances to those
+                two points add up to the width. The defaults give you two identical circles of radius 1,
+                so the overlap should be close to π.
               </p>
               {[1, 2].map((i) => (
                 <fieldset key={i}>
                   <legend>Ellipse {i}</legend>
                   <div className="cleaner-options">
-                    {['First x', 'First y', 'Second x', 'Second y', 'Width'].map((label, j) => (
+                    {['Focus 1 x', 'Focus 1 y', 'Focus 2 x', 'Focus 2 y', 'Width'].map((label, j) => (
                       <label key={label}>
                         {label}
                         <input
@@ -309,10 +326,17 @@ export function Ellipses() {
                   </div>
                 </fieldset>
               ))}
-              <label className="cleaner-options">
-                Random draws
-                <input name="draws" required type="number" min={2} max={10000} step={2} defaultValue={5000} />
-              </label>
+              <div className="cleaner-options">
+                <label>
+                  Random draws (even numbers from 2 to 10,000)
+                  <input name="draws" required type="number" min={2} max={10000} step={2} defaultValue={5000} />
+                </label>
+              </div>
+              <p>
+                For the original experiment, I used pairs of characters from <em>War and Peace</em> to
+                generate numbers. This version replays the first 10,000 draws from seed 20. Each point
+                needs two draws, one for x and one for y.
+              </p>
             </>
           ) : (
             <div className="cleaner-options">
@@ -321,14 +345,20 @@ export function Ellipses() {
                 <input name="offset" required type="number" min={0} max={8} step={0.25} defaultValue={2} />
               </label>
               <label>
-                Samples
+                Points (100–50,000)
                 <input name="samples" required type="number" min={100} max={50000} defaultValue={2000} />
               </label>
               <label>
-                Seed
+                Numeric seed
                 <input name="seed" required type="number" min={0} max={1000000} defaultValue={42} />
               </label>
             </div>
+          )}
+          {!custom && (
+            <p>
+              Move the ellipses apart by increasing the offset. Keep the same seed to repeat the random
+              sequence or change it to try a different one.
+            </p>
           )}
           <button className="button button-primary" disabled={busy}>
             {busy ? 'Sampling…' : 'Run simulation'}
@@ -337,6 +367,7 @@ export function Ellipses() {
         </form>
       </div>
       <div className="lab-visual">
+        <p>Last estimate · {result.source}</p>
         <svg
           viewBox="0 0 360 200"
           role="img"
@@ -369,9 +400,18 @@ export function Ellipses() {
           {result.estimate.toFixed(2)} square units
         </strong>
         <p>
-          {result.hits.toLocaleString('en-US')} of {result.n.toLocaleString('en-US')} samples in both
-          ellipses. Up to 800 plotted.
+          {result.hits.toLocaleString('en-US')} of {result.n.toLocaleString('en-US')}{' '}
+          {result.n === 1 ? 'point' : 'points'} landed in both ellipses.
+          {' '}The plot shows up to 800 points, with the overlap in green.
         </p>
+        <details>
+          <summary>How does that give us an area?</summary>
+          <p>
+            Suppose 25% of the points fall inside both ellipses. We'd estimate that their overlap covers
+            about 25% of the rectangle we're sampling from. Multiply that fraction by the area of the
+            rectangle and we have our estimate. More points generally give us a better approximation.
+          </p>
+        </details>
       </div>
     </section>
   );
@@ -386,8 +426,8 @@ export function HappyPrime() {
       <div>
         <h2 id="prime-heading">Happy Prime</h2>
         <p>
-          Repeatedly sum the squares of an integer's digits. A happy number reaches one. Other numbers enter a
-          cycle. Primality is a separate property.
+          What makes a number happy? Repeatedly square its individual digits and add them together.
+          If you eventually get to one, you've found a happy number. If it's also prime, you've found a happy prime.
         </p>
         <form
           onSubmit={(event) => {
@@ -404,18 +444,20 @@ export function HappyPrime() {
             }
           }}
         >
-          <label className="cleaner-options">
-            Integer
-            <input
-              type="number"
-              min={1}
-              max={1000000000}
-              step={1}
-              value={value}
-              required
-              onChange={(event) => setValue(event.target.value)}
-            />
-          </label>
+          <div className="cleaner-options">
+            <label>
+              Whole number (1–1,000,000,000)
+              <input
+                type="number"
+                min={1}
+                max={1000000000}
+                step={1}
+                value={value}
+                required
+                onChange={(event) => setValue(event.target.value)}
+              />
+            </label>
+          </div>
           <button className="button button-primary">Check number</button>
         </form>
         {error && <p role="alert">{error}</p>}
@@ -424,7 +466,7 @@ export function HappyPrime() {
         <strong className="lab-result" role="status">
           {label} is {result.happy ? 'happy' : 'not happy'} and {result.prime ? 'prime' : 'not prime'}.
         </strong>
-        <div className="number-sequence" aria-label="Digit-square sequence">
+        <div className="number-sequence" role="group" aria-label="Sum of squared digits at each step">
           {result.sequence.map((item, index) => (
             <span key={index}>
               {index > 0 && <span aria-hidden="true"> → </span>}
@@ -432,7 +474,13 @@ export function HappyPrime() {
             </span>
           ))}
         </div>
-        <p>{result.happy ? 'The sequence reaches 1.' : 'The sequence repeats a value.'}</p>
+        <p>
+          {label === 19 && 'The first step is 1² + 9² = 82. '}
+          {result.happy
+            ? 'The sequence reaches 1.'
+            : 'Once a number repeats, the sequence loops forever without reaching 1.'}
+          {label === 1 && ' A prime has exactly two positive divisors. The number 1 has only one.'}
+        </p>
       </div>
     </section>
   );
