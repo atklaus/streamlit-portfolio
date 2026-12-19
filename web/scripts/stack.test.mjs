@@ -128,6 +128,14 @@ test('edit, compare, reset and apply a recommendation without sending a request'
     await click('.stack-guide button');
     assert.equal(find('#stack-layer-heading').textContent, 'Find information');
     assert.equal(find('.stack-guide').open, false);
+    window.matchMedia = () => ({ matches: true });
+    let titleAtFocus;
+    find('#stack-layer-heading').addEventListener('focus', event => {
+      titleAtFocus = event.target.textContent;
+    });
+    await click('.stack-node[aria-pressed=false]');
+    assert.equal(titleAtFocus, find('#stack-layer-heading').textContent);
+    assert.notEqual(titleAtFocus, 'Find information');
     assert.equal(fetch.mock.callCount(), 0);
   } finally {
     await React.act(async () => root.unmount());

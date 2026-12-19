@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { components, layers, neighbors, parts, type Part } from '../content/platform';
 
 export function PlatformMap() {
@@ -14,8 +15,10 @@ export function PlatformMap() {
       [item.title, item.purpose, item.layer].join(' ').toLowerCase().includes(filter.trim().toLowerCase());
   });
   const select = (key: Part, moveFocus: boolean) => {
-    setSelected(key);
-    if (moveFocus || window.matchMedia?.('(max-width: 780px)').matches) heading.current?.focus();
+    if (moveFocus || window.matchMedia?.('(max-width: 780px)').matches) {
+      flushSync(() => setSelected(key));
+      heading.current?.focus();
+    } else setSelected(key);
   };
   const related = (items: typeof upstream, before: boolean) => <div className="platform-related">
     <h4>{before ? 'Upstream' : 'Downstream'}</h4>

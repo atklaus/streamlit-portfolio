@@ -57,7 +57,6 @@ test('the trace reconciles both scenarios, opens real catalog nodes and never ca
   const {window} = dom;
   Object.assign(globalThis, {
     window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true,
-    requestAnimationFrame: callback => callback(),
   });
   const network = t.mock.method(globalThis, 'fetch', async () => { throw Error('Unexpected network request'); });
   const React = require('react');
@@ -74,8 +73,13 @@ test('the trace reconciles both scenarios, opens real catalog nodes and never ca
   assert.deepEqual(results(), ['A · B', '2']);
   await click('.platform-progress .button-primary');
   assert.deepEqual(results(), ['2026-01-08', 'wnba_success', '2', '1']);
+  const focused = [];
+  main.addEventListener('focusin', event => {
+    if (event.target.tagName === 'H3') focused.push(event.target.textContent);
+  });
   await click('.platform-trace-body button');
   assert.equal(document.activeElement.textContent, 'telemetry_submission_daily');
+  main.querySelector('.lineage-links button').focus();
   await click('.lineage-links button');
   assert.equal(document.activeElement.textContent, 'telemetry_submissions');
   await click('.platform-progress .button-primary');
@@ -88,6 +92,7 @@ test('the trace reconciles both scenarios, opens real catalog nodes and never ca
   assert.deepEqual(results(), ['0', '0']);
   await click('.platform-related button');
   assert.equal(document.activeElement.textContent, 'FastAPI');
+  assert.deepEqual(focused, ['telemetry_submission_daily', 'telemetry_submissions', 'FastAPI']);
   assert.equal(network.mock.calls.length, 0);
   await React.act(async () => root.unmount());
   window.close();

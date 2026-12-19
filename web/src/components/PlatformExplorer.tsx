@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { lineage } from '../content/lineage.generated';
 import { PlatformMap } from './PlatformMap';
 import { PlatformTrace } from './PlatformTrace';
@@ -75,20 +76,22 @@ export function PlatformExplorer() {
     ].join(' ').toLowerCase().includes(search);
   });
   const reset = () => { setQuery(''); setLayer(''); setSelected(defaultModel); };
-  const inspect = (key: Model, column?: string) => {
-    setLayer(''); setQuery('');
-    setSelected(lineage.nodes.find(item => modelKey(item.id) === key)!.id);
-    requestAnimationFrame(() => {
-      const field = column && document.getElementById('lineage-column-' + column);
-      (field || heading.current)?.focus();
+  // Focus must see the new table name and any newly mounted column.
+  const selectTable = (id: string, column?: string, clearFilters = false) => {
+    flushSync(() => {
+      if (clearFilters) { setLayer(''); setQuery(''); }
+      setSelected(id);
     });
+    const field = column && document.getElementById('lineage-column-' + column);
+    (field || heading.current)?.focus();
+  };
+  const inspect = (key: Model, column?: string) => {
+    selectTable(lineage.nodes.find(item => modelKey(item.id) === key)!.id, column, true);
   };
 
   const connections = (ids: string[]) => ids.length ? <div className="lineage-links">
     {ids.map(id => <button type="button" key={id} onClick={() => {
-      setSelected(id);
-      // The dependency button disappears when the next table opens.
-      heading.current?.focus();
+      selectTable(id);
     }}>{find(id).label}</button>)}
   </div> : <p className="small-muted">None in this snapshot.</p>;
 
@@ -127,8 +130,8 @@ export function PlatformExplorer() {
                 aria-pressed={item.id === selected} aria-controls="lineage-inspector"
                 data-connected={upstream.includes(item.id) || downstream.includes(item.id)}
                 onClick={() => {
-                  setSelected(item.id);
-                  if (window.matchMedia?.('(max-width: 780px)').matches) heading.current?.focus();
+                  if (window.matchMedia?.('(max-width: 780px)').matches) selectTable(item.id);
+                  else setSelected(item.id);
                 }}>
                 {item.label}<span>{item.id === selected ? 'Selected' : upstream.includes(item.id) ? 'Input' : downstream.includes(item.id) ? 'Uses this' : ''}</span>
               </button>)}</div>

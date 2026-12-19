@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { layers, options, omitted, optionalTool, profileData, profiles, profileIds, steps, type Choice, type Layer, type Plan, type Profile } from '../content/stack';
 import {
   configure, connection, editChoice, impact, initialNeeds, missingDependency, parseStackSelection,
@@ -174,10 +175,11 @@ export function StackExplorer() {
     return <button type="button" key={step} className="stack-node" aria-pressed={step === layer} aria-controls="stack-inspector"
       aria-label={layers[step] + ' ' + label + (edited ? ' Edited' : '')}
       onClick={() => {
-        update({ ...current, layer: step }, layers[step] + '. ' + options[id].label + '.');
+        const select = () => update({ ...current, layer: step }, layers[step] + '. ' + options[id].label + '.');
         if (window.matchMedia?.('(max-width: 780px)').matches) {
+          flushSync(select);
           document.getElementById('stack-layer-heading')?.focus();
-        }
+        } else select();
       }}>
       <span className="stack-node-title">{layers[step]}</span>
       <span className="stack-node-tools">{label}{edited && <small>Edited</small>}</span>
@@ -186,7 +188,7 @@ export function StackExplorer() {
   return <section className="stack-section stack-builder" id="stack-heading" aria-label="Compare setups">
     <p className="small-muted">These are examples of how I'd approach each setup. To see where I use DuckDB and dbt on DataBuilds, take a look at <a className="text-link" href="/work/platform">how this site works</a>.</p>
     <Guide apply={selection => {
-      update(selection, profiles[selection.profile].name + ' selected.');
+      flushSync(() => update(selection, profiles[selection.profile].name + ' selected.'));
       heading.current?.focus();
     }}/>
     <div className="stack-profile" ref={heading} tabIndex={-1}>

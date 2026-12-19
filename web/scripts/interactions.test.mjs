@@ -165,6 +165,8 @@ test('text, button and muted contrast against all five surfaces in both themes',
     const values = Object.fromEntries(
       [...theme.matchAll(/--color-([a-z-]+):\s*(#[\da-f]{6})/g)].map(([, k, v]) => [k, luminance(v)]),
     );
+    const [light, dark] = [values.grid, values.surface].sort((x, y) => y - x);
+    assert.ok((light + 0.05) / (dark + 0.05) >= 3, 'Life cell boundaries');
     for (const text of ['text', 'muted', 'accent'])
       for (const surface of ['surface', 'background', 'subtle', 'accent-soft', 'diagram']) {
         const [a, b] = [values[text], values[surface]].sort((x, y) => y - x);
