@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import csv
 import hashlib
 from io import StringIO
@@ -70,6 +71,23 @@ def review_id(a: str, b: str) -> str:
     return hashlib.sha256(json.dumps([a, b], ensure_ascii=False).encode()).hexdigest()
 
 
+def _document_ids(ids: list[str]) -> list[str]:
+    """Disambiguate repeated source IDs or hashes by one-based record number."""
+    counts = Counter(ids)
+    reserved = set(ids)
+    result = []
+    for row, value in enumerate(ids, 1):
+        if counts[value] > 1:
+            # A source accession could already contain the suffix.
+            while True:
+                value += f"#row{row}"
+                if value not in reserved:
+                    break
+            reserved.add(value)
+        result.append(value)
+    return result
+
+
 def _apply_reviews(
     mapping: pd.DataFrame,
     pairs: list[dict],
@@ -96,6 +114,11 @@ def _apply_reviews(
     for pair in pairs:
         if pair["id"] in approved:
             uf.union(indexes[pair["raw_reference_a"]], indexes[pair["raw_reference_b"]])
+    reviewed = {
+        uf.find(indexes[pair["raw_reference_a"]])
+        for pair in pairs
+        if pair["id"] in approved
+    }
     selections = {}
     for number, pair in enumerate(pairs, 1):
         side = preferred.get(pair["id"])
@@ -113,6 +136,13 @@ def _apply_reviews(
         groups.setdefault(uf.find(idx), []).append(idx)
     ordered = []
     for root, indices in groups.items():
+        if root not in reviewed:
+            ordered.append((rows[indices[0]]["canonical_reference"], indices))
+            continue
+        # The chosen representative belongs to the reviewed group too, even
+        # when its own text stays the same. Preserve the original match scores.
+        for i in indices:
+            rows[i]["reason"] = "manual_merge"
         canonical = (
             selections[root][0]
             if root in selections
@@ -124,8 +154,6 @@ def _apply_reviews(
         ordered.append((canonical, indices))
     for cluster_id, (canonical, indices) in enumerate(sorted(ordered), 1):
         for i in indices:
-            if rows[i]["canonical_reference"] != canonical:
-                rows[i]["reason"] = "manual_merge"
             rows[i].update(cluster_id=cluster_id, canonical_reference=canonical)
     return pd.DataFrame(rows)
 
@@ -312,6 +340,10 @@ def run(
             return "; ".join(dict.fromkeys(refs) if options.deduplicate else refs)
 
         if mode == "merge":
+            raw_ids = _document_ids([row.raw_doc_id for row in doc_map])
+            canonical_ids = _document_ids(
+                [compute_canonical_doc_id(doc) for doc in docs]
+            )
             cleaned = as_csv(
                 pd.DataFrame(
                     [
@@ -334,14 +366,14 @@ def run(
                         pd.DataFrame(
                             [
                                 {
-                                    "raw_doc_id": row.raw_doc_id,
-                                    "canonical_doc_id": compute_canonical_doc_id(
-                                        docs[row.canonical_index]
-                                    ),
+                                    "raw_doc_id": raw_id,
+                                    "canonical_doc_id": canonical_ids[
+                                        row.canonical_index
+                                    ],
                                     "match_reason": row.match_reason,
                                     "confidence": row.confidence,
                                 }
-                                for row in doc_map
+                                for raw_id, row in zip(raw_ids, doc_map)
                             ]
                         )
                     ),

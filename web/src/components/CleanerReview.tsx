@@ -21,7 +21,7 @@ const descriptions: Record<string, string> = {
   'references_cleaned.csv': 'Scopus records with standardized citations.',
   'references_cleaned.txt': 'Web of Science records in plain text.',
   'merged_cleaned.csv': 'One row per document after matching, with combined references.',
-  'document_mapping.csv': 'Original document IDs, final IDs and matching rules.',
+  'document_mapping.csv': 'Original document IDs, final IDs and matching rules. Repeated IDs get a #row suffix with the record number in the input or merged file.',
   'reference_mapping.csv': 'Each original citation and the version used in the cleaned file.',
   'review_pairs.csv': 'Each pair, its original score and your final decision.',
   'summary.json': 'Counts, matching settings and preferred versions by pair ID. Reuse this file in settings.',

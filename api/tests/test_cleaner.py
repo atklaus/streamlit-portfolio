@@ -288,8 +288,9 @@ def test_expanded_header_limit_and_no_references():
 
 
 def test_evidence_and_reversible_canonical_choices():
+    import csv
     import json
-    from io import BytesIO
+    from io import BytesIO, StringIO
     from zipfile import ZipFile
 
     body = {
@@ -330,6 +331,15 @@ def test_evidence_and_reversible_canonical_choices():
                 EXPORT, json=dict(op, approved=[pair["id"]], preferred=preferred)
             ).json()
             assert data["summary"]["final_clusters"] == 15
+            csv_text = next(
+                item["text"]
+                for item in data["exports"]
+                if item["filename"] == "reference_mapping.csv"
+            )
+            for rows in (data["mapping"], csv.DictReader(StringIO(csv_text))):
+                assert {
+                    r["raw_reference"] for r in rows if r["reason"] == "manual_merge"
+                } == {pair["raw_reference_a"], pair["raw_reference_b"]}
             mapping = {
                 r["raw_reference"]: r["canonical_reference"] for r in data["mapping"]
             }
@@ -501,3 +511,36 @@ def test_downloaded_data_round_trip_with_exported_settings():
                 }
             )
             assert files[0]["text"] == again[0]["text"]
+
+
+def test_distinct_document_mapping_ids_preserve_ambiguous_records():
+    import csv
+    from io import StringIO
+
+    source = (
+        "Title,Year,Authors,DOI,References\n"
+        "Methods,2020,Kim,10.1234/a,Kim 2001\n"
+        "Methods,2020,Kim,10.1234/b,Kim 2002\n"
+        "Methods,2020,Kim,,Kim 2003\n"
+        "Methods,2020,Kim,,Kim 2004\n"
+        "Methods,2020,Lee,,Lee 2005\n"
+        "Methods,2020,Kim,10.1234/a,Kim 2006\n"
+    )
+    body = {"mode": "merge", "files": [upload(".csv", source)]}
+    with TestClient(app) as client:
+        result = client.post(ANALYZE, json=body).json()
+        assert result["summary"]["canonical_documents"] == 5
+        assert result["summary"]["ambiguous_documents"] == 2
+        request = dict(body, operation_id=result["operation_id"], approved=[])
+        exports = client.post(EXPORT, json=request).json()["exports"]
+        assert client.post(EXPORT, json=request).json()["exports"] == exports
+        text = next(
+            f["text"] for f in exports if f["filename"] == "document_mapping.csv"
+        )
+        rows = list(csv.DictReader(StringIO(text)))
+        assert len({r["raw_doc_id"] for r in rows}) == len(rows) == 6
+        ids = [r["canonical_doc_id"] for r in rows]
+        assert len(set(ids)) == 5
+        assert ids[0] == ids[5] == "doi:10.1234/a"
+        assert ids[2].endswith("#row3") and ids[3].endswith("#row4")
+        assert [r["match_reason"] for r in rows[2:4]] == ["ambiguous_title"] * 2
