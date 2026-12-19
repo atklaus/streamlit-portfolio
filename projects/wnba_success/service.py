@@ -4,6 +4,7 @@ from functools import lru_cache
 import json
 import re
 from pathlib import Path
+from threading import Lock
 
 import joblib
 import numpy as np
@@ -49,8 +50,18 @@ def _patch_model_compat(model):
             transformer._name_to_fitted_passthrough = {}
 
 
-@lru_cache(maxsize=1)
+_load_lock = Lock()
+
+
 def classifier():
+    # lru_cache permits concurrent misses. Serialize only cache access, so
+    # cold requests share one deserialization and inference remains parallel.
+    with _load_lock:
+        return _cached_classifier()
+
+
+@lru_cache(maxsize=1)
+def _cached_classifier():
     model = joblib.load(ROOT / "model/wnba_success_model.joblib")
     _patch_model_compat(model)
     if list(model.feature_names_in_) != SCHEMA["features"]:

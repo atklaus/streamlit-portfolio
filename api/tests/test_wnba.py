@@ -1,4 +1,7 @@
+from concurrent.futures import ThreadPoolExecutor
 import json
+from threading import Barrier
+from unittest.mock import patch
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -86,3 +89,29 @@ def test_live_roster_career_and_derived_inputs(monkeypatch):
     )
     monkeypatch.setattr(source, "fetch", lambda path: b"")
     assert client.post("/api/v1/wnba/roster", json=query).status_code == 502
+
+
+def test_simultaneous_first_predictions_share_one_model():
+    row = fixtures[0]
+    payload = {k: row[k] for k in ("college", "season", "player")}
+    start = Barrier(4, timeout=15)
+
+    def predict(_):
+        with TestClient(app) as session:
+            start.wait()
+            response = session.post(
+                "/api/v1/wnba/predict", json={**payload, "source": "sample"}
+            )
+            assert response.status_code == 200
+            return response.json()
+
+    service._cached_classifier.cache_clear()
+    with (
+        patch.object(service.joblib, "load", wraps=service.joblib.load) as load,
+        ThreadPoolExecutor(max_workers=4) as pool,
+    ):
+        results = list(pool.map(predict, range(4)))
+    assert load.call_count == 1
+    assert results == [results[0]] * 4
+    assert results[0]["label"] == row["label"]
+    assert results[0]["probability"] == pytest.approx(row["probability"], abs=1e-12)
