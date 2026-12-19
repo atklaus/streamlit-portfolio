@@ -14,6 +14,7 @@ for (const [pathname, [title,description]] of Object.entries(metadata)) {
   await mkdir(directory, { recursive: true });
   const url=origin+pathname;
   const heading=escape(title)+' | DataBuilds';
+  const rendered = await render(pathname);
   const html = template.replace(/<title>.*?<\/title>/, '<title>'+heading+'</title>')
     .replace(/<meta name="description"[^>]+>/, [
       '<meta name="description" content="'+escape(description)+'">',
@@ -27,10 +28,10 @@ for (const [pathname, [title,description]] of Object.entries(metadata)) {
       events ? '<meta name="databuilds-events" content="enabled">' : ''
     ].join('\n    '))
     .replace('noindex, nofollow', production?'index, follow':'noindex, nofollow')
-    .replace('<!--app-html-->', ()=>render(pathname));
+    .replace('<!--app-html-->', ()=>rendered);
   await writeFile(directory+'/index.html', html);
 }
-await writeFile('dist/404.html', template.replace('<!--app-html-->', render('/not-found'))
+await writeFile('dist/404.html', template.replace('<!--app-html-->', await render('/not-found'))
   .replace(/<title>.*?<\/title>/, '<title>Page not found | DataBuilds</title>')
   .replace(/<meta name="description"[^>]+>/, '<meta name="description" content="This page could not be found. Visit the homepage or browse Adam’s projects.">'));
 await copyFile('../static/images/og_image_1200x630.png','dist/og-image.png');

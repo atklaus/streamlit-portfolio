@@ -17,7 +17,7 @@ test('public pages have accessible controls, names, landmarks and labels in serv
   window.eval(axe.source);
   const failures = [];
   for (const path of Object.keys(routeDocuments)) {
-    window.document.body.innerHTML = render(path);
+    window.document.body.innerHTML = await render(path);
     // jsdom has no layout engine. Contrast is tested separately against actual tokens.
     const checks = await window.axe.run(window.document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
@@ -32,7 +32,7 @@ test('public pages have accessible controls, names, landmarks and labels in serv
 
 test('hydrate React, change theme, navigate Life by keyboard and run local experiments without a browser', async (t) => {
   const dom = new JSDOM(
-    '<!doctype html><html lang="en"><body><div id="root">' + render('/lab') + '</div></body></html>',
+    '<!doctype html><html lang="en"><body><div id="root">' + await render('/lab') + '</div></body></html>',
     { url: 'https://preview.invalid/lab' },
   );
   const { window } = dom;
@@ -64,7 +64,7 @@ test('hydrate React, change theme, navigate Life by keyboard and run local exper
   await React.act(async () => {
     root = hydrateRoot(
       target,
-      React.createElement(Layout, { pathname: '/lab' }, React.createElement(pages['/lab'])),
+      React.createElement(Layout, { pathname: '/lab' }, React.createElement(await pages['/lab']())),
       { onRecoverableError: (e) => recovered.push(e.message) },
     );
   });
@@ -170,7 +170,7 @@ test('text, button and muted contrast against all five surfaces in both themes',
 
 test('WNBA renders a recorded prediction, clears stale output and recovers from source failure', async (t) => {
   const path = '/work/wnba-elite-impact';
-  const dom = new JSDOM('<div id="root">' + render(path) + '</div>', {
+  const dom = new JSDOM('<div id="root">' + await render(path) + '</div>', {
     url: 'https://preview.invalid' + path,
   });
   const { window } = dom;
@@ -210,7 +210,7 @@ test('WNBA renders a recorded prediction, clears stale output and recovers from 
   await React.act(async () => {
     root = hydrateRoot(
       target,
-      React.createElement(Layout, { pathname: path }, React.createElement(pages[path])),
+      React.createElement(Layout, { pathname: path }, React.createElement(await pages[path]())),
     );
   });
   await click('Estimate elite impact');

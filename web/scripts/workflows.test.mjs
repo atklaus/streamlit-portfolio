@@ -12,7 +12,7 @@ const { render } = require('../.test-build/entry-server.js');
 // Exercise the real route tree with local markup and controlled API responses.
 // jsdom cannot measure layout, decode images or confirm a browser download.
 async function mount(path, dark = false) {
-  const dom = new JSDOM('<div id="root">' + render(path) + '</div>', {
+  const dom = new JSDOM('<div id="root">' + await render(path) + '</div>', {
     url: 'https://preview.invalid' + path,
   });
   const { window } = dom;
@@ -26,13 +26,13 @@ async function mount(path, dark = false) {
   });
   const { hydrateRoot } = require('react-dom/client');
   const { BrowserRouter } = require('react-router-dom');
-  const { App } = require('../.test-build/App.js');
+  const { App, initialRoute } = require('../.test-build/App.js');
   const target = document.getElementById('root');
   const initial = target.querySelector('h1');
   const errors = [];
   let root;
   await React.act(async () => {
-    root = hydrateRoot(target, React.createElement(BrowserRouter, null, React.createElement(App)), {
+    root = hydrateRoot(target, React.createElement(BrowserRouter, null, React.createElement(App, { initial: await initialRoute(path) })), {
       onRecoverableError: (e) => errors.push(e.message),
     });
   });
