@@ -149,7 +149,9 @@ def _roster(query):
 
 
 def _lookup(query):
-    if not slots.acquire(blocking=False):
+    # Only live requests can wait on upstream HTTP. A local career has no I/O.
+    live = query.source == "live"
+    if live and not slots.acquire(blocking=False):
         raise HTTPException(503, "Roster lookup is busy. Try again shortly.")
     try:
         roster, players = _roster(query)
@@ -171,7 +173,8 @@ def _lookup(query):
             "Could not load the roster or career stats. Try again or choose Career profiles.",
         ) from None
     finally:
-        slots.release()
+        if live:
+            slots.release()
 
 
 @router.post("/roster", operation_id="wnba_roster", responses=error_responses(502, 503))

@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 import pandas as pd
 import pytest
 
+from api import wnba
 from api.main import app
 from projects.wnba_success import review, service, source
 
@@ -104,6 +105,20 @@ def test_live_roster_career_and_derived_inputs(monkeypatch):
     assert client.post("/api/v1/wnba/roster", json=query).status_code == 502
 
 
+def test_offline_profiles_stay_available_when_live_lookups_are_busy(monkeypatch):
+    monkeypatch.delenv("WNBA_OFFLINE", raising=False)
+    query = dict(source="sample", season=2016, college="UConn", player="Breanna Stewart")
+    with wnba.slots, wnba.slots:
+        busy = client.post("/api/v1/wnba/roster", json={"source": "live"})
+        assert busy.status_code == 503
+        assert "busy" in busy.text
+        roster = client.post("/api/v1/wnba/roster", json={"source": "sample"})
+        assert roster.status_code == 200, roster.text
+        profile = client.post("/api/v1/wnba/predict", json=query)
+        assert profile.status_code == 200, profile.text
+        assert profile.json()["observed"] == 20
+
+
 def test_simultaneous_first_predictions_share_one_model():
     row = fixtures[0]
     payload = {k: row[k] for k in ("college", "season", "player")}
@@ -116,7 +131,7 @@ def test_simultaneous_first_predictions_share_one_model():
             response = session.post(
                 "/api/v1/wnba/predict", json={**payload, "source": "sample"}
             )
-            assert response.status_code == 200
+            assert response.status_code == 200, response.text
             return response.json()
 
     service._cached_classifier.cache_clear()
