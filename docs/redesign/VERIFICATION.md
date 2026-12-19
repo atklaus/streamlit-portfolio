@@ -1,16 +1,16 @@
 # Engineering checkpoint · December 19, 2026
 
-The [local preview](http://127.0.0.1:4173/) is ready for product work and design review. **Production approval remains open.** The outstanding [release checks](RELEASE.md#verify-without-publishing) do not block local development. The Streamlit rollback path, production configuration, analytics and remote branches are unchanged.
+The [local preview](http://127.0.0.1:4173/) is ready for product work and design review. **Production approval remains open.** The outstanding [release checks](RELEASE.md#verify-without-publishing) do not block local development. The Streamlit rollback path, production configuration and analytics remain intact. See [continuous verification](#continuous-verification-on-linux) for the subsequent CI phase.
 
-## Source and reproducibility
+## Source and reproducibility at `6174f90`
 
 The clean starting checkout was `streamlit-portfolio` on `redesign/application-foundation` at `a27b4f0`. Its tracking remote `origin` points to another local checkout. The separately fetched [GitHub branch](https://github.com/atklaus/streamlit-portfolio/tree/redesign/application-foundation) at remote `github` was `bcd7980`, an ancestor with zero remote-only commits. All 14 migration commits through `1c98321` and both subsequent documentation commits were present. The original migration bundle verified against its base. Git object checks, whitespace checks and the sizes and SHA-256 hashes of all six [model and schema files](repository-inventory.json) passed.
 
 This checkpoint adds five commits to the initial 16. The fixes and regression coverage are in `cad21ca`, `2604921` and `2be2c20`. The profiler and raw measurements are in `570ddca`. The final commit updates the handoff. That leaves the local branch 21 commits ahead and zero behind the fetched GitHub tip.
 
-The HTTPS push dry run lacked credentials and GitHub rejected the available SSH identities. Publication remains local by owner direction. Preserve the original commit IDs. Before any later publication, fetch again and confirm the GitHub tip is still an ancestor. Stop on divergence. Avoid replaying the files as new commits.
+At that checkpoint the HTTPS push dry run lacked credentials and GitHub rejected the available SSH identities. The work stayed local. Preserve the original commit IDs. Before any later publication, fetch again and confirm the GitHub tip is still an ancestor. Stop on divergence. Avoid replaying the files as new commits.
 
-## Verified locally
+## Verified locally at the engineering checkpoint
 
 The initial rerun passed **88** tests. After the fixes and added coverage, `.venv/bin/python scripts/verify.py` passed **93** on macOS 26.5.2 arm64 with Python 3.11.18 and Node 25.9.0. Compilation, TypeScript, generated OpenAPI and client checks, Vite client and server builds and prerendering passed. The runner disables logging and telemetry.
 
@@ -90,7 +90,60 @@ do
 done
 ```
 
-## Environmental blockers and remaining acceptance
+## Continuous verification on Linux
+
+Two independent workflows use Ubuntu 24.04, Python 3.11 and Node 22. They run on pushes to `redesign/application-foundation` and relevant pull requests into that branch or `master`. The pull request filters cover application code, fixtures, analytics definitions, dependencies, tests and workflow files. Documentation-only pull requests skip these workflows. A newer commit cancels older runs for the same workflow and branch or pull request.
+
+| Workflow | Jobs | Evidence from a complete run |
+| --- | --- | --- |
+| [Redesign checks](../../.github/workflows/redesign-checks.yml) | Application tests and legacy parity in separate environments | OpenAPI and TypeScript drift checks, type checking, preview build, ten prerendered routes and 404, 30 web, 31 API, 4 release and 28 legacy tests at this revision |
+| [Redesign Linux verification](../../.github/workflows/redesign-linux.yml) | Independent Chromium and Docker jobs | Existing 18 browser tests, 60 additional screenshot cases, real model and download checks, isolated Linux amd64 image and worker measurements |
+
+These workflows have read-only repository permissions, do not persist checkout credentials and reference no production secrets, deployment jobs or publishing workflows. The preview disables event collection, storage logging and live roster lookups. Analytics tests use local fixtures. The existing CI/CD and analytics workflow files are unchanged by this phase. No default-branch changes are required for a redesign push.
+
+### Run and review
+
+1. After an exact fast-forward push, open [repository Actions](https://github.com/atklaus/streamlit-portfolio/actions). Select the run for the intended commit in **each** workflow. On a pull request, check the tested merge revision. Use **Re-run failed jobs** for infrastructure failures. Investigate failed assertions before rerunning.
+2. Both files declare `workflow_dispatch`. [GitHub requires a workflow on the default branch for manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). While the files are confined to the redesign branch, use push, pull request or the rerun controls. Once registered on the default branch, choose **Run workflow** and select `redesign/application-foundation`. The equivalent commands are below. Do not merge to enable dispatch.
+3. Download the artifacts from the run summary within 14 days. Inspect reports for missing or skipped cases, errors and cancellations. A failed job may leave partial evidence. Use only repository fixtures in screenshots and traces because the artifacts can include request and response data.
+
+```sh
+gh workflow run redesign-checks.yml --repo atklaus/streamlit-portfolio --ref redesign/application-foundation
+gh workflow run redesign-linux.yml --repo atklaus/streamlit-portfolio --ref redesign/application-foundation
+```
+
+| Artifact | Review |
+| --- | --- |
+| `application-reports`, `legacy-report` | JUnit XML for web, API, built release and legacy tests. The job log also records the contract, compilation and build steps. |
+| `review-screenshots` | Six folders named by theme and viewport width. Each contains 14 full-page PNGs including all ten routes, the WNBA estimate, landscape scores, Cleaner review and exports. Compare 375 × 812, 768 × 1024 and 1440 × 900 in light and dark. The Lab page covers all three experiments. The job checks that all 84 captures exist. |
+| `chromium-report` | Extract the archive and use the installed Playwright CLI from `web` with `npx playwright show-report /path/to/playwright-report`. Inspect the JUnit report, error context, failure screenshots and retained traces. Use `npx playwright show-trace /path/to/trace.zip` locally. No retries are configured. |
+| `container-report` | Check the build and server logs, image ID and byte size in `image.json`, `measurements.json`, Docker's final `stats.json` snapshot and exit or OOM information in `state.json`. |
+
+The browser job uses the existing Playwright server configuration on loopback port 4173. It builds the site, installs Chromium with Linux dependencies and runs against the real combined application. The [review cases](../../web/browser/screenshots.review.ts) wait for React initialization, check overflow and browser errors, exercise real results, verify the study PDF and inspect the downloaded review summary. On a permitted host with [dependencies installed](IMPLEMENTATION.md#local-run) and port 4173 free, reproduce it from the repository root.
+
+```sh
+npm --prefix web run build
+(cd web && npx playwright install --with-deps chromium)
+WNBA_OFFLINE=1 LOGGING_ENABLED=false DATABUILDS_TELEMETRY=off \
+  npm --prefix web run test:browser -- --config=playwright.review.config.ts
+```
+
+The Docker job builds [the candidate](../../deploy/Dockerfile) with preview settings. It runs the normal preloaded command without network access or published ports, using two CPUs and a 2 GiB memory limit. It mounts only [the probe](../../scripts/verify_container.py), the expected routes and public test fixtures read-only. The probe uses HTTP inside the container to check readiness, routes, assets, redirect and admin behavior, offline roster policy, four recorded predictions, the 70-tile photograph and the merged Cleaner exports. The job records diagnostics before removing the container. No image is pushed.
+
+In `measurements.json`, `at_health.uptime_s` measures PID 1 start to the first observed healthy response, including polling. `rss_mib` and `peak_rss_mib` describe the worker at each sample and its lifetime high-water mark. `worker_cpu_ms` is the change in worker CPU time across a request, at the resolution of the Linux process clock. `wall_ms` includes the loopback call. These short runs help identify regressions. Sustained load, visual and assistive-technology review, external integrations and rollback still need separate acceptance.
+
+### Dependency maintenance and local checks
+
+The [shared setup](../../.github/actions/setup-redesign/action.yml) uses `npm ci`, the web lockfile and a separate API environment. The legacy job uses Poetry 2.0.1 and `poetry.lock`. Only dependency downloads are cached. The Linux API tests and Docker runtime share [Python constraints](../../api/requirements-linux-py311.constraints.txt). The runtime installs only the dependencies requested by its two manifests. After changing API dependencies, regenerate and review the constraints with uv 0.14.0, keeping the two comment lines.
+
+```sh
+uv pip compile --python-version 3.11 --python-platform x86_64-manylinux_2_36 \
+  --only-binary :all: --no-annotate --no-header api/requirements-dev.txt
+```
+
+**Local validation of the automation.** Node 22.24.0 and Python 3.11.18 produced four JUnit reports with all 93 tests passing. Both workflow definitions passed actionlint. Embedded shell steps passed Bash syntax checks and ShellCheck. The Linux constraints resolved for 80 test and 73 runtime packages. The HTTP probe passed against a separate local preloaded worker with live rosters disabled. A synthetic Linux procfs sample checked resource parsing. These results do not establish hosted execution, real browser screenshots or Docker measurements. Product work can proceed independently.
+
+## Environmental blockers and remaining acceptance at the engineering checkpoint
 
 - **Browser and screenshots.** Playwright attempted all 18 Chromium cases with the real combined server already running on port 4173. Only server startup was disabled in the temporary configuration. macOS denied Chromium's Mach port registration with error 1100 before any page assertion. WebKit aborted at launch with exit 134. The managed browser approval gate also denied loopback access. **No browser case reached a page and no screenshots were captured.** Layout, overflow, keyboard order, visible focus, screen reader output, native uploads and saved downloads, browser navigation, hydration and console output remain unverified in a rendering engine. The [release checklist](RELEASE.md#verify-without-publishing) defines the required evidence.
 - **Linux image.** No Docker engine, socket or compatible local runner was available. Image build, image size, container startup and resource limits are unmeasured. A binary-only resolution of both API runtime requirements for CPython 3.11 on `x86_64-manylinux_2_36` installed 73 packages into an isolated target. Their [wheel file records](evidence/linux-wheels.json) total 1,554.3 MiB unpacked. This excludes base layers and application files. No Linux code was executed.
