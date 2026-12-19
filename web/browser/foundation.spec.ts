@@ -90,3 +90,32 @@ test('mobile menu supports keyboard navigation and Escape', async ({ page }) => 
   await expect(page).toHaveURL(/\/stack\/?$/);
   await expect(open).toBeVisible();
 });
+
+test.describe('mobile project navigation', () => {
+  test.use({ hasTouch: true });
+  test('switch projects by keyboard or touch without obscuring the active page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/work/wnba-elite-impact/');
+    await expect(page.getByLabel('System', { exact: true })).toBeChecked();
+    const projects = page.getByRole('navigation', { name: 'Project navigation' });
+    const toggle = projects.getByText('Switch project');
+    const first = projects.getByRole('link', { name: 'The DataBuilds platform' });
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(first).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await toggle.tap();
+    await expect(first).toBeInViewport({ ratio: 1 });
+    await page.getByRole('heading', { level: 1 }).tap({ position: { x: 5, y: 5 } });
+    await expect(first).toBeHidden();
+    await toggle.tap();
+    await projects.getByRole('link', { name: 'Reference Cleaner' }).tap();
+    await expect(page.getByRole('heading', { name: 'Reference Cleaner', level: 1 })).toBeVisible();
+    await projects.getByRole('link', { name: 'All projects' }).tap();
+    await expect(page.getByRole('heading', { name: 'My projects', level: 1 })).toBeVisible();
+  });
+});
