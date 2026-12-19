@@ -22,3 +22,28 @@ test('landscape upload, model output and removal in dark mobile view', async ({ 
   await page.getByRole('button', {name:'Remove'}).click();
   await expect(page.getByRole('meter')).toHaveCount(0);
 });
+
+test('a bundled sample supports map inspection without repeated inference', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({width:375, height:812});
+  let requests = 0;
+  page.on('request', request => { if (request.url().endsWith('/classify')) requests++; });
+  await page.goto('/work/landscape-intelligence');
+  await page.getByRole('button', { name: 'Chicago River' }).click();
+  await page.getByRole('button', { name: 'Classify image' }).click();
+  const map = page.getByRole('slider', { name: 'Inspect tile' });
+  await expect(map).toBeVisible({timeout:90000});
+  await map.press('End');
+  const count = await map.getAttribute('aria-valuemax');
+  await expect(map).toHaveAttribute('aria-valuenow', count!);
+  await page.getByRole('button', {name:'Original photo'}).click();
+  await expect(map.locator('svg')).toHaveCount(0);
+  await page.getByLabel('Opacity').fill('72');
+  await expect(map.locator('svg g')).toHaveAttribute('opacity','0.72');
+  await map.click({ position:{x:2,y:2} });
+  await expect(map).toHaveAttribute('aria-valuenow','1');
+  await page.getByLabel('Boundaries').uncheck();
+  expect(requests).toBe(1);
+  await page.getByRole('button', {name:'Remove'}).click();
+  await expect(map).toHaveCount(0);
+});

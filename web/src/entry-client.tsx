@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import './styles/tokens.css';
 import './styles/site.css';
+import './styles/landscape.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Application root is missing.');

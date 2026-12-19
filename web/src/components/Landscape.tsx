@@ -1,10 +1,21 @@
 import { submission } from '../api/telemetry';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { submit } from '../api/client';
 import type { components } from '../api/openapi.generated';
 import { ModelPage, percent, RequestStatus } from './ModelTools';
 
+import { TileExplorer } from './TileExplorer';
+
+const samples = [
+  { name: 'Mount Moran', file: '/assets/mount-moran-df00b41d.jpg' },
+  { name: 'Chicago River', file: '/assets/chicago-river-11523127.jpg' },
+];
+
 export function Landscape() {
+  const [dragging, setDragging] = useState(false);
+  const [loadingSample, setLoadingSample] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const output = useRef<HTMLDivElement>(null);
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState('');
   const [ready, setReady] = useState(false);
@@ -17,6 +28,24 @@ export function Landscape() {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
+
+  useEffect(() => {
+    if (result) output.current?.focus();
+  }, [result]);
+
+  async function sampleImage(sample: typeof samples[number]) {
+    if (busy || loadingSample) return;
+    setLoadingSample(true);
+    try {
+      const res = await fetch(sample.file);
+      if (!res.ok) throw new Error();
+      choose(new File([await res.blob()], sample.name + '.jpg', { type: 'image/jpeg' }));
+    } catch {
+      setError("I couldn't load the sample. Try again or choose a photo.");
+    } finally {
+      setLoadingSample(false);
+    }
+  }
 
   function choose(next?: File) {
     if (busy) return;
@@ -38,7 +67,9 @@ export function Landscape() {
     setBusy(true);
     setResult(undefined);
     try {
+      const start = performance.now();
       setResult(await submit('/api/v1/landscape/classify', file));
+      setElapsed(performance.now() - start);
       submission('landscape_img');
     } catch (e) {
       setError(e instanceof Error ? e.message : "I couldn't process that image. Try another photo or check the file requirements.");
@@ -51,18 +82,30 @@ export function Landscape() {
       title="Landscape Image Classifier"
       intro={[
         "I trained a neural network on thousands of labeled images to see how well it could identify different types of landscapes.",
-        "Upload a photo below and see what it thinks.",
+        "Try one of these photos or upload your own. You can see what the model picked for each part of the picture.",
       ]}
     >
-      <div className="scene-layout">
+      <div ref={output} tabIndex={-1}>
+        {result && <TileExplorer frame={result} preview={preview} webp={file?.type === 'image/webp'}/>}
+      </div>
+      <div className={result ? 'scene-layout has-photo' : 'scene-layout'}>
         <section className="cleaner-panel">
           <h2>Choose an image</h2>
+          <div className="scene-samples">
+            {samples.map(sample => <button type="button" disabled={busy || loadingSample}
+              key={sample.name} onClick={() => void sampleImage(sample)}>
+              <img src={sample.file} alt="" />{sample.name}
+            </button>)}
+          </div>
           <label
-            className="scene-drop"
+            className={dragging ? 'scene-drop dragging' : 'scene-drop'}
+            onDragEnter={() => setDragging(true)}
+            onDragLeave={() => setDragging(false)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              choose(e.dataTransfer.files[0]);
+              setDragging(false);
+              if (!loadingSample && e.dataTransfer.files.length) choose(e.dataTransfer.files[0]);
             }}
           >
             {preview && (
@@ -91,9 +134,9 @@ export function Landscape() {
               aria-label="Choose an image"
               aria-describedby="image-requirements"
               accept="image/jpeg,image/png,image/webp,image/bmp"
-              disabled={busy}
+              disabled={busy || loadingSample}
               onChange={(e) => {
-                choose(e.target.files?.[0]);
+                if (e.target.files?.length) choose(e.target.files[0]);
                 e.target.value = '';
               }}
             />
@@ -108,20 +151,20 @@ export function Landscape() {
           <div className="lab-controls">
             <button
               className="button button-primary"
-              disabled={busy || !file || !ready}
+              disabled={busy || loadingSample || !file || !ready}
               onClick={() => void classify()}
             >
               Classify image
             </button>
             {file && (
-              <button className="button" disabled={busy} onClick={() => choose()}>
+              <button className="button" disabled={busy || loadingSample} onClick={() => choose()}>
                 Remove
               </button>
             )}
           </div>
           <RequestStatus
             error={error}
-            busy={busy ? 'Analyzing your photo… The first run can take a little longer while the model loads.' : ''}
+            busy={loadingSample ? 'Opening sample…' : busy ? 'Analyzing your photo… The first run can take a little longer while the model loads.' : ''}
           />
         </section>
         <section aria-live="polite" className="cleaner-panel scene-result">
@@ -155,7 +198,7 @@ export function Landscape() {
                 own top choice, so the category with the most votes can be different.
               </p>
               <p className="small-muted">
-                Image size before padding was {result.resized_width} × {result.resized_height} pixels.
+                The request took {(elapsed / 1000).toFixed(2)} seconds, including upload and processing.
               </p>
             </>
           ) : (
@@ -198,6 +241,15 @@ export function Landscape() {
             images when it can. If the short side is still under 150 pixels, the app repeats the
             pixels along that edge to fill the gap. The tiles cover the whole photo, right up to the edges.
           </p>
+        </details>
+        <details>
+          <summary>Photo credits</summary>
+          <p>Both samples come from Wikimedia Commons.
+            {' '}<a className="text-link" href="https://commons.wikimedia.org/wiki/File:Mount_Moran-NPS.jpg">Mount Moran</a> is
+            a public domain photo by the U.S. National Park Service.
+            {' '}<a className="text-link" href="https://commons.wikimedia.org/wiki/File:Chicago_River.jpg">Chicago River</a> by
+            Michael Lazarev (Asmadeus) is shared unchanged under
+            {' '}<a className="text-link" href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</p>
         </details>
       </div>
     </ModelPage>
