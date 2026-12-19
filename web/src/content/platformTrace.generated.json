@@ -1,0 +1,202 @@
+{
+  "sourceDigest": "387838bd860959ec29af1268a75ffccf30fe86096dddb4bffc777d96d92bc2e1",
+  "types": {
+    "website_events": {
+      "ts": "VARCHAR",
+      "event_name": "VARCHAR",
+      "page_id": "VARCHAR",
+      "submission_id": "VARCHAR"
+    },
+    "website_sessions": {
+      "ts_utc": "VARCHAR",
+      "event_count": "INTEGER",
+      "last_page": "VARCHAR"
+    },
+    "stg_website_events": {
+      "occurred_at": "TIMESTAMP",
+      "event_name": "VARCHAR",
+      "page_slug": "VARCHAR",
+      "submission_id": "VARCHAR",
+      "submitted_at": "TIMESTAMP"
+    },
+    "stg_website_sessions": {
+      "page_slug": "VARCHAR",
+      "started_at": "TIMESTAMP",
+      "ended_at": "TIMESTAMP",
+      "snapshot_at": "TIMESTAMP"
+    },
+    "fct_errors_daily": {
+      "date": "DATE",
+      "errors": "BIGINT"
+    },
+    "fct_pageviews_daily": {
+      "date": "DATE",
+      "pageviews": "BIGINT"
+    },
+    "fct_sessions_daily": {
+      "date": "DATE",
+      "sessions": "BIGINT",
+      "active_sessions_from_snapshots": "BIGINT",
+      "active_sessions_from_events": "BIGINT",
+      "sessions_source": "VARCHAR"
+    },
+    "fct_sessions_daily_comparison": {
+      "date": "DATE",
+      "active_sessions_from_snapshots": "BIGINT",
+      "active_sessions_from_events": "BIGINT",
+      "sessions_delta": "BIGINT",
+      "pct_delta_vs_events": "DOUBLE"
+    },
+    "telemetry_submissions": {
+      "event_name": "VARCHAR",
+      "submitted_at": "TIMESTAMP",
+      "page_slug": "VARCHAR",
+      "submission_number_in_session": "BIGINT",
+      "dedupe_key": "VARCHAR"
+    },
+    "telemetry_submission_daily": {
+      "date": "DATE",
+      "page_slug": "VARCHAR",
+      "submissions_count": "BIGINT",
+      "unique_visitors_count": "BIGINT"
+    },
+    "dbg_telemetry_source_latest_files": {
+      "dataset": "VARCHAR",
+      "row_count": "BIGINT",
+      "max_occurred_at": "TIMESTAMP",
+      "max_ingested_at": "TIMESTAMP"
+    }
+  },
+  "excerpts": {
+    "stg_website_events": "cast(ts as timestamp) as occurred_at",
+    "stg_website_sessions": "coalesce(started_at, ts_utc) as started_at",
+    "fct_errors_daily": "where event_name = 'error'\ngroup by date",
+    "fct_pageviews_daily": "where event_name = 'page_view'\ngroup by date",
+    "fct_sessions_daily": "coalesce(\n  s.active_sessions_from_snapshots,\n  e.active_sessions_from_events, 0\n) as sessions",
+    "fct_sessions_daily_comparison": "coalesce(s.active_sessions_from_snapshots, 0)\n  - coalesce(e.active_sessions_from_events, 0) as sessions_delta",
+    "telemetry_submissions": "row_number() over (\n  partition by dedupe_key\n  order by ingested_at desc nulls last, source_file desc, event_id desc\n) as dedupe_rank\n\n\u2026\nfrom ranked\nwhere dedupe_rank = 1",
+    "telemetry_submission_daily": "cast(submitted_at as date) as date,\npage_slug,\ncount(*) as submissions_count",
+    "dbg_telemetry_source_latest_files": "from events_ranked\nwhere rn <= 20"
+  },
+  "inputs": {
+    "stg_website_events": {
+      "occurred_at": {
+        "model": "website_events",
+        "column": "ts"
+      }
+    },
+    "stg_website_sessions": {
+      "snapshot_at": {
+        "model": "website_sessions",
+        "column": "ts_utc"
+      },
+      "started_at": {
+        "model": "website_sessions",
+        "column": "ts_utc"
+      }
+    },
+    "telemetry_submissions": {
+      "page_slug": {
+        "model": "stg_website_events",
+        "column": "page_slug"
+      }
+    },
+    "telemetry_submission_daily": {
+      "date": {
+        "model": "telemetry_submissions",
+        "column": "submitted_at"
+      },
+      "page_slug": {
+        "model": "telemetry_submissions",
+        "column": "page_slug"
+      }
+    }
+  },
+  "replay": {
+    "event": {
+      "page_slug": "wnba_success",
+      "event_name": "submission",
+      "ts_utc": "2026-01-08T12:00:00+00:00",
+      "payload.submission_index": 1
+    },
+    "parquet": {
+      "page_id": "wnba_success",
+      "event_name": "submission",
+      "ts": "2026-01-08T12:00:00+00:00"
+    },
+    "staged": {
+      "page_slug": "wnba_success",
+      "event_name": "submission",
+      "occurred_at": "2026-01-08 12:00:00",
+      "submission_number_in_session": 1
+    },
+    "ids": [
+      "A",
+      "A"
+    ],
+    "keys": [
+      "A"
+    ],
+    "daily": {
+      "date": "2026-01-08",
+      "page_slug": "wnba_success",
+      "submissions_count": 1,
+      "unique_visitors_count": 1
+    },
+    "session": {
+      "sessions": 1,
+      "sessions_source": "session_snapshots"
+    },
+    "delta": 0,
+    "violations": 0,
+    "fallback": {
+      "sessions": 1,
+      "sessions_source": "events"
+    },
+    "fallbackDelta": -1
+  },
+  "distinct": {
+    "event": {
+      "page_slug": "wnba_success",
+      "event_name": "submission",
+      "ts_utc": "2026-01-08T12:00:00+00:00",
+      "payload.submission_index": 1
+    },
+    "parquet": {
+      "page_id": "wnba_success",
+      "event_name": "submission",
+      "ts": "2026-01-08T12:00:00+00:00"
+    },
+    "staged": {
+      "page_slug": "wnba_success",
+      "event_name": "submission",
+      "occurred_at": "2026-01-08 12:00:00",
+      "submission_number_in_session": 1
+    },
+    "ids": [
+      "A",
+      "B"
+    ],
+    "keys": [
+      "A",
+      "B"
+    ],
+    "daily": {
+      "date": "2026-01-08",
+      "page_slug": "wnba_success",
+      "submissions_count": 2,
+      "unique_visitors_count": 1
+    },
+    "session": {
+      "sessions": 1,
+      "sessions_source": "session_snapshots"
+    },
+    "delta": 0,
+    "violations": 0,
+    "fallback": {
+      "sessions": 1,
+      "sessions_source": "events"
+    },
+    "fallbackDelta": -1
+  }
+}
