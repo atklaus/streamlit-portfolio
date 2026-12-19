@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const result = spawnSync(process.execPath, [require.resolve('typescript/bin/tsc'),
   '--outDir', '.test-build', '--rootDir', 'src', '--module', 'commonjs',
   '--resolveJsonModule', '--jsx', 'react-jsx', '--esModuleInterop', '--target', 'es2022',
-  '--moduleResolution', 'node', '--skipLibCheck', '--strict', 'src/entry-server.tsx',
+  '--moduleResolution', 'node', '--skipLibCheck', '--strict', 'src/entry-server.tsx', 'src/App.tsx',
 ], { cwd: root, stdio: 'inherit' });
 if (result.status !== 0) process.exit(result.status ?? 1);
 await mkdir(new URL('../.test-build/', import.meta.url), { recursive: true });
