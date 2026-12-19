@@ -354,6 +354,33 @@
         "title": "CleanerSummary",
         "type": "object"
       },
+      "EventContext": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "format": "uuid",
+            "title": "Action Id",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "visitor_id": {
+            "format": "uuid",
+            "title": "Visitor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "visitor_id",
+          "action_id"
+        ],
+        "title": "EventContext",
+        "type": "object"
+      },
       "Feature": {
         "properties": {
           "contribution": {
@@ -565,6 +592,16 @@
             ],
             "title": "Source",
             "type": "string"
+          },
+          "tracking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -574,6 +611,62 @@
           "player"
         ],
         "title": "PredictionRequest",
+        "type": "object"
+      },
+      "PublicEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "format": "uuid",
+            "title": "Action Id",
+            "type": "string"
+          },
+          "event": {
+            "enum": [
+              "page_view",
+              "submission"
+            ],
+            "title": "Event",
+            "type": "string"
+          },
+          "page": {
+            "enum": [
+              "home",
+              "work",
+              "stack",
+              "notes",
+              "lab",
+              "about",
+              "landscape_img",
+              "wnba_success",
+              "data_platform",
+              "game_of_life",
+              "ellipses",
+              "happy_prime",
+              "bibliometrix_reference_cleaner"
+            ],
+            "title": "Page",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "visitor_id": {
+            "format": "uuid",
+            "title": "Visitor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "visitor_id",
+          "action_id",
+          "page",
+          "event"
+        ],
+        "title": "PublicEvent",
         "type": "object"
       },
       "Roster": {
@@ -832,6 +925,40 @@
         "summary": "Export References",
         "tags": [
           "reference-cleaner"
+        ]
+      }
+    },
+    "/api/v1/events": {
+      "post": {
+        "operationId": "record_public_event",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Event",
+        "tags": [
+          "telemetry"
         ]
       }
     },

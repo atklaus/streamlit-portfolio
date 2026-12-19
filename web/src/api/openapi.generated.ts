@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Event */
+        post: operations["record_public_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -284,6 +301,24 @@ export interface components {
             /** Unique References */
             unique_references: number;
         };
+        /** EventContext */
+        EventContext: {
+            /**
+             * Action Id
+             * Format: uuid
+             */
+            action_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Visitor Id
+             * Format: uuid
+             */
+            visitor_id: string;
+        };
         /** Feature */
         Feature: {
             /** Contribution */
@@ -373,6 +408,35 @@ export interface components {
              * @enum {string}
              */
             source: "sample" | "live";
+            tracking?: components["schemas"]["EventContext"] | null;
+        };
+        /** PublicEvent */
+        PublicEvent: {
+            /**
+             * Action Id
+             * Format: uuid
+             */
+            action_id: string;
+            /**
+             * Event
+             * @enum {string}
+             */
+            event: "page_view" | "submission";
+            /**
+             * Page
+             * @enum {string}
+             */
+            page: "home" | "work" | "stack" | "notes" | "lab" | "about" | "landscape_img" | "wnba_success" | "data_platform" | "game_of_life" | "ellipses" | "happy_prime" | "bibliometrix_reference_cleaner";
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Visitor Id
+             * Format: uuid
+             */
+            visitor_id: string;
         };
         /** Roster */
         Roster: {
@@ -492,6 +556,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CleanerResult"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_public_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicEvent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

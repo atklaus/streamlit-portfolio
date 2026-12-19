@@ -1,3 +1,4 @@
+import { submission } from '../api/telemetry';
 import { useEffect, useState } from 'react';
 import { submit } from '../api/client';
 import type { components } from '../api/openapi.generated';
@@ -27,7 +28,7 @@ export function Landscape() {
   async function classify() {
     if (!file || busy) return;
     setError(''); setBusy(true); setResult(undefined);
-    try { setResult(await submit('/api/v1/landscape/classify', file)); }
+    try { setResult(await submit('/api/v1/landscape/classify', file)); submission('landscape_img'); }
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to classify this image.'); }
     finally { setBusy(false); }
   }

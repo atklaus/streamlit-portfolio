@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from api.cleaner import router as cleaner_router
 from api.wnba import router as wnba_router
 
+from api.telemetry import router as telemetry_router
 from api.limits import RequestLimits
 from api.landscape import router as landscape_router
 from api.schemas import HealthResponse
@@ -25,6 +26,7 @@ def health() -> HealthResponse:
 
 app.include_router(cleaner_router)
 app.include_router(wnba_router)
+app.include_router(telemetry_router)
 
 
 @app.exception_handler(RequestValidationError)

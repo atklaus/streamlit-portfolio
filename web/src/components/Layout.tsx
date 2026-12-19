@@ -1,3 +1,4 @@
+import { view } from '../api/telemetry';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { navigation, normalizePath, routeTitles } from '../content/projects';
@@ -39,6 +40,10 @@ export function Layout({ children, pathname }: { children: ReactNode; pathname: 
   useEffect(() => {
     document.title = `${routeTitles[pathname] ?? 'Page not found'} | DataBuilds`;
     setMenuOpen(false);
+    const track = () => view(pathname);
+    track();
+    window.addEventListener('hashchange',track);
+    return () => window.removeEventListener('hashchange',track);
   }, [pathname]);
   return <>
     <a className="skip-link" href="#main">Skip to content</a>

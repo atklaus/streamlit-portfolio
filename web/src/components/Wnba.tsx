@@ -1,3 +1,4 @@
+import { tracking } from '../api/telemetry';
 import { useEffect, useState } from 'react';
 import { submit } from '../api/client';
 import type { components } from '../api/openapi.generated';
@@ -30,7 +31,7 @@ export function Wnba() {
     setError(''); setResult(undefined); setBusy('Running the trained model…');
     try {
       const { college, season } = roster;
-      setResult(await submit('/api/v1/wnba/predict', { source, college, season, player }));
+      setResult(await submit('/api/v1/wnba/predict', { source, college, season, player, tracking:tracking() }));
     } catch (e) { setError(e instanceof Error ? e.message : 'Prediction unavailable.'); }
     finally { setBusy(''); }
   }

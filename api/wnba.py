@@ -5,7 +5,8 @@ import os
 from threading import BoundedSemaphore
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException
+from api.telemetry import EventContext, record
 from fastapi.responses import FileResponse
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
@@ -32,6 +33,7 @@ class Roster(BaseModel):
 
 
 class PredictionRequest(RosterQuery):
+    tracking: EventContext | None = None
     season: int
     college: str = Field(min_length=1, max_length=120)
     player: str = Field(min_length=1, max_length=120)
@@ -113,10 +115,27 @@ def roster(request: RosterQuery) -> Roster:
 
 
 @router.post("/predict", operation_id="predict_wnba")
-def predict(request: PredictionRequest) -> Prediction:
+def predict(request: PredictionRequest, tasks: BackgroundTasks) -> Prediction:
     frame = _lookup(request)
     try:
-        return Prediction(**service.estimate(frame, request.college))
+        prediction = Prediction(**service.estimate(frame, request.college))
+        if request.tracking:
+            # Names have been matched against the server roster before logging.
+            sample = request.source == "sample"
+            tasks.add_task(
+                record,
+                request.tracking,
+                "wnba_success",
+                "predict",
+                dict(
+                    season=request.season,
+                    college=request.college,
+                    player=request.player,
+                    offline_mode=sample,
+                    data_source="offline" if sample else "live",
+                ),
+            )
+        return prediction
     except Exception:
         raise HTTPException(
             503, "The model could not score these statistics. Try again later."

@@ -1,3 +1,4 @@
+import { submission } from '../api/telemetry';
 import { useState } from 'react';
 import { submit } from '../api/client';
 import { RequestStatus } from './ModelTools';
@@ -57,7 +58,7 @@ export function ReferenceCleaner() {
         return { suffix, content: await encoded(file) };
       })) };
       const data = await submit('/api/v1/cleaner/analyze', body);
-      setSubmitted(body); setResult(data); setMapping(data.mapping);
+      submission('bibliometrix_reference_cleaner'); setSubmitted(body); setResult(data); setMapping(data.mapping);
     } catch (err) { setError(err instanceof Error ? err.message : 'Analysis failed.'); }
     finally { setBusy(false); }
   }

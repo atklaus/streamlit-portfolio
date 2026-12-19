@@ -1,3 +1,4 @@
+import { submission } from '../api/telemetry';
 import { useEffect, useRef, useState } from 'react';
 import { ellipseEstimate, focalEllipse, focalEstimate, happyPrime, lifeStep } from '../content/labAlgorithms';
 import { lifePresets } from '../content/lifePresets';
@@ -37,7 +38,7 @@ export function Life() {
     <p>A live cell survives with two or three neighbors. A dead cell becomes live with exactly three. This board wraps around its edges.</p>
     <div className="lab-controls">
       <button className="button button-primary" disabled={!running && (!Number.isInteger(iterations)||iterations<1||iterations>100)}
-        onClick={()=>{if(!running && generation>=target)setTarget(generation+iterations);setRunning(!running);}}>{running?'Pause':'Run'}</button>
+        onClick={()=>{if(!running && generation>=target){setTarget(generation+iterations); submission('game_of_life');}setRunning(!running);}}>{running?'Pause':'Run'}</button>
       <button className="button" onClick={step} disabled={running}>Step</button>
       <button className="button" onClick={()=>reset(boardFrom(12,glider))}>Glider</button>
       <button className="button" onClick={()=>reset(board.map(()=>false))}>Clear</button>
@@ -98,6 +99,7 @@ export function Ellipses(){
       }else{
         setResult(ellipseEstimate(3,2,num('offset'),num('samples'),num('seed'))); setShapes(quickShapes(num('offset')));
       }
+      submission('ellipses');
     }catch(err){setError((err as Error).message);}finally{setBusy(false);}
   }
   return <section className="lab-experiment" id="ellipses" aria-labelledby="ellipse-heading"><div>
@@ -131,5 +133,5 @@ export function Ellipses(){
 export function HappyPrime(){
   const [value,setValue]=useState('19'),[result,setResult]=useState(()=>happyPrime(19)),[label,setLabel]=useState(19);
   const [error,setError]=useState('');
-  return <section className="lab-experiment" id="happy-prime" aria-labelledby="prime-heading"><div><h2 id="prime-heading">Happy Prime</h2><p>Repeatedly sum the squares of an integer's digits. A happy number reaches one; another enters a cycle. Primality is a separate property.</p><form onSubmit={event=>{event.preventDefault();try{const n=Number(value);const next=happyPrime(n);setLabel(n);setResult(next);setError('');}catch(err){setError((err as Error).message);}}}><label className="cleaner-options">Integer<input type="number" min={1} max={1000000000} step={1} value={value} required onChange={event=>setValue(event.target.value)}/></label><button className="button button-primary">Check number</button></form>{error&&<p role="alert">{error}</p>}</div><div className="lab-visual"><strong className="lab-result" role="status">{label} is {result.happy?'happy':'not happy'} and {result.prime?'prime':'not prime'}.</strong><div className="number-sequence" aria-label="Digit-square sequence">{result.sequence.map((item,index)=><span key={index}>{index>0&&<span aria-hidden="true"> → </span>}<code>{item}</code></span>)}</div><p>{result.happy?'The sequence reaches 1.':'The sequence repeats a value.'}</p></div></section>;
+  return <section className="lab-experiment" id="happy-prime" aria-labelledby="prime-heading"><div><h2 id="prime-heading">Happy Prime</h2><p>Repeatedly sum the squares of an integer's digits. A happy number reaches one; another enters a cycle. Primality is a separate property.</p><form onSubmit={event=>{event.preventDefault();try{const n=Number(value);const next=happyPrime(n);submission('happy_prime');setLabel(n);setResult(next);setError('');}catch(err){setError((err as Error).message);}}}><label className="cleaner-options">Integer<input type="number" min={1} max={1000000000} step={1} value={value} required onChange={event=>setValue(event.target.value)}/></label><button className="button button-primary">Check number</button></form>{error&&<p role="alert">{error}</p>}</div><div className="lab-visual"><strong className="lab-result" role="status">{label} is {result.happy?'happy':'not happy'} and {result.prime?'prime':'not prime'}.</strong><div className="number-sequence" aria-label="Digit-square sequence">{result.sequence.map((item,index)=><span key={index}>{index>0&&<span aria-hidden="true"> → </span>}<code>{item}</code></span>)}</div><p>{result.happy?'The sequence reaches 1.':'The sequence repeats a value.'}</p></div></section>;
 }
