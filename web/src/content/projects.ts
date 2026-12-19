@@ -10,7 +10,7 @@ export const projects: Project[] = [
     href: 'https://databuilds.dev/app/data_platform', kind: 'platform' },
   { slug: 'wnba-elite-impact', title: 'WNBA Elite Impact', discipline: 'Applied machine learning',
     description: 'A structured feature and inference pipeline exploring the relationship between college performance and elite professional career impact.',
-    href: 'https://databuilds.dev/app/wnba_success', kind: 'basketball' },
+    href: '/work/wnba-elite-impact', kind: 'basketball' },
   { slug: 'landscape-intelligence', title: 'Landscape Intelligence', discipline: 'Computer vision',
     description: 'An image classification pipeline that connects full-frame preprocessing, tiled model inference and interpretable results.',
     href: 'https://databuilds.dev/app/landscape_img', kind: 'landscape' },
@@ -32,7 +32,7 @@ export const navigation = [
 ] as const;
 
 export const routeTitles: Record<string, string> = {
-  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/work/reference-cleaner': 'Reference Cleaner', '/stack': 'Stack',
+  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/work/reference-cleaner': 'Reference Cleaner', '/work/wnba-elite-impact': 'WNBA Elite Impact', '/stack': 'Stack',
   '/notes': 'Notes', '/lab': 'Lab', '/about': 'About',
 };
 

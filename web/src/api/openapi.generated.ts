@@ -58,6 +58,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wnba/paper": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Paper */
+        get: operations["wnba_paper"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wnba/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Predict */
+        post: operations["predict_wnba"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wnba/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Roster */
+        post: operations["wnba_roster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -166,6 +217,15 @@ export interface components {
             /** Unique References */
             unique_references: number;
         };
+        /** Feature */
+        Feature: {
+            /** Contribution */
+            contribution: number;
+            /** Name */
+            name: string;
+            /** Raw */
+            raw: number | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -190,6 +250,57 @@ export interface components {
              * @default 0.1.0
              */
             version: string;
+        };
+        /** Prediction */
+        Prediction: {
+            /** Features */
+            features: components["schemas"]["Feature"][];
+            /**
+             * Label
+             * @enum {integer}
+             */
+            label: 0 | 1;
+            /** Probability */
+            probability: number | null;
+        };
+        /** PredictionRequest */
+        PredictionRequest: {
+            /** College */
+            college: string;
+            /** Player */
+            player: string;
+            /** Season */
+            season: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "sample" | "live";
+        };
+        /** Roster */
+        Roster: {
+            /** College */
+            college: string;
+            /** Colleges */
+            colleges: string[];
+            /** Players */
+            players: string[];
+            /** Season */
+            season: number;
+            /** Seasons */
+            seasons: number[];
+        };
+        /** RosterQuery */
+        RosterQuery: {
+            /** College */
+            college?: string | null;
+            /** Season */
+            season?: number | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "sample" | "live";
         };
         /** ValidationError */
         ValidationError: {
@@ -291,6 +402,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    wnba_paper: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    predict_wnba: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PredictionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prediction"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    wnba_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RosterQuery"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roster"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

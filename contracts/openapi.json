@@ -267,6 +267,36 @@
         "title": "CleanerSummary",
         "type": "object"
       },
+      "Feature": {
+        "properties": {
+          "contribution": {
+            "title": "Contribution",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw"
+          }
+        },
+        "required": [
+          "name",
+          "raw",
+          "contribution"
+        ],
+        "title": "Feature",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -302,6 +332,166 @@
           }
         },
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "Prediction": {
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "label": {
+            "enum": [
+              0,
+              1
+            ],
+            "title": "Label",
+            "type": "integer"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability"
+          }
+        },
+        "required": [
+          "label",
+          "probability",
+          "features"
+        ],
+        "title": "Prediction",
+        "type": "object"
+      },
+      "PredictionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "college": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "College",
+            "type": "string"
+          },
+          "player": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Player",
+            "type": "string"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "sample",
+              "live"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "season",
+          "college",
+          "player"
+        ],
+        "title": "PredictionRequest",
+        "type": "object"
+      },
+      "Roster": {
+        "properties": {
+          "college": {
+            "title": "College",
+            "type": "string"
+          },
+          "colleges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Colleges",
+            "type": "array"
+          },
+          "players": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "seasons": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "seasons",
+          "season",
+          "colleges",
+          "college",
+          "players"
+        ],
+        "title": "Roster",
+        "type": "object"
+      },
+      "RosterQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "college": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "College"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "source": {
+            "enum": [
+              "sample",
+              "live"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "RosterQuery",
         "type": "object"
       },
       "ValidationError": {
@@ -446,6 +636,102 @@
         "summary": "Health",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/wnba/paper": {
+      "get": {
+        "operationId": "wnba_paper",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Paper",
+        "tags": [
+          "wnba"
+        ]
+      }
+    },
+    "/api/v1/wnba/predict": {
+      "post": {
+        "operationId": "predict_wnba",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prediction"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Predict",
+        "tags": [
+          "wnba"
+        ]
+      }
+    },
+    "/api/v1/wnba/roster": {
+      "post": {
+        "operationId": "wnba_roster",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RosterQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Roster"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Roster",
+        "tags": [
+          "wnba"
         ]
       }
     }

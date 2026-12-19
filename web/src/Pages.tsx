@@ -1,3 +1,4 @@
+import { Wnba } from './components/Wnba';
 import { Architecture, PlatformDrawing, ProjectDrawing } from './components/Architecture';
 import { Life, Ellipses, HappyPrime } from './components/LabExperiments';
 import { ReferenceCleaner } from './components/ReferenceCleaner';
@@ -47,4 +48,4 @@ export function About() { return <><div className="page-intro"><p className="eye
 
 export function NotFound() { return <div className="page-intro"><p className="eyebrow">Page not found</p><h1>A different path.</h1><p className="intro">This page doesn’t exist. You can explore the work or return to the homepage.</p><a className="button button-primary" href="/">Back to DataBuilds</a></div>; }
 
-export const pages = { "/": Home, "/work": Work, "/work/platform": Platform, "/work/reference-cleaner": Cleaner, "/stack": Stack, "/notes": Notes, "/lab": Lab, "/about": About };
+export const pages = { "/": Home, "/work": Work, "/work/platform": Platform, "/work/reference-cleaner": Cleaner, "/work/wnba-elite-impact": Wnba, "/stack": Stack, "/notes": Notes, "/lab": Lab, "/about": About };

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { routeDocuments } from './routes.mjs';
 
 test('all public navigation destinations have route documents', () => {
-  assert.deepEqual(Object.keys(routeDocuments), ['/', '/work', '/work/platform', '/work/reference-cleaner', '/stack', '/notes', '/lab', '/about']);
+  assert.deepEqual(Object.keys(routeDocuments), ['/', '/work', '/work/platform', '/work/reference-cleaner', '/work/wnba-elite-impact', '/stack', '/notes', '/lab', '/about']);
 });
 
 test('preview remains non-indexable and does not enable telemetry', async () => {
@@ -13,9 +13,9 @@ test('preview remains non-indexable and does not enable telemetry', async () => 
   assert.doesNotMatch(index, /googletagmanager|google-analytics|R2_ACCESS_KEY/);
 });
 
-test('project demos remain on the maintained Streamlit origin', async () => {
+test('demos use verified routes or the maintained Streamlit origin', async () => {
   const content = await readFile(new URL('../src/content/projects.ts', import.meta.url), 'utf8');
   const destinations = [...content.matchAll(/href: '([^']+)'/g)].map(match => match[1]);
   assert.equal(destinations.length, 7);
-  assert.ok(destinations.every(href => href.startsWith('https://databuilds.dev/app/')));
+  assert.ok(destinations.every(href => href in routeDocuments || href.startsWith('https://databuilds.dev/app/')));
 });
