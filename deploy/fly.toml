@@ -1,0 +1,28 @@
+# Supply the separately approved application name explicitly at release time.
+[build]
+  dockerfile = "deploy/Dockerfile"
+
+[env]
+  DATABUILDS_TELEMETRY = "off"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 12
+    hard_limit = 20
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/v1/health"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "60s"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 2
+  memory = "2048mb"

@@ -1,4 +1,3 @@
-export const routeDocuments = {
-  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/work/reference-cleaner': 'Reference Cleaner', '/work/wnba-elite-impact': 'WNBA Elite Impact', '/work/landscape-intelligence': 'Landscape Intelligence', '/stack': 'Stack',
-  '/notes': 'Notes', '/lab': 'Lab', '/about': 'About',
-};
+import { readFileSync } from 'node:fs';
+export const metadata = JSON.parse(readFileSync(new URL('../src/content/routes.json',import.meta.url),'utf8'));
+export const routeDocuments = Object.fromEntries(Object.entries(metadata).map(([path,[title]])=>[path,title]));

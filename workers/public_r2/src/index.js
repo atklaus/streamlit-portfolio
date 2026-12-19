@@ -145,6 +145,24 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const apexRequest = isApexHost(url);
+    // A separate, explicit release selection. With no selection, keep the
+    // existing SEO keys, WebSockets, uploads and Streamlit origin intact.
+    if (apexRequest && env.REACT_ORIGIN) {
+      let upstream;
+      try { upstream = new URL(env.REACT_ORIGIN); }
+      catch { return new Response("Invalid release origin", {status: 502}); }
+      if (upstream.protocol !== "https:" || isApexHost(upstream)) {
+        return new Response("Invalid release origin", { status: 502 });
+      }
+      upstream.pathname = url.pathname;
+      upstream.search = url.pathname.startsWith("/api/") ? "" : url.search;
+      upstream.hash = "";
+      const forwarded = new Request(upstream.toString(), request);
+      forwarded.headers.delete("cookie");
+      forwarded.headers.delete("authorization");
+      forwarded.headers.delete("referer");
+      return fetch(forwarded, { redirect: "manual" });
+    }
     const appLikePath = isAppPath(url.pathname) || url.pathname.startsWith("/_stcore/");
 
     // Allow non-GET/HEAD methods for Streamlit app paths so uploads and

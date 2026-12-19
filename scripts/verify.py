@@ -42,6 +42,7 @@ def main() -> int:
         ])
     if (ROOT / "web/package.json").exists() and not args.python_only and not args.legacy_only:
         commands.append(["npm", "--prefix", "web", "run", "verify"])
+        commands.append([api_python, "-m", "pytest", "-q", "api/release_checks.py"])
         if args.browser:
             commands.append(["npm", "--prefix", "web", "run", "test:browser"])
     command_env = os.environ.copy()

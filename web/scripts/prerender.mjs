@@ -1,16 +1,40 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { render } from '../.prerender/entry-server.js';
-import { routeDocuments } from './routes.mjs';
+import { metadata } from './routes.mjs';
 
+const origin='https://databuilds.dev';
+const production=process.env.DATABUILDS_RELEASE==='production';
+const events=production && process.env.DATABUILDS_EVENTS==='enabled';
 const template = await readFile(resolve('dist/index.html'), 'utf8');
-for (const [pathname, title] of Object.entries(routeDocuments)) {
-  const directory = pathname === '/' ? 'dist' : `dist${pathname}`;
+if (!template.includes("<!--app-html-->")) throw new Error("Missing fresh Vite template. Run npm run build.");
+const escape = s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+for (const [pathname, [title,description]] of Object.entries(metadata)) {
+  const directory = pathname === '/' ? 'dist' : 'dist'+pathname;
   await mkdir(directory, { recursive: true });
-  const html = template.replace('<!--app-html-->', render(pathname))
-    .replace(/<title>.*?<\/title>/, `<title>${title} | DataBuilds</title>`);
-  await writeFile(`${directory}/index.html`, html);
+  const url=origin+pathname;
+  const heading=escape(title)+' | DataBuilds';
+  const html = template.replace(/<title>.*?<\/title>/, '<title>'+heading+'</title>')
+    .replace(/<meta name="description"[^>]+>/, [
+      '<meta name="description" content="'+escape(description)+'">',
+      '<link rel="canonical" href="'+url+'">',
+      '<meta property="og:type" content="website">',
+      '<meta property="og:title" content="'+heading+'">',
+      '<meta property="og:description" content="'+escape(description)+'">',
+      '<meta property="og:url" content="'+url+'">',
+      '<meta property="og:image" content="'+origin+'/og-image.png">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      events ? '<meta name="databuilds-events" content="enabled">' : ''
+    ].join('\n    '))
+    .replace('noindex, nofollow', production?'index, follow':'noindex, nofollow')
+    .replace('<!--app-html-->', ()=>render(pathname));
+  await writeFile(directory+'/index.html', html);
 }
 await writeFile('dist/404.html', template.replace('<!--app-html-->', render('/not-found'))
   .replace(/<title>.*?<\/title>/, '<title>Page not found | DataBuilds</title>'));
-console.log(`Prerendered ${Object.keys(routeDocuments).length} route documents and 404.html.`);
+await copyFile('../static/images/og_image_1200x630.png','dist/og-image.png');
+await copyFile('../static/images/favicon.ico','dist/favicon.ico');
+await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+  Object.keys(metadata).map(path=>'  <url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>\n');
+if (production) await writeFile('dist/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml\n');
+console.log('Prerendered '+Object.keys(metadata).length+' routes plus 404 ('+(production?'production':'preview')+').');

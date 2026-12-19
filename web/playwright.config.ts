@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: './browser',
   fullyParallel: false,
   workers: 1,
+  timeout: 90000,
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
@@ -13,13 +14,10 @@ export default defineConfig({
       : {},
   },
   webServer: [{
-    command: (process.env.DATABUILDS_API_PYTHON || 'api/.venv/bin/python') + ' -m uvicorn api.main:app --host 127.0.0.1 --port 8000',
+    command: '"' + (process.env.DATABUILDS_API_PYTHON || 'api/.venv/bin/python') + '" -m uvicorn api.site:app --host 127.0.0.1 --port 4173 --no-access-log',
     cwd: '..',
-    url: 'http://127.0.0.1:8000/api/v1/health',
-    reuseExistingServer: false,
-  }, {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
+    url: 'http://127.0.0.1:4173/api/v1/health',
+    env: { DATABUILDS_TELEMETRY:'off', TF_NUM_INTRAOP_THREADS:'2', TF_NUM_INTEROP_THREADS:'1' },
     reuseExistingServer: false,
   }],
 });

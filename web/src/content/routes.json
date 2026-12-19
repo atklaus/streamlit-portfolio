@@ -1,0 +1,12 @@
+{
+  "/": ["Better data. Better intelligence.", "Explore Adam Klaus’s data engineering portfolio, from data platforms and applied machine learning to interactive experiments."],
+  "/work": ["Work", "Try working projects in data quality, sports modeling, landscape classification and analytics engineering."],
+  "/work/platform": ["The DataBuilds platform", "Explore the documented lineage of DuckDB and dbt models built on Cloudflare R2, from raw events to daily session counts."],
+  "/work/reference-cleaner": ["Reference Cleaner", "Clean Scopus and Web of Science exports, reconcile duplicate documents and review reference matches for Bibliometrix."],
+  "/work/wnba-elite-impact": ["WNBA Elite Impact", "Explore how a trained logistic regression uses college statistics to estimate the chance of reaching 22.425 WNBA career Win Shares."],
+  "/work/landscape-intelligence": ["Landscape Intelligence", "Classify a photograph with a trained landscape model and compare six scene scores from overlapping image tiles."],
+  "/stack": ["Stack", "Compare local and hosted data and AI architectures, including tools, licensing and operating tradeoffs."],
+  "/notes": ["Notes", "Read Adam Klaus’s engineering notes on how reliable data and evaluation shape useful AI products."],
+  "/lab": ["Lab", "Try Conway’s Game of Life, estimate the overlap of two ellipses and follow the digit sequence of a happy prime."],
+  "/about": ["About", "Meet Adam Klaus, a Chicago data and AI engineer building data platforms, applied models and tools."]
+}

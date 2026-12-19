@@ -1,3 +1,4 @@
+import metadata from './routes.json';
 export type Project = {
   slug: string; title: string; discipline: string; description: string;
   href: string; kind: 'platform' | 'basketball' | 'landscape' | 'references';
@@ -30,11 +31,9 @@ export const navigation = [
   { path: '/about', label: 'About' },
 ] as const;
 
-export const routeTitles: Record<string, string> = {
-  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/work/reference-cleaner': 'Reference Cleaner', '/work/wnba-elite-impact': 'WNBA Elite Impact', '/work/landscape-intelligence': 'Landscape Intelligence', '/stack': 'Stack',
-  '/notes': 'Notes', '/lab': 'Lab', '/about': 'About',
-};
-
+export const routeTitles: Record<string,string> = Object.fromEntries(
+  Object.entries(metadata).map(([path,[title]])=>[path,title])
+);
 export function normalizePath(pathname: string): string {
   return pathname.replace(/\/+$/, '') || '/';
 }
