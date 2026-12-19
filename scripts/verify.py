@@ -44,7 +44,7 @@ def main() -> int:
         commands.append(["npm", "--prefix", "web", "run", "verify"])
         commands.append([api_python, "-m", "pytest", "-q", "api/release_checks.py"])
         if args.browser:
-            commands.append(["npm", "--prefix", "web", "run", "test:browser"])
+            commands.append(["npm", "--prefix", "web", "run", "verify:browser"])
     command_env = os.environ.copy()
     command_env.update(LOGGING_ENABLED="false", DATABUILDS_TELEMETRY="off")
     if args.browser and not args.legacy_only and not args.python_only:
