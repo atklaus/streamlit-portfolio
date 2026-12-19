@@ -1,4 +1,4 @@
-"""Capture offline predictions from the maintained Streamlit page for API comparisons."""
+"""Capture offline predictions from the archived Streamlit harness for forensic comparisons."""
 
 import json
 import os
@@ -24,7 +24,7 @@ if __name__ == "__main__":
     rows = []
     for college, team in catalog["colleges"].items():
         page = AppTest.from_file(
-            str(ROOT / "pages/2_wnba_success.py"), default_timeout=240
+            str(ROOT / "scripts/legacy_wnba_streamlit.py"), default_timeout=240
         ).run()
         page.selectbox(key="wnba_college").select(college).run()
         for player in team["players"]:

@@ -31,7 +31,7 @@ def main():
     team = source.teams(year)[college]
     players = source.roster(team)
     player, path = next(iter(players.items()))
-    frame = source.career(path)
+    frame = source.career(path, legacy=True)
     prediction = service.estimate(frame, college)
     inputs = service.build_model_input(frame, college)
     responses = {key: source.fetch(key) for key in (season, team, path)}
@@ -45,7 +45,7 @@ def main():
         ]
         return response
 
-    page = AppTest.from_file("pages/2_wnba_success.py", default_timeout=120)
+    page = AppTest.from_file("scripts/legacy_wnba_streamlit.py", default_timeout=120)
     page.session_state["wnba_college"] = college
     page.session_state["wnba_player"] = player
     captured = []

@@ -29,7 +29,7 @@ MOD_ACCESS = {
     ,'wnba_success': {
     'button' : '🏀 WNBA Elite Impact'
     ,'name' : 'wnba_success'
-    ,'description':"Estimate elite WNBA career impact from college stats with live scraping and a cached model."
+    ,'description':"Compare college careers and read why the WNBA forecast was retired."
     ,'group': 'featured'
     ,'tags': ('Machine Learning', 'Classification', 'Data Pipeline', 'Web Scraping')
     }
