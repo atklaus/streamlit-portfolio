@@ -1,6 +1,12 @@
 # DataBuilds implementation handoff
 
-Updated December 19, 2026 on `redesign/application-foundation`, continuing from `bcd7980`. The public application runs locally as React and FastAPI. Production still uses Streamlit. See the [release and rollback plan](RELEASE.md), [remaining work](BACKLOG.md) and [roadmap](ROADMAP.md). The [original discovery report](README.md) and its inventories remain historical records.
+Updated December 19, 2026 on `redesign/application-foundation`. The local React and FastAPI migration spans `bcd7980` through `1c98321`. Production still uses Streamlit. See the [release and rollback plan](RELEASE.md) and [remaining work](BACKLOG.md). The [original discovery report](README.md) and its inventories remain historical records.
+
+## Phase 2 handoff
+
+The [product vision](PRODUCT_VISION.md) and [roadmap](ROADMAP.md) establish the direction and review process for product development. This documentation milestone leaves the application and deployment configuration unchanged. The [verification record](#verification-record) covers the migration checkpoint.
+
+For each subsequent phase, add a short dated entry with the user outcome, the decision and its tradeoff, the checks performed and any remaining limitation. Link related backlog items and evidence. Leave earlier results tied to the revision that produced them.
 
 ## Local run
 

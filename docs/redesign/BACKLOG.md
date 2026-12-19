@@ -1,6 +1,6 @@
 # DataBuilds implementation backlog
 
-Updated December 19, 2026. [Implementation evidence](IMPLEMENTATION.md) supersedes the historical discovery status. Local completion describes this branch only.
+Updated December 19, 2026. [Implementation evidence](IMPLEMENTATION.md) supersedes the historical discovery status. Local completion describes this branch only. The [product vision](PRODUCT_VISION.md) and [roadmap](ROADMAP.md) guide Phase 2. Track specific issues and acceptance criteria here as each brief is selected.
 
 ## Remaining gates
 
@@ -21,7 +21,7 @@ Updated December 19, 2026. [Implementation evidence](IMPLEMENTATION.md) supersed
 | A01 | P1 | Confirm the actual raw-to-transform-to-publication path, schedule owners and consumers before reporting pipeline health. Keep current schedules unchanged. |
 | A02 | P2 | Review dbt test coverage and the placeholder Great Expectations checkpoint. Only publish quality results from actual runs. |
 | C01, C02 | P2 | Keep essay and case-study claims traceable. Add material when it explains a real decision or supplies evidence. |
-| Design | Owner review | Gather feedback on the existing layout, typography and themes after the functional handoff. |
+| Design | Owner review | Review the selected task on desktop and mobile in both themes. Record specific friction and owner feedback before revising the accepted visual identity. |
 
 ## Locally implemented
 

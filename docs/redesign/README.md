@@ -1,9 +1,9 @@
 # DataBuilds redesign: discovery and migration proposal
 
-> Historical discovery snapshot. The accepted implementation sequence and current
-> status are in [ROADMAP.md](ROADMAP.md), [BACKLOG.md](BACKLOG.md) and
-> [IMPLEMENTATION.md](IMPLEMENTATION.md). The user explicitly included minimal FastAPI
-> in the first foundation increment.
+> This is the historical discovery snapshot. Start with the [product vision](PRODUCT_VISION.md)
+> and [implementation roadmap](ROADMAP.md) for current direction. See the
+> [implementation handoff](IMPLEMENTATION.md) for the local application and evidence,
+> the [backlog](BACKLOG.md) for open work and the [release plan](RELEASE.md) for rollback.
 
 **Date:** December 17, 2026. **Status:** proposed for review, no application rewrite started.
 
