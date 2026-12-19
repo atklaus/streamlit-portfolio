@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
@@ -75,7 +76,9 @@ def test_metadata_and_links():
             assert "databuilds.dev/app" not in href
             if href.startswith("/"):
                 assert href in routes or href == "/api/v1/wnba/paper"
-        for tag in doc.select("script[src],link[rel=stylesheet]"):
+        for tag in doc.select(
+            "script[src],link[rel=stylesheet],link[rel=modulepreload],img[src^='/assets/']"
+        ):
             asset = client.get(tag.get("src", tag.get("href")))
             assert (
                 asset.status_code == 200
@@ -83,6 +86,30 @@ def test_metadata_and_links():
             )
     for path in ["/favicon.ico", "/favicon.svg", "/og-image.png", "/book-draws.u16"]:
         assert client.head(path).status_code == 200
+
+
+def test_fragment_destinations_and_route_preloads():
+    documents = {
+        path: BeautifulSoup(client.get(path).text, "html.parser") for path in routes
+    }
+    bundles = {}
+    for path, doc in documents.items():
+        ids = [node["id"] for node in doc.select("[id]")]
+        assert len(set(ids)) == len(ids), path
+        for link in doc.select("a[href]"):
+            dest = urlsplit(link["href"])
+            if not dest.scheme and not dest.netloc and dest.fragment:
+                target = documents[dest.path or path].find(id=dest.fragment)
+                assert target is not None, (path, link["href"])
+        bundles[path] = {node["href"] for node in doc.select("link[rel=modulepreload]")}
+    shared = bundles["/"]
+    assert bundles["/work"] == bundles["/about"] == shared
+    for path, files in bundles.items():
+        if path not in ("/", "/about", "/work"):
+            others = set().union(
+                *(refs for route, refs in bundles.items() if path != route)
+            )
+            assert files - others, f"{path} needs its own preload"
 
 
 def test_no_fallback_to_admin_storage_or_homepage():

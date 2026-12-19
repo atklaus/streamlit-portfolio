@@ -9,6 +9,32 @@ const events=production && process.env.DATABUILDS_EVENTS==='enabled';
 const template = await readFile(resolve('dist/index.html'), 'utf8');
 if (!template.includes("<!--app-html-->")) throw new Error("Missing fresh Vite template. Run npm run build.");
 const escape = s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+// Start downloading the selected app alongside React. Follow static imports
+// only, so another project's code never enters the initial request.
+const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
+const routeEntries = {
+  '/work/platform': 'PlatformExplorer',
+  '/work/reference-cleaner': 'CleanerPage',
+  '/work/wnba-elite-impact': 'Wnba',
+  '/work/landscape-intelligence': 'Landscape',
+  '/stack': 'StackExplorer',
+  '/notes': 'NotesPage',
+  '/lab': 'LabPage',
+};
+function preloads(pathname) {
+  const page = routeEntries[pathname];
+  if (!page) return '';
+  const files = new Set();
+  function collect(id) {
+    const entry = manifest[id];
+    if (!entry) throw new Error('Missing asset for ' + id);
+    if (files.has(entry.file) || template.includes('"/' + entry.file + '"')) return;
+    files.add(entry.file);
+    (entry.imports ?? []).forEach(collect);
+  }
+  collect('src/components/' + page + '.tsx');
+  return [...files].map(file => '<link rel="modulepreload" crossorigin href="/' + file + '">').join('\n    ');
+}
 for (const [pathname, [title,description]] of Object.entries(metadata)) {
   const directory = pathname === '/' ? 'dist' : 'dist'+pathname;
   await mkdir(directory, { recursive: true });
@@ -25,6 +51,7 @@ for (const [pathname, [title,description]] of Object.entries(metadata)) {
       '<meta property="og:url" content="'+url+'">',
       '<meta property="og:image" content="'+origin+'/og-image.png">',
       '<meta name="twitter:card" content="summary_large_image">',
+      preloads(pathname),
       events ? '<meta name="databuilds-events" content="enabled">' : ''
     ].join('\n    '))
     .replace('noindex, nofollow', production?'index, follow':'noindex, nofollow')
