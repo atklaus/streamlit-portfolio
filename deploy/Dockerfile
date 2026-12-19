@@ -25,4 +25,4 @@ COPY --from=web /src/web/dist web/dist/
 COPY web/src/content/routes.json web/src/content/routes.json
 USER site
 EXPOSE 8080
-CMD ["python", "-m", "uvicorn", "api.site:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--limit-concurrency", "24", "--no-access-log"]
+CMD ["python", "-m", "uvicorn", "api.site:warmed_site", "--factory", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--limit-concurrency", "24", "--no-access-log"]

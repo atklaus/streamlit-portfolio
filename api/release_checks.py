@@ -104,3 +104,21 @@ def test_no_fallback_to_admin_storage_or_homepage():
         response.status_code == 200 and response.headers["cache-control"] == "no-store"
     )
     assert response.json()["summary"]["documents"] == 4
+
+
+def test_release_worker_loads_both_models_before_accepting_requests():
+    from api.site import warmed_site
+    from projects.landscape_img import service as landscape
+    from projects.wnba_success import service as wnba
+
+    with TestClient(warmed_site()) as release:
+        assert wnba._cached_classifier.cache_info().currsize == 1
+        assert landscape.runtime.cache_info().currsize == 1
+        assert release.get("/api/v1/health").json()["status"] == "ok"
+        fixture = json.loads(Path("api/tests/wnba_streamlit.json").read_text())[0]
+        payload = {k: fixture[k] for k in ("college", "season", "player")}
+        result = release.post(
+            "/api/v1/wnba/predict", json=dict(payload, source="sample")
+        ).json()
+        assert result["label"] == fixture["label"]
+        assert abs(result["probability"] - fixture["probability"]) < 1e-12

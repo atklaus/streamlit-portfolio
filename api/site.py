@@ -93,3 +93,20 @@ def create_site(dist=WEB / "dist"):
 
 
 app = create_site()
+
+
+def warmed_site():
+    """Uvicorn factory for the release worker. Finish cold imports before serving."""
+    import numpy as np
+    import pandas as pd
+
+    from projects.landscape_img import service as landscape
+    from projects.wnba_success import service as wnba
+
+    college, roster = next(iter(wnba.SAMPLE["colleges"].items()))
+    player = next(iter(roster["players"].values()))
+    wnba.estimate(pd.DataFrame([player["features"]]), college)
+    landscape.predict_tiles(
+        np.zeros((1, *landscape.MODEL_INPUT_SIZE, 3), dtype=np.uint8)
+    )
+    return app
