@@ -112,7 +112,7 @@ def _lookup(query):
     except Exception:
         raise HTTPException(
             502,
-            "Roster or career statistics unavailable. Retry or choose the sample roster.",
+            "Could not load the roster or career stats. Try again or choose the sample roster.",
         ) from None
     finally:
         slots.release()

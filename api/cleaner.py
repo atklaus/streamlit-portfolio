@@ -119,7 +119,9 @@ def _execute(
                 for file in request.files
             ]
     except (ValueError, binascii.Error):
-        raise HTTPException(422, "Invalid encoded file.") from None
+        raise HTTPException(
+            422, "Could not read the upload. Choose the file again or try another export."
+        ) from None
     try:
         result = run(
             files,
@@ -136,7 +138,11 @@ def _execute(
     except CleanerInputError as exc:
         raise HTTPException(422, str(exc)) from None
     except Exception:
-        raise HTTPException(422, "Unable to process the provided export.") from None
+        raise HTTPException(
+            422,
+            "Could not process this export. Check that it is a Scopus CSV with a "
+            "References column or a Web of Science plain text file.",
+        ) from None
 
 
 @router.post(

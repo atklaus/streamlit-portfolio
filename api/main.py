@@ -32,7 +32,7 @@ app.include_router(telemetry_router)
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, exc: RequestValidationError):
     return JSONResponse(
-        status_code=422, content={"detail": "Invalid request body or options."}
+        status_code=422, content={"detail": "Check your entries and try again."}
     )
 
 

@@ -238,7 +238,7 @@ export function NotFound() {
   return (
     <div className="page-intro not-found">
       <h1>Page not found</h1>
-      <p className="intro">This page doesn’t exist. You can <a className="text-link" href="/work">browse my projects</a> or go back to the homepage.</p>
+      <p className="intro">This page doesn't exist. You can <a className="text-link" href="/work">browse my projects</a> or go back to the homepage.</p>
       <a className="button button-primary" href="/">Back to home</a>
     </div>
   );

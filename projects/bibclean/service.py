@@ -72,7 +72,7 @@ def _apply_reviews(
 ) -> pd.DataFrame:
     if not approved <= {pair["id"] for pair in pairs}:
         raise CleanerInputError(
-            "Review decision does not match a candidate in this operation."
+            "A decision refers to a pair outside this analysis. Review the pairs again."
         )
     if not approved:
         return mapping
@@ -124,7 +124,7 @@ def run(
         raise CleanerInputError("Combined file size exceeds 2 MiB.")
     if not 0 <= options.review_threshold <= options.auto_merge_threshold <= 100:
         raise CleanerInputError(
-            "Review threshold must be no higher than auto-merge threshold."
+            "Set the review score at or below the auto-merge score."
         )
     id = operation_id(files, mode, options)
     if expected is not None and expected != id:
@@ -199,7 +199,7 @@ def run(
         ]
         if len(pairs) > MAX_REVIEW:
             raise CleanerInputError(
-                "Too many review candidates. Increase the review threshold or use fewer documents."
+                f"More than {MAX_REVIEW} pairs need review. Raise the review score or use fewer documents."
             )
         stats = {
             "documents": count,
@@ -223,7 +223,7 @@ def run(
         kept = kept or set()
         if not kept <= {pair["id"] for pair in pairs} or kept & approved:
             raise CleanerInputError(
-                "Conflicting or stale decisions. Review the pairs again."
+                "Some decisions conflict or refer to a previous analysis. Review the pairs again."
             )
         updated = _apply_reviews(mapping, pairs, approved)
         output["mapping"] = updated.to_dict("records") if options.verbose else []
@@ -235,7 +235,8 @@ def run(
                 == replacements[pair["raw_reference_b"]]
             ):
                 raise CleanerInputError(
-                    "A pair marked separate is linked by other merges. Revise those decisions or raise the automatic threshold."
+                    "Other merges connect a pair you marked to keep separate. "
+                    "Change those decisions or raise the auto-merge score and analyze again."
                 )
 
         def mapped_refs(doc):

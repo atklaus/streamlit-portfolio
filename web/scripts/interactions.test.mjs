@@ -122,7 +122,7 @@ test('event identity survives navigation and never includes forms or query strin
   view('/work');
   view('/work/reference-cleaner');
   submission('bibliometrix_reference_cleaner');
-  assert.equal(bodies.length, 3);
+  assert.deepEqual(bodies.map(body => body.page), ['work', 'bibliometrix_reference_cleaner', 'bibliometrix_reference_cleaner']);
   assert.equal(new Set(bodies.map((body) => body.session_id)).size, 1);
   assert.equal(new Set(bodies.map((body) => body.action_id)).size, 3);
   assert.doesNotMatch(JSON.stringify(bodies), /PRIVATE|fields|file|content/);
@@ -130,12 +130,22 @@ test('event identity survives navigation and never includes forms or query strin
   view('/lab');
   assert.notEqual(bodies[3].session_id, bodies[0].session_id);
   assert.equal(bodies[3].visitor_id, bodies[0].visitor_id);
+  view('/work/landscape-intelligence');
+  view('/work/wnba-elite-impact');
+  view('/work/platform');
+  for (const hash of ['life', 'ellipses', 'happy-prime']) {
+    window.location.hash = hash;
+    view('/lab');
+  }
+  assert.deepEqual(bodies.slice(3).map(body => body.page), [
+    'lab', 'landscape_img', 'wnba_success', 'data_platform', 'game_of_life', 'ellipses', 'happy_prime',
+  ]);
   dom.window.close();
 });
 
 import { readFileSync } from 'node:fs';
 
-test('text, button and muted contrast against both theme surfaces', () => {
+test('text, button and muted contrast against all five surfaces in both themes', () => {
   function luminance(hex) {
     const [r, g, b] = hex
       .match(/[0-9a-f]{2}/gi)
@@ -151,7 +161,7 @@ test('text, button and muted contrast against both theme surfaces', () => {
       [...theme.matchAll(/--color-([a-z-]+):\s*(#[\da-f]{6})/g)].map(([, k, v]) => [k, luminance(v)]),
     );
     for (const text of ['text', 'muted', 'accent'])
-      for (const surface of ['surface', 'background']) {
+      for (const surface of ['surface', 'background', 'subtle', 'accent-soft', 'diagram']) {
         const [a, b] = [values[text], values[surface]].sort((x, y) => y - x);
         assert.ok((a + 0.05) / (b + 0.05) >= 4.5, text + ' on ' + surface);
       }

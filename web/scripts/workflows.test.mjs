@@ -153,13 +153,59 @@ test('Landscape waits for the preview, sends only bytes and recovers from a fail
     assert.equal(init.body, file);
     assert.deepEqual(init.headers, { 'Content-Type': 'application/octet-stream' });
     await React.act(async () => reject(new Error('PRIVATE')));
-    assert.match(target.querySelector('[role=alert]').textContent, /Unable to reach the service/);
+    assert.match(target.querySelector('[role=alert]').textContent, /Couldn't reach the server/);
     assert.doesNotMatch(target.textContent, /PRIVATE/);
     assert.equal(button(submit).disabled, false);
     await click('Remove');
     assert.equal(target.querySelector('.scene-drop img'), null);
     assert.equal(target.querySelector('[role=alert]'), null);
     assert.ok(button(submit).disabled);
+  } finally {
+    await page.close();
+  }
+});
+
+test('the Home diagram exposes only the selected explanation and highlights its stage', async () => {
+  const page = await mount('/');
+  try {
+    const diagram = page.target.querySelector('.architecture');
+    const check = (button, index, heading) => {
+      assert.equal(diagram.querySelector('[aria-pressed=true]').textContent, button);
+      assert.equal(diagram.querySelector('.architecture-drawing').dataset.stage, String(index));
+      const active = diagram.querySelectorAll('.diagram-explanation [aria-hidden=false]');
+      assert.equal(active.length, 1);
+      assert.equal(active[0].querySelector('strong').textContent, heading);
+    };
+    check('Data', 0, 'It starts with the data.');
+    await page.click('Context');
+    check('Context', 1, 'Finding the right information.');
+    await page.click('Results');
+    check('Results', 2, 'Does it actually help?');
+    await page.click('Data');
+    check('Data', 0, 'It starts with the data.');
+  } finally {
+    await page.close();
+  }
+});
+
+test('a zero Cleaner review score can leave a citation without a comparison pair', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    operation_id: 'test',
+    sources: [],
+    pairs: [],
+    summary: { references: 1, documents: 1, unique_references: 1, merged_clusters: 0, review_pairs: 0 },
+    mapping: [{
+      raw_reference: 'One citation', canonical_reference: 'One citation',
+      reason: 'manual_needed', cluster_id: 1, confidence: 0,
+    }],
+  }));
+  const page = await mount('/work/reference-cleaner');
+  try {
+    await page.click('Analyze references');
+    const region = page.target.querySelector('[aria-label="Original and cleaned references"]');
+    assert.match(region.textContent, /No automatic match/);
+    assert.doesNotMatch(region.textContent, /Possible match/);
+    assert.equal(page.target.querySelector('.cleaner-pair select'), null);
   } finally {
     await page.close();
   }

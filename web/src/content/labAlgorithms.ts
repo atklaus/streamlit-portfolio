@@ -42,7 +42,7 @@ export function ellipseEstimate(a: number, b: number, offset: number, n: number,
     n > 50000 ||
     !Number.isSafeInteger(seed)
   )
-    throw new Error('Choose parameters within the indicated ranges.');
+    throw new Error('Check that the offset and number of points are in range and the seed is a whole number.');
   let state = seed >>> 0;
   const random = () => {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;

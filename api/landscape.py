@@ -40,5 +40,5 @@ def classify(
         raise
     except Exception:
         raise HTTPException(
-            503, "Image classification is unavailable. Try again later."
+            503, "The image classifier is unavailable. Try again in a moment."
         ) from None

@@ -19,13 +19,19 @@ export async function submit<P extends Endpoint>(path: P, input: Input<P>): Prom
       body: binary ? input : JSON.stringify(input),
     });
   } catch {
-    throw new Error('Unable to reach the service. Check your connection and try again.');
+    throw new Error("Couldn't reach the server. Check your connection and try again.");
   }
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     throw new Error(
-      typeof error?.detail === 'string' ? error.detail : 'Service unavailable. Try again shortly.',
+      typeof error?.detail === 'string'
+        ? error.detail
+        : "The server couldn't complete your request. Try again in a moment.",
     );
   }
-  return response.json();
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("Couldn't read the response. Try again in a moment.");
+  }
 }

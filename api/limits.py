@@ -40,7 +40,7 @@ class RequestLimits:
                         return False
                     chunk = message.get("body", b"")
                     if len(data) + len(chunk) > limit:
-                        await error(413, "Upload exceeds the allowed size.")
+                        await error(413, "The upload is too large. Try a smaller file.")
                         return False
                     data.extend(chunk)
                     if not message.get("more_body"):
@@ -50,7 +50,9 @@ class RequestLimits:
                 if not await asyncio.wait_for(read(), timeout=45):
                     return
             except asyncio.TimeoutError:
-                return await error(408, "Upload timed out.")
+                return await error(
+                    408, "The upload took too long. Check your connection and try again."
+                )
             if (
                 path == "/api/v1/landscape/classify"
                 and dict(scope["headers"]).get(b"content-type")

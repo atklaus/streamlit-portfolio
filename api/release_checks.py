@@ -57,6 +57,10 @@ def test_metadata_and_links():
         assert doc.select_one("link[rel=canonical]")["href"] == origin + path
         assert doc.select_one("meta[name=description]")["content"] == description
         assert doc.select_one('meta[property="og:url"]')["content"] == origin + path
+        assert doc.select_one('meta[property="og:title"]')["content"] == doc.title.text
+        assert doc.select_one('meta[property="og:description"]')["content"] == description
+        assert doc.select_one('meta[property="og:image"]')["content"] == origin + "/og-image.png"
+        assert doc.select_one('meta[name="twitter:card"]')["content"] == "summary_large_image"
         assert (
             "noindex" in doc.select_one("meta[name=robots]")["content"]
         ) != production

@@ -24,7 +24,7 @@ const reasons: Record<string, string> = {
   doi_exact: 'Same DOI',
   fuzzy_high: 'Automatic match',
   manual_merge: 'Merged after review',
-  manual_needed: 'Possible match',
+  manual_needed: 'No automatic match',
   unique: 'No match',
 };
 function count(value: number, noun: string) {
@@ -152,7 +152,7 @@ export function ReferenceCleaner() {
     setOptions((previous) => ({ ...previous, [key]: value }));
   }
   return (
-    <section className="cleaner-section" aria-label="Clean references">
+    <section className="cleaner-section" id="cleaner-heading" aria-label="Clean references">
       <p>
         Upload your Scopus or Web of Science exports below. You can also use the sample files if you'd
         like to see how it works.
@@ -254,7 +254,7 @@ export function ReferenceCleaner() {
               {!!files.length && <p>{files.map((file) => file.name).join(', ')}</p>}
               <p className="small-muted" id="cleaner-limits">
                 Include the References column in Scopus or the cited references in Web of Science plain text.
-                The combined limit is 2 MiB, 1,000 documents and 5,000 references, with up to 1,500 distinct entries.
+                You can upload up to 2 MiB in total, with up to 1,000 documents, 5,000 references and 1,500 distinct references.
               </p>
             </div>
           )}
@@ -411,7 +411,7 @@ export function ReferenceCleaner() {
             ))}
           </details>
         </fieldset>
-        {result && <p>Changing the files or settings clears your review, as does running the analysis again.</p>}
+        {result && <p>Your decisions will reset if you change the files or settings, or run the analysis again.</p>}
         <button className="button button-primary" type="submit" disabled={busy}>
           {busy && !result ? 'Processing…' : 'Analyze references'}
         </button>
@@ -521,7 +521,7 @@ export function ReferenceCleaner() {
             <details>
               <summary>Reference mapping · {count(mapping.length, 'reference')}</summary>
               <p>
-                Each original citation points to the version used for its group.
+                Each original citation points to the version used for its group. A score of 0 can also mean there was no other citation to compare.
                 {exports.length
                   ? ' This mapping includes your approved merges. Scores come from the original analysis.'
                   : ' Prepare exports to see your decisions reflected here.'}

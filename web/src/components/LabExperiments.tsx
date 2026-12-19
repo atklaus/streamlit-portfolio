@@ -57,7 +57,7 @@ export function Life() {
   return (
     <section className="lab-experiment" id="life" aria-labelledby="life-heading">
       <div>
-        <h2 id="life-heading">Conway’s Game of Life</h2>
+        <h2 id="life-heading">Conway's Game of Life</h2>
         <p>
           It's pretty incredible how much complexity you can generate with just a handful of rules.
           Try one of the existing patterns or draw your own and see what happens.
