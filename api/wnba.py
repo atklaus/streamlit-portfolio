@@ -5,6 +5,7 @@ import os
 from threading import BoundedSemaphore
 from typing import Literal
 
+from api.schemas import error_responses
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from api.telemetry import EventContext, record
 from fastapi.responses import FileResponse
@@ -117,12 +118,14 @@ def _lookup(query):
         slots.release()
 
 
-@router.post("/roster", operation_id="wnba_roster")
+@router.post("/roster", operation_id="wnba_roster", responses=error_responses(502, 503))
 def roster(request: RosterQuery) -> Roster:
     return _lookup(request)
 
 
-@router.post("/predict", operation_id="predict_wnba")
+@router.post(
+    "/predict", operation_id="predict_wnba", responses=error_responses(502, 503)
+)
 def predict(request: PredictionRequest, tasks: BackgroundTasks) -> Prediction:
     frame = _lookup(request)
     try:

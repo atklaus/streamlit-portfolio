@@ -46,6 +46,7 @@ def main() -> int:
         if args.browser:
             commands.append(["npm", "--prefix", "web", "run", "test:browser"])
     command_env = os.environ.copy()
+    command_env.update(LOGGING_ENABLED="false", DATABUILDS_TELEMETRY="off")
     if args.browser and not args.legacy_only and not args.python_only:
         command_env["DATABUILDS_API_PYTHON"] = api_python
     for command in commands:

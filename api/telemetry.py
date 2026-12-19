@@ -16,6 +16,7 @@ from threading import Lock
 from typing import Literal
 from uuid import UUID
 
+from api.schemas import error_responses
 from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel, ConfigDict, model_validator
 from lib.storage import paths
@@ -244,7 +245,12 @@ def record(*args):
         logger.warning("Telemetry write failed")
 
 
-@router.post("/events", operation_id="record_public_event", status_code=204)
+@router.post(
+    "/events",
+    operation_id="record_public_event",
+    responses=error_responses(),
+    status_code=204,
+)
 def event(data: PublicEvent, tasks: BackgroundTasks):
     form = FORMS[data.page] if data.event == "submission" else None
     tasks.add_task(record, data, data.page, form)

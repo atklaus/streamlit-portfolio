@@ -1,5 +1,6 @@
 from typing import Annotated
 
+from api.schemas import error_responses
 from fastapi import APIRouter, Body, HTTPException
 from pydantic import BaseModel, Field
 
@@ -22,7 +23,9 @@ class LandscapeResult(BaseModel):
     scores: list[SceneScore]
 
 
-@router.post("/classify", operation_id="classify_landscape")
+@router.post(
+    "/classify", operation_id="classify_landscape", responses=error_responses(415, 503)
+)
 def classify(
     image: Annotated[bytes, Body(media_type="application/octet-stream")],
 ) -> LandscapeResult:

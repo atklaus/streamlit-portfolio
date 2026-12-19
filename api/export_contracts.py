@@ -1,8 +1,5 @@
-"""Export OpenAPI and the small foundation response type from the running schema.
+"""Export the API schema for the web project's openapi-typescript generator."""
 
-This deliberately handles only HealthResponse. Use a standard OpenAPI client
-generator when product endpoints require a larger client surface.
-"""
 from __future__ import annotations
 
 import argparse
@@ -10,26 +7,16 @@ import json
 from pathlib import Path
 
 from api.main import app
-from api.schemas import HealthResponse
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def contract_files() -> dict[Path, str]:
-    properties = HealthResponse.model_json_schema()["properties"]
-    lines = ["// Generated from api.schemas.HealthResponse. Do not edit.", "export type HealthResponse = {"]
-    for name, schema in properties.items():
-        if "const" in schema:
-            annotation = json.dumps(schema["const"])
-        elif schema.get("type") == "string":
-            annotation = "string"
-        else:
-            raise ValueError(f"Unsupported foundation contract type: {name}")
-        lines.append(f"  {name}: {annotation};")
-    lines.append("};\n")
     return {
-        ROOT / "contracts/openapi.json": json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n",
-        ROOT / "web/src/api/health.generated.ts": "\n".join(lines),
+        ROOT / "contracts/openapi.json": json.dumps(
+            app.openapi(), indent=2, sort_keys=True
+        )
+        + "\n",
     }
 
 

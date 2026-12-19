@@ -7,6 +7,7 @@ import binascii
 from pathlib import Path
 from typing import Annotated, Literal
 
+from api.schemas import error_responses
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -139,13 +140,21 @@ def _execute(
 
 
 @router.post(
-    "/analyze", response_model=CleanerResult, operation_id="analyze_references"
+    "/analyze",
+    response_model=CleanerResult,
+    operation_id="analyze_references",
+    responses=error_responses(503),
 )
 def analyze_references(request: CleanerRequest) -> CleanerResult:
     return _execute(request)
 
 
-@router.post("/export", response_model=CleanerResult, operation_id="export_references")
+@router.post(
+    "/export",
+    response_model=CleanerResult,
+    operation_id="export_references",
+    responses=error_responses(503),
+)
 def export_references(request: CleanerExportRequest) -> CleanerResult:
     return _execute(
         request, set(request.approved), request.operation_id, set(request.kept)
