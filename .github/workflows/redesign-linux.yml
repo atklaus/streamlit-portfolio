@@ -73,7 +73,7 @@ jobs:
               folder="web/review-screenshots/$theme-$width"
               count=$(find "$folder" -name '*.png' -type f -size +0c | wc -l)
               echo "$folder — $count captures"
-              test "$count" -eq 14
+              test "$count" -eq 21
             done
           done
       - name: Save review screenshots

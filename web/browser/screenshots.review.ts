@@ -51,6 +51,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await page.getByRole('button', { name: 'Estimate elite impact' }).click();
             await expect(page.getByText('1.61% estimated chance')).toBeVisible({ timeout: 60000 });
             await capture('-prediction');
+            await page.getByLabel('Compare with').selectOption({ label: 'Paige Bueckers · UConn · 2023' });
+            await expect(page.locator('.wnba-rows')).toBeVisible();
+            await page.getByRole('button', { name: /^8 awards,/ }).click();
+            await capture('-comparison');
             const file = page.waitForEvent('download');
             await page.getByRole('link', { name: 'Download the original study (PDF)' }).click();
             const study = await readFile('../projects/wnba_success/assets/Predicting_WNBA_Success.pdf');
@@ -62,12 +66,35 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await expect(page.getByRole('meter')).toHaveCount(6, { timeout: 90000 });
             await expect(page.getByText(/px · 70 tiles/)).toBeVisible();
             await capture('-classification');
+            await page.getByRole('slider', { name: 'Inspect tile' }).press('End');
+            await expect(page.getByRole('slider', { name: 'Inspect tile' })).toHaveAttribute('aria-valuenow', '70');
+            await capture('-last-tile');
+          } else if (route === '/work/platform') {
+            await page.getByRole('button', { name: /Deduplicate/ }).click();
+            await page.getByRole('button', { name: 'Two predictions' }).click();
+            await expect(page.locator('.platform-evidence pre')).toContainText('partition by dedupe_key');
+            await capture('-trace');
+          } else if (route === '/stack') {
+            await page.goto('/stack?profile=hosted&layer=storage&storage=tables&transform=views&compare=hosted');
+            await expect(page.locator('.stack-compare table')).toContainText('DuckDB with dbt');
+            await capture('-compare');
+          } else if (route === '/notes') {
+            await page.locator('#count-projects summary').click();
+            await capture('-passages');
+          } else if (route === '/lab') {
+            await page.locator('.lab-switch a[href="#ellipses"]').click();
+            await expect(page.locator('#ellipses .lab-result')).toBeVisible();
+            await capture('-ellipses');
+            await page.locator('.lab-switch a[href="#happy-prime"]').click();
+            await expect(page.locator('#happy-prime .number-sequence')).toBeVisible();
+            await capture('-happy-prime');
           } else if (route === '/work/reference-cleaner') {
             await page.getByLabel('Auto-merge score').fill('100');
             await page.getByLabel('Review score').fill('0');
             await page.getByRole('button', { name: 'Analyze references' }).click();
             await page.getByLabel('Decision for pair 1', { exact: true }).selectOption('merge');
             await expect(page.getByText(/1 approved · 0 kept separate/)).toBeVisible();
+            await page.locator('#review-pair-1 summary').click();
             await capture('-review');
             await page.getByRole('button', { name: 'Prepare exports' }).click();
             await expect(page.getByRole('button', { name: 'summary.json' })).toBeVisible();
