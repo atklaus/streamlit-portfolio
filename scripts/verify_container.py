@@ -113,13 +113,25 @@ def check(port, container):
             "/api/v1/wnba/predict",
             dict(payload, source="sample"),
         )
+        assert result["scenarios"] and len(result["features"]) == 20
         assert result["label"] == row["label"]
         assert abs(result["probability"] - row["probability"]) < 1e-12
         assert {f["name"]: f["raw"] for f in result["features"]} == row["selected"]
 
     photo = (ROOT / "static/images/frisbee.jpeg").read_bytes()
     result = measured("photograph", "/api/v1/landscape/classify", photo)
+    regions = result["regions"]
+    assert len(regions) == result["tiles"]
+    assert regions[0]["x"] == regions[0]["y"] == 0
+    for origin, size in (("x", "width"), ("y", "height")):
+        assert regions[-1][origin] + regions[-1][size] == result["resized_" + size]
     scores = result["scores"]
+    for row in scores:
+        assert sum(r["label"] == row["label"] for r in regions) == row["votes"]
+        assert math.isclose(
+            sum(r["scores"][row["label"]] for r in regions) / len(regions),
+            row["probability"], abs_tol=1e-6,
+        )
     assert len(scores) == len({row["label"] for row in scores}) == 6
     assert result["tiles"] == sum(row["votes"] for row in scores) == 70
     assert math.isclose(sum(row["probability"] for row in scores), 1.0, abs_tol=1e-5)
