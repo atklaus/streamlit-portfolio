@@ -1,22 +1,19 @@
 import type { ReactNode } from 'react';
 
 export function ModelPage({
-  category,
   title,
-  description,
+  intro,
   children,
 }: {
-  category: string;
   title: string;
-  description: string;
+  intro: string[];
   children: ReactNode;
 }) {
   return (
     <>
       <div className="page-intro">
-        <p className="eyebrow">Work / {category}</p>
-        <h1>{title}.</h1>
-        <p className="intro">{description}</p>
+        <h1>{title}</h1>
+        {intro.map(paragraph => <p className="intro" key={paragraph}>{paragraph}</p>)}
       </div>
       <section className="cleaner-section model" aria-label={title}>
         {children}
