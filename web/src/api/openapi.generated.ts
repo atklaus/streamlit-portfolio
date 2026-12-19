@@ -147,6 +147,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AwardCurve */
+        AwardCurve: {
+            /** Probabilities */
+            probabilities: number[];
+            /** Rebounds */
+            rebounds: number;
+        };
         /** CleanerArtifact */
         CleanerArtifact: {
             /** Filename */
@@ -335,6 +342,8 @@ export interface components {
             name: string;
             /** Raw */
             raw: number | null;
+            /** Used */
+            used: number;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -362,12 +371,18 @@ export interface components {
             height: number;
             /** Label */
             label: string;
+            /** Regions */
+            regions: components["schemas"]["TilePrediction"][];
             /** Resized Height */
             resized_height: number;
             /** Resized Width */
             resized_width: number;
             /** Scores */
             scores: components["schemas"]["SceneScore"][];
+            /** Tile Height */
+            tile_height: number;
+            /** Tile Width */
+            tile_width: number;
             /** Tiles */
             tiles: number;
             /** Width */
@@ -390,6 +405,8 @@ export interface components {
         Prediction: {
             /** Features */
             features: components["schemas"]["Feature"][];
+            /** Intercept */
+            intercept: number;
             /**
              * Label
              * @enum {integer}
@@ -397,6 +414,12 @@ export interface components {
             label: 0 | 1;
             /** Probability */
             probability: number | null;
+            /** Scenarios */
+            scenarios: components["schemas"]["AwardCurve"][];
+            /** Stats */
+            stats: {
+                [key: string]: number;
+            };
         };
         /** PredictionRequest */
         PredictionRequest: {
@@ -447,6 +470,8 @@ export interface components {
             college: string;
             /** Colleges */
             colleges: string[];
+            /** Examples */
+            examples: components["schemas"]["SamplePlayer"][];
             /** Players */
             players: string[];
             /** Season */
@@ -465,6 +490,17 @@ export interface components {
              * @enum {string}
              */
             source: "sample" | "live";
+        };
+        /** SamplePlayer */
+        SamplePlayer: {
+            /** College */
+            college: string;
+            /** Player */
+            player: string;
+            /** Stats */
+            stats: {
+                [key: string]: number;
+            };
         };
         /** SceneScore */
         SceneScore: {
@@ -486,6 +522,26 @@ export interface components {
             format: "scopus_csv" | "wos_plaintext";
             /** References */
             references: number;
+        };
+        /**
+         * TilePrediction
+         * @description Visible rectangle in the resized RGB frame, excluding replicated edges.
+         */
+        TilePrediction: {
+            /** Height */
+            height: number;
+            /** Label */
+            label: string;
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            };
+            /** Width */
+            width: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
     };
     responses: never;

@@ -13,7 +13,21 @@ class SceneScore(BaseModel):
     votes: int
 
 
+class TilePrediction(BaseModel):
+    """Visible rectangle in the resized RGB frame, excluding replicated edges."""
+
+    x: int = Field(ge=0)
+    y: int = Field(ge=0)
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+    label: str
+    scores: dict[str, Annotated[float, Field(ge=0, le=1)]]
+
+
 class LandscapeResult(BaseModel):
+    tile_width: int
+    tile_height: int
+    regions: list[TilePrediction] = Field(min_length=1, max_length=100)
     width: int
     height: int
     resized_width: int

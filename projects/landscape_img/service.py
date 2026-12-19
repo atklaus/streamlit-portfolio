@@ -13,6 +13,7 @@ from .inference import (
     aggregate_predictions,
     decode_uploaded_image,
     prepare_model_batch,
+    tile_origins,
 )
 
 MAX_BYTES = 25 * 1024 * 1024
@@ -92,7 +93,24 @@ def classify(data: bytes):
     probs = predict_tiles(batch)
     winner, _, means, _ = aggregate_predictions(probs)
     votes = np.bincount(probs.argmax(axis=1), minlength=len(CLASS_NAMES))
+    origins = tile_origins(
+        meta.resized_height, meta.resized_width, meta.tile_size, meta.overlap
+    )
+    tile_h, tile_w = meta.tile_size
     return dict(
+        tile_width=tile_w,
+        tile_height=tile_h,
+        regions=[
+            dict(
+                x=x,
+                y=y,
+                width=min(tile_w, meta.resized_width - x),
+                height=min(tile_h, meta.resized_height - y),
+                label=CLASS_NAMES[row.argmax()],
+                scores=dict(zip(CLASS_NAMES, row.tolist(), strict=True)),
+            )
+            for (x, y), row in zip(origins, probs, strict=True)
+        ],
         width=meta.original_width,
         height=meta.original_height,
         resized_width=meta.resized_width,

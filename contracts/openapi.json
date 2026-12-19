@@ -1,6 +1,27 @@
 {
   "components": {
     "schemas": {
+      "AwardCurve": {
+        "properties": {
+          "probabilities": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Probabilities",
+            "type": "array"
+          },
+          "rebounds": {
+            "title": "Rebounds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rebounds",
+          "probabilities"
+        ],
+        "title": "AwardCurve",
+        "type": "object"
+      },
       "CleanerArtifact": {
         "properties": {
           "filename": {
@@ -415,12 +436,17 @@
               }
             ],
             "title": "Raw"
+          },
+          "used": {
+            "title": "Used",
+            "type": "number"
           }
         },
         "required": [
           "name",
           "raw",
-          "contribution"
+          "contribution",
+          "used"
         ],
         "title": "Feature",
         "type": "object"
@@ -459,6 +485,15 @@
             "title": "Label",
             "type": "string"
           },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/TilePrediction"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Regions",
+            "type": "array"
+          },
           "resized_height": {
             "title": "Resized Height",
             "type": "integer"
@@ -474,6 +509,14 @@
             "title": "Scores",
             "type": "array"
           },
+          "tile_height": {
+            "title": "Tile Height",
+            "type": "integer"
+          },
+          "tile_width": {
+            "title": "Tile Width",
+            "type": "integer"
+          },
           "tiles": {
             "title": "Tiles",
             "type": "integer"
@@ -484,6 +527,9 @@
           }
         },
         "required": [
+          "tile_width",
+          "tile_height",
+          "regions",
           "width",
           "height",
           "resized_width",
@@ -537,6 +583,10 @@
             "title": "Features",
             "type": "array"
           },
+          "intercept": {
+            "title": "Intercept",
+            "type": "number"
+          },
           "label": {
             "enum": [
               0,
@@ -557,12 +607,29 @@
               }
             ],
             "title": "Probability"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/AwardCurve"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "stats": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Stats",
+            "type": "object"
           }
         },
         "required": [
           "label",
           "probability",
-          "features"
+          "features",
+          "intercept",
+          "stats",
+          "scenarios"
         ],
         "title": "Prediction",
         "type": "object"
@@ -683,6 +750,13 @@
             "title": "Colleges",
             "type": "array"
           },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/SamplePlayer"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
           "players": {
             "items": {
               "type": "string"
@@ -707,7 +781,8 @@
           "season",
           "colleges",
           "college",
-          "players"
+          "players",
+          "examples"
         ],
         "title": "Roster",
         "type": "object"
@@ -752,6 +827,32 @@
           "source"
         ],
         "title": "RosterQuery",
+        "type": "object"
+      },
+      "SamplePlayer": {
+        "properties": {
+          "college": {
+            "title": "College",
+            "type": "string"
+          },
+          "player": {
+            "title": "Player",
+            "type": "string"
+          },
+          "stats": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Stats",
+            "type": "object"
+          }
+        },
+        "required": [
+          "college",
+          "player",
+          "stats"
+        ],
+        "title": "SamplePlayer",
         "type": "object"
       },
       "SceneScore": {
@@ -804,6 +905,54 @@
           "references"
         ],
         "title": "SourceSummary",
+        "type": "object"
+      },
+      "TilePrediction": {
+        "description": "Visible rectangle in the resized RGB frame, excluding replicated edges.",
+        "properties": {
+          "height": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "scores": {
+            "additionalProperties": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "title": "Scores",
+            "type": "object"
+          },
+          "width": {
+            "exclusiveMinimum": 0.0,
+            "title": "Width",
+            "type": "integer"
+          },
+          "x": {
+            "minimum": 0.0,
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height",
+          "label",
+          "scores"
+        ],
+        "title": "TilePrediction",
         "type": "object"
       }
     }

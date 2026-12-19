@@ -82,6 +82,14 @@ def _grid_positions(length: int, tile_size: int, stride: int) -> list[int]:
     return starts
 
 
+def tile_origins(height: int, width: int, tile_size: tuple[int, int], overlap: int):
+    """Full-coverage origins in model batch order, in resized pixel space."""
+    tile_h, tile_w = tile_size
+    ys = _grid_positions(height, tile_h, max(1, tile_h - overlap))
+    xs = _grid_positions(width, tile_w, max(1, tile_w - overlap))
+    return [(x, y) for y in ys for x in xs]
+
+
 def tile_image_full_coverage(
     image_rgb: np.ndarray,
     *,
@@ -90,8 +98,6 @@ def tile_image_full_coverage(
 ) -> np.ndarray:
     """Create deterministic overlapping tiles with complete image coverage."""
     tile_h, tile_w = tile_size
-    stride_h = max(1, tile_h - overlap)
-    stride_w = max(1, tile_w - overlap)
     height, width = image_rgb.shape[:2]
     if height < tile_h or width < tile_w:
         image_rgb = cv2.copyMakeBorder(
@@ -100,15 +106,10 @@ def tile_image_full_coverage(
         )
         height, width = image_rgb.shape[:2]
 
-    y_starts = _grid_positions(height, tile_h, stride_h)
-    x_starts = _grid_positions(width, tile_w, stride_w)
-
-    tiles = np.empty((len(y_starts) * len(x_starts), tile_h, tile_w, 3), dtype=np.uint8)
-    idx = 0
-    for y in y_starts:
-        for x in x_starts:
-            tiles[idx] = image_rgb[y : y + tile_h, x : x + tile_w]
-            idx += 1
+    origins = tile_origins(height, width, tile_size, overlap)
+    tiles = np.empty((len(origins), tile_h, tile_w, 3), dtype=np.uint8)
+    for idx, (x, y) in enumerate(origins):
+        tiles[idx] = image_rgb[y : y + tile_h, x : x + tile_w]
     return tiles
 
 

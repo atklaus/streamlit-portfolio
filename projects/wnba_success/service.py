@@ -150,13 +150,76 @@ def build_model_input(base_df, college):
     return model_input.apply(pd.to_numeric, errors="coerce")
 
 
-def estimate(frame, college):
+# Keep additional context distinct from the 20 fields selected by the model.
+# In the source, pg_* shooting rates are fractions and advanced rates are
+# already expressed in percentage points.
+CONTEXT_STATS = (
+    "pg_pts",
+    "pg_2p%",
+    "pg_fg%",
+    "pg_3p%",
+    "pg_ft%",
+    "pg_mp",
+    "pg_g",
+    "pg_trb",
+    "pg_ast",
+    "pg_stl",
+    "pg_blk",
+    "pg_tov",
+    "adv_trb%",
+    "adv_ast%",
+    "adv_stl%",
+)
+
+
+def career_stats(values):
+    return {
+        key: float(values[key])
+        for key in CONTEXT_STATS
+        if key in values and np.isfinite(values[key])
+    }
+
+
+def _award_curves(model, inputs, medians):
+    """Vary only two missing, independent inputs in the sparse examples.
+
+    There are no rebound totals or individual honors to reconcile in those
+    records. Never substitute these assumptions into a live stat line.
+    """
+    if not inputs[["award_count", "tot_drb", "AP_count", "tot_trb"]].isna().all().all():
+        return []
+    rebounds = sorted({200, 400, int(medians["tot_drb"]), 600, 800})
+    awards = range(9)
+    batch = pd.concat([inputs] * (len(rebounds) * len(awards)), ignore_index=True)
+    batch["tot_drb"] = np.repeat(rebounds, len(awards))
+    batch["award_count"] = np.tile(awards, len(rebounds))
+    try:
+        scores = model.predict_proba(batch)[:, list(model.classes_).index(1)]
+        if not np.all(np.isfinite(scores) & (scores >= 0) & (scores <= 1)):
+            return []
+        rows = scores.reshape(len(rebounds), len(awards))
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return []
+    return [
+        dict(rebounds=count, probabilities=row.tolist())
+        for count, row in zip(rebounds, rows, strict=True)
+    ]
+
+
+def estimate(frame, college, *, sample_scenarios=False):
     model = classifier()
     inputs = build_model_input(frame, college)
     pipeline = model[:-1]
     names = list(pipeline.get_feature_names_out())
     if names != SCHEMA["selected_features"]:
         raise ValueError("Selected feature mismatch")
+    imputer = model["preprocess"].named_transformers_["num"]["imputer"]
+    if (
+        imputer.strategy != "median"
+        or list(imputer.feature_names_in_) != SCHEMA["features"]
+    ):
+        raise ValueError("Imputer schema mismatch")
+    medians = dict(zip(imputer.feature_names_in_, imputer.statistics_, strict=True))
     values = pipeline.transform(inputs)[0]
     effects = values * model.named_steps["model"].coef_[0]
     selected = []
@@ -168,10 +231,18 @@ def estimate(frame, college):
                 name=key,
                 raw=None if pd.isna(raw) else float(raw),
                 contribution=float(effect),
+                used=float(medians[key] if pd.isna(raw) else raw),
             )
         )
+    label = int(model.predict(inputs)[0])
+    probability = positive_probability(model, inputs)
     return dict(
-        label=int(model.predict(inputs)[0]),
-        probability=positive_probability(model, inputs),
+        label=label,
+        probability=probability,
+        intercept=float(model["model"].intercept_[0]),
+        stats=career_stats(inputs.iloc[0]),
+        scenarios=_award_curves(model, inputs, medians)
+        if sample_scenarios and probability is not None
+        else [],
         features=selected,
     )

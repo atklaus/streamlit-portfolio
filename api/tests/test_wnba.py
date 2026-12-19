@@ -67,6 +67,8 @@ def test_live_roster_career_and_derived_inputs(monkeypatch):
         json=dict(query, college="Connecticut", player="Example"),
     )
     raw = {f["name"]: f["raw"] for f in result.json()["features"]}
+    assert result.json()["stats"] == {"pg_pts": 18}
+    assert result.json()["scenarios"] == []
     assert raw["pg_pts"] == 18 and raw["adv_per_college"] == 24
     assert raw["AP_count"] is None and raw["award_count"] == 2
     assert source.career("/cbb/players/test.html")["ap_count"].iloc[0] == 2
@@ -115,3 +117,64 @@ def test_simultaneous_first_predictions_share_one_model():
     assert results == [results[0]] * 4
     assert results[0]["label"] == row["label"]
     assert results[0]["probability"] == pytest.approx(row["probability"], abs=1e-12)
+
+
+def test_illustrative_roster_exposes_only_comparison_fields():
+    roster = client.post("/api/v1/wnba/roster", json={"source": "sample"}).json()
+    assert len(roster["examples"]) == 4
+    for example in roster["examples"]:
+        assert set(example) == {"college", "player", "stats"}
+        expected = service.SAMPLE["colleges"][example["college"]]["players"][
+            example["player"]
+        ]
+        assert example["stats"] == {
+            name: expected["features"][name]
+            for name in (
+                "pg_pts",
+                "pg_2p%",
+                "pg_fg%",
+                "adv_ast%",
+                "adv_stl%",
+                "adv_trb%",
+                "pg_tov",
+            )
+        }
+
+
+def test_actual_model_curves_medians_and_contributions():
+    from math import exp
+
+    row = fixtures[0]
+    query = {name: row[name] for name in ("season", "college", "player")}
+    result = client.post(
+        "/api/v1/wnba/predict", json={**query, "source": "sample"}
+    ).json()
+    used = {f["name"]: f["used"] for f in result["features"]}
+    assert (
+        used["tot_drb"] == 428 and used["award_count"] == 3 and used["pg_pts"] == 19.8
+    )
+    logit = result["intercept"] + sum(f["contribution"] for f in result["features"])
+    assert 1 / (1 + exp(-logit)) == pytest.approx(row["probability"], abs=1e-12)
+    curves = {r["rebounds"]: r["probabilities"] for r in result["scenarios"]}
+    assert curves[428][3] == pytest.approx(row["probability"], abs=1e-12)
+    assert len(curves) == 5 and all(len(curve) == 9 for curve in curves.values())
+    original = service.SAMPLE["colleges"][row["college"]]["players"][row["player"]][
+        "features"
+    ]
+    for rebounds, awards in [(200, 0), (600, 6), (800, 8)]:
+        frame = pd.DataFrame([dict(original, award_count=awards, tot_drb=rebounds)])
+        reference = service.estimate(frame, row["college"])
+        assert curves[rebounds][awards] == pytest.approx(
+            reference["probability"], abs=1e-12
+        )
+        assert reference["scenarios"] == []
+    assert "tot_drb" not in original and "award_count" not in original
+    assert all(row["selected"][name] is None for name in ["tot_drb", "award_count"])
+    metadata = service.SCHEMA["target_metadata"]
+    assert metadata["class_balance"]["labeled_count"] == 532
+    assert metadata["class_balance"]["positive_count"] == 133
+    quartiles = metadata["career_win_shares_stats"]
+    assert [quartiles[k] for k in ("p25", "p50", "p75")] == pytest.approx(
+        [12.575, 17.5, 22.425]
+    )
+    assert metadata["threshold"] == quartiles["p75"]

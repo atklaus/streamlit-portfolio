@@ -26,12 +26,19 @@ class RosterQuery(BaseModel):
     college: str | None = Field(None, min_length=1, max_length=120)
 
 
+class SamplePlayer(BaseModel):
+    college: str
+    player: str
+    stats: dict[str, FiniteFloat]
+
+
 class Roster(BaseModel):
     seasons: list[int]
     season: int
     colleges: list[str]
     college: str
     players: list[str]
+    examples: list[SamplePlayer]
 
 
 class PredictionRequest(RosterQuery):
@@ -45,12 +52,22 @@ class Feature(BaseModel):
     name: str
     raw: FiniteFloat | None
     contribution: FiniteFloat
+    used: FiniteFloat
+
+
+class AwardCurve(BaseModel):
+    rebounds: int
+    # Array index is the hypothetical award count, from zero upwards.
+    probabilities: list[FiniteFloat]
 
 
 class Prediction(BaseModel):
     label: Literal[0, 1]
     probability: float | None = Field(ge=0, le=1)
     features: list[Feature]
+    intercept: FiniteFloat
+    stats: dict[str, FiniteFloat]
+    scenarios: list[AwardCurve]
 
 
 def _roster(query):
@@ -89,6 +106,17 @@ def _roster(query):
         colleges=sorted(teams),
         college=college,
         players=sorted(players),
+        examples=[
+            SamplePlayer(
+                college=name,
+                player=player,
+                stats=service.career_stats(entry["features"]),
+            )
+            for name, team in sorted(teams.items())
+            for player, entry in sorted(team["players"].items())
+        ]
+        if sample and not isinstance(query, PredictionRequest)
+        else [],
     ), players
 
 
@@ -129,7 +157,11 @@ def roster(request: RosterQuery) -> Roster:
 def predict(request: PredictionRequest, tasks: BackgroundTasks) -> Prediction:
     frame = _lookup(request)
     try:
-        prediction = Prediction(**service.estimate(frame, request.college))
+        prediction = Prediction(
+            **service.estimate(
+                frame, request.college, sample_scenarios=request.source == "sample"
+            )
+        )
         if request.tracking:
             # Names have been matched against the server roster before logging.
             sample = request.source == "sample"
