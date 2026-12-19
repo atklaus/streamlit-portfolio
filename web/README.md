@@ -1,45 +1,20 @@
-# DataBuilds web foundation
+# DataBuilds web
 
-React, TypeScript and Vite, with React Router for application routing. The finite
-editorial routes are rendered to HTML during the build. Page components are kept
-independent of the router so the same presentation can be rendered and checked
-without browser navigation. No Node server is required for the static output.
+React, React Router, TypeScript and Vite. Use Node 22 or newer. From this directory, run `npm ci` and `npm run dev`. Vite proxies `/api` to the [local FastAPI server](../api/README.md) on port 8000. The public application has no Streamlit dependency.
 
+For a complete preview, follow the [combined server instructions](../docs/redesign/IMPLEMENTATION.md#local-run). The static build includes ten route documents, a true 404 document, root metadata and the bounded Lab sample. A static file server by itself cannot serve the API or the legacy redirects. The combined server supplies those functions.
+
+## Conventions
+
+Keep the accepted tokens in `src/styles/tokens.css`, the shared layout and the existing light, dark and system appearance behavior. Reuse the form, feedback and result components. Keep state local to each tool. `src/content/routes.json` defines route metadata. Client contracts come from the FastAPI schema and `openapi-typescript`. Never hand-edit generated files.
+
+## Checks
+
+`npm run verify` checks contract drift and types, runs the Node tests and builds the prerendered route documents. The tests include React hydration, keyboard interactions, axe rules and contrast calculations. Real layout and file workflows require Playwright.
+
+```sh
+npx playwright install chromium
+npm run test:browser
 ```
-npm ci
-npm run dev
-npm run verify
-```
 
-The dev server proxies `/app/*` (including WebSocket connections) to an existing
-local Streamlit server on port 8501, and `/api/*` to FastAPI on port 8000. Demos in
-the isolated static preview use explicit links to the existing production app.
-No existing Fly process, Worker route, storage path or model is changed.
-
-## Component conventions
-
-Colors, typography, radii and shell dimensions live in `src/styles/tokens.css`.
-Semantic elements and focused components come first. Keep local state local, use
-URL state for shareable product selections, and introduce UI/query primitives only
-when a concrete interaction requires them. Reuse tokens instead of raw color values
-for interface chrome. Technical illustrations may use a small task-specific palette.
-
-`Architecture` is an accessible SVG explanation with native buttons, live explanatory
-text and synchronized visual emphasis. The header supports a keyboard-operated
-mobile menu. Appearance follows the system until an explicit preference is stored.
-Reduced motion is respected. No external fonts, tracking scripts or generated imagery.
-
-The foundation uses plain tokenized CSS. Tailwind/shadcn/Radix remain options for
-the richer product interfaces; they are not required to reproduce this small shell.
-
-## Preview and release
-
-`dist/` is preview output, with `noindex` and a disallowing robots file. Route
-documents are generated for Home, Work, Stack, Notes, Lab and About. Stack and Notes
-have honest introductory content, without pretending the upcoming explorer or
-essays already exist. `404.html` is a real not-found document; the preview host must
-return it with a 404 status for unknown paths, not rewrite every request to Home.
-
-An isolated deployment must contain only the web release and no production secrets,
-legacy models or raw analytics. Never deploy this directory to the existing public
-bucket during foundation review. See `../docs/PUBLISHING.md`.
+Run after a preview build with port 4173 free. Playwright starts the combined server using `api/.venv/bin/python` relative to the repository root or the interpreter in `DATABUILDS_API_PYTHON`. The default preview disallows indexing and does not emit events. See [release and rollback](../docs/redesign/RELEASE.md) for the production build flags and approvals.

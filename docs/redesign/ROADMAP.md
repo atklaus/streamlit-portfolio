@@ -1,60 +1,26 @@
-# Accepted DataBuilds redesign roadmap
+# DataBuilds roadmap
 
-Updated December 17, 2026. Philosophy: **Better data. Better intelligence.**
-Navigation: **Work, Stack, Notes, Lab, About**, with the brand linking Home.
+Updated December 19, 2026. The accepted direction remains **Better data. Better intelligence.** The brand links Home. Navigation stays Work, Stack, Notes, Lab and About. Preserve the existing typography, layout, theme controls and responsive shell during functional migration.
 
-## Baseline and release safety
+## Implemented on the application branch
 
-Discovery `8e2d6b9` and baseline `0a4beeb` are committed and locally integrated
-into `redesign/integration` after independent review. SEO regression fixed; CI
-covers root regressions; scheduled DuckDB matches lockfile 1.4.4. All five shared
-site documents/branding assets have explicit publishing ownership. Analytics no
-longer invokes the site publisher, which is dry-run unless `--publish` is supplied.
+| Increment | Outcome |
+| --- | --- |
+| Discovery and release safety | Retain the original inventory, six artifact digests, publishing ownership and supported DuckDB baseline. Analytics cannot publish the root site assets. |
+| Application foundation | React, TypeScript, Vite, React Router, ten prerendered routes and a combined FastAPI preview. The shared OpenAPI contract covers actual project requests, results and redacted POST errors. |
+| Stack, Platform and Notes | Keep the two curated Stack profiles, searchable source lineage, provenance, documented quality definitions and the first essay. Claims about deployed freshness require separate evidence. |
+| Reference Cleaner | Scopus, WoS and multi-file workflows, advanced settings, DOI and reference deduplication, filtered manual decisions, conflict detection and downloadable outputs. |
+| Prediction tools | Original WNBA and landscape artifacts behind typed endpoints. Reproduce sample and live WNBA inputs, explain missing data and limit image work with measured inference batches. |
+| Lab and navigation | All three experiments run locally in the browser. Known Streamlit URLs resolve to the replacement pages. The admin app stays private. |
+| Data and release boundary | Opt-in session and submission logging, local DuckDB checks against the existing dbt SQL, finite redirects, preview and production metadata, opt-in origin selection and a documented rollback. |
 
-21 regression tests pass in the available environment. Supported Python 3.10/3.11
-and credentialed catalog integration remain release prerequisites. No production
-push, deployment, workflow dispatch, data publication or schedule re-enablement.
+## Remaining sequence
 
-## Application foundation
+1. **Local design feedback.** Use [the combined preview](http://127.0.0.1:4173/) and the [page audit](IMPLEMENTATION.md#page-audit). Keep design revisions in a subsequent review cycle.
+2. **Independent verification.** Run the full browser matrix and assistive-technology checks in a permitted environment. Build and measure the Linux container. Confirm the single-process operating limits, edge protections and telemetry recovery requirements.
+3. **Isolated rehearsal after authorization.** Use an owner-only origin, controlled data and an isolated catalog. Verify actual upload/download behavior, edge routing, old bookmarks, session reconciliation and rollback. Keep all five root assets under one release owner.
+4. **Production decision.** Review the exact candidate image, Worker selection and evidence. Obtain explicit approval for cutover. Preserve the current Streamlit deployment through the rollback window. Retire legacy code only when parity and rollback evidence permit it.
 
-Prepared on `redesign/application-foundation`:
+Further model evaluation needs versioned labels, split definitions and reproducible metrics. Pipeline health and GX publication need actual run evidence. Neither belongs in the public UI until verified.
 
-- React, TypeScript, Vite and React Router, with static editorial route rendering.
-- Shared tokens, responsive shell/navigation, system/light/dark themes and the
-  prototype-based homepage with an interactive engineering diagram.
-- Work, Stack, Notes, Lab and About have real destinations. Upcoming work is
-  described honestly, without pretending explorers or essays already exist.
-- Minimal FastAPI/Pydantic liveness endpoint and schema-driven export code.
-  Project endpoints arrive with their actual project migrations.
-- Maintained Streamlit destinations remain under `/app/*`. Existing data paths,
-  model artifacts and production delivery stay unchanged.
-- Unified verification coordinates legacy Python, an independent API interpreter
-  and web checks. No new infrastructure service is introduced.
-
-**Foundation runtime checks pass in the current workspace.** The normal lockfile,
-contract export, supported legacy and API checks, type checks, Vite build and
-real browser QA are verified. Isolated hosted preview and independent release
-review remain outstanding.
-
-## Current implementation status
-
-The earlier sandbox blocker is resolved for local development in the current
-workspace. Foundation runtime verification, Stack, the sanitized dbt-source
-Platform explorer and first Notes essay are implemented. A bounded full-stack
-Reference Cleaner and browser-native Lab are also implemented. Existing Streamlit
-destinations remain accessible for advanced workflows and unmigrated models.
-The owner-only hosted preview remains blocked; no production cutover has occurred.
-See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the exact verification evidence.
-
-## Major deliverables after the foundation
-
-| Order | Deliverable | Bounded first scope |
-| --- | --- | --- |
-| 1 | Interactive Open Data & AI Stack explorer | One architecture with local and small hosted profiles, selectable components, alternatives and concrete tradeoffs. Distinguish open source, managed services, operating costs and tested deployment claims. |
-| 2 | DataBuilds Platform case study and lineage | Sanitized artifact contract, provenance/freshness, model selection and contextual inspector. Distinguish source snapshots from deployed evidence. |
-| 3 | Reference Cleaner full-stack migration | Explicit per-run options, typed API, upload/sample -> review -> export, fixture and download parity. |
-| 4 | Remaining project migrations | WNBA, landscape and Lab in focused increments. Model fallback, evaluation reproducibility, preprocessing and experiment correctness belong to those migrations. |
-| 5 | Engineering essays and production cutover | Substantive Notes, versioned evidence, reviewed routing/asset ownership transfer, canonical/404 checks and rollback rehearsal. |
-
-Independent review and appropriate automated verification apply per increment.
-Production cutover remains separate from foundation preview work.
+See [implementation and test results](IMPLEMENTATION.md), [backlog](BACKLOG.md) and [release plan](RELEASE.md). This branch has no production release authorization.

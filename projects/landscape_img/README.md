@@ -1,5 +1,7 @@
 # Landscape Image Prediction
 
+On the review branch, [run the combined site](../../docs/redesign/IMPLEMENTATION.md#local-run) and open `/work/landscape-intelligence`. See [the migration evidence](../../docs/redesign/IMPLEMENTATION.md) for inference behavior and limitations. The Streamlit instructions below describe the legacy comparison app.
+
 ## Problem
 Classify a landscape photo into one of several scene types (buildings, forest, glacier, mountain, sea, street).
 

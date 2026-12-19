@@ -1,5 +1,7 @@
 # WNBA Elite Impact Projection
 
+On the review branch, [run the combined site](../../docs/redesign/IMPLEMENTATION.md#local-run) and open `/work/wnba-elite-impact`. See [the migration evidence](../../docs/redesign/IMPLEMENTATION.md) for inference behavior and limitations. The Streamlit instructions below describe the legacy comparison app.
+
 ## Problem
 Estimate the likelihood of elite WNBA career impact for college players using publicly available NCAA statistics.
 

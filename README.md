@@ -1,5 +1,9 @@
 # DataBuilds.dev
 
+**React and FastAPI review branch** · [Run the complete preview](docs/redesign/IMPLEMENTATION.md#local-run) · [Page audit and verification](docs/redesign/IMPLEMENTATION.md#page-audit) · [Proposed deployment and rollback](docs/redesign/RELEASE.md)
+
+The following sections describe the existing Streamlit production deployment and data platform.
+
 Interactive data engineering + ML experiments powered by Streamlit, DuckDB, dbt, and object storage.
 
 Production site: https://databuilds.dev

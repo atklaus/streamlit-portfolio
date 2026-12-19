@@ -1,245 +1,95 @@
-# Implementation handoff
+# DataBuilds implementation handoff
 
-December 17, 2026. Production has not changed.
+Updated December 19, 2026 on `redesign/application-foundation`, continuing from `bcd7980`. The public application runs locally as React and FastAPI. Production still uses Streamlit. See the [release and rollback plan](RELEASE.md), [remaining work](BACKLOG.md) and [roadmap](ROADMAP.md). The [original discovery report](README.md) and its inventories remain historical records.
 
-## Resume in another workspace
+## Local run
 
-Use the GitHub branch `redesign/application-foundation`. This handoff includes the
-discovery documentation, baseline fixes and foundation source. Resume dependency
-installation and runtime/browser verification below; do not repeat discovery.
-The local checkpoint IDs recorded here identify the original implementation work.
-If GitHub publication recreates commit metadata through the connected service,
-use the published branch head as the handoff revision; its file tree must match
-the local source exactly.
+Use Python 3.11 and Node 22 or newer. The API and legacy project have independent Python environments. From the repository root, install once and build the preview.
 
-Local virtual environments, `node_modules`, package caches, temporary previews and
-credentials are excluded. There is intentionally no npm lockfile or generated API
-contract until normal installation and export succeed in the receiving workspace.
-
-## Independent verification reported after handoff
-
-Adam reported successful verification in another workspace at GitHub commit
-`670ec8edd87aa718804535df5e512e50f26c32a0`:
-
-- Normal npm installation, TypeScript checks, all 12 frontend tests and the Vite
-  production build passed.
-- Python 3.11 installation, both API tests and API contract generation passed.
-- Local HTTP requests succeeded for all six editorial routes.
-
-These are reported results from that workspace, not new checks performed in this
-restricted session. The generated npm lockfile and API contracts were not pushed.
-Regenerate and commit those normally in the working workspace. Do not repeat
-discovery or rebuild the existing foundation.
-
-Remaining foundation acceptance: desktop/tablet/mobile browser review, hydration,
-keyboard navigation, theme persistence, supported locked legacy regression tests,
-final CI/unified verification, independent runtime review and an isolated preview.
-Then continue Stack, Platform, Cleaner, remaining migrations, essays and release
-readiness in the roadmap order. Production cutover still requires explicit approval.
-
-This conversation's execution session was checked again after the expanded request:
-npm/PyPI/GitHub shell DNS still fails, localhost binding is denied, and Python 3.11
-is not on its PATH. The working workspace's access has not transferred to this
-session. Resume execution in that workspace; the GitHub source branch is the shared
-handoff. Do not bypass the current session's permission controls.
-
-## Branch publication safety
-
-The default branch's four workflow files were checked before handoff. CI and Fly
-deployment accept pushes to `master`; the Fly job also explicitly requires that
-ref and event. Analytics accepts pushes only to `main` or `master`. Nightly
-telemetry accepts schedule/manual events; the older analytics trigger is disabled.
-Publishing `redesign/application-foundation` matches none of these push triggers.
-Do not open/merge a production change or dispatch a workflow for this handoff.
-
-GitHub recorded a failed run for the existing triggerless `analytics.yaml` during
-branch publication. The Actions jobs endpoint returned zero jobs, so no pipeline,
-publication or deployment job executed. This workflow file is unchanged from
-`master`; do not confuse that failure with a completed foundation verification run.
-
-## Integrated baseline
-
-Discovery `8e2d6b9` and baseline `0a4beeb` are locally integrated into
-`redesign/integration`. The canonical checkout is untouched. No production push,
-workflow dispatch, model/data publication or deployment occurred.
-
-21 regression checks pass. Independent review found no blocker; both test-strengthening
-suggestions were applied. Actual supported Python 3.10/3.11 and DuckDB 1.4.4 catalog
-compatibility remain unverified. Cached runtime: Python 3.12.8, DuckDB 1.4.0.
-
-## Foundation source
-
-`redesign/application-foundation` contains six editorial routes, tokenized styling,
-responsive navigation, system/light/dark preference and the interactive engineering
-diagram. Existing demos use explicit `https://databuilds.dev/app/*` links. Static
-rendering and client routing share the same page components and normalized paths.
-
-The finite editorial output uses Vite's client/server build and a small prerender
-step. It needs no always-on Node server. The small shell uses plain CSS tokens;
-Tailwind/shadcn/Radix remain selective options for richer product interactions.
-
-The API contains only Pydantic-typed liveness at `/api/v1/health`, plus schema export
-code. Dependencies are independent of legacy ML/Streamlit packages. No database,
-storage client, authentication or background-job scaffold was added. Generated
-contracts are pending real FastAPI installation, not hand-authored substitutes.
-
-## Checks performed
-
-- `.venv/bin/python scripts/verify.py --allow-unsupported-python --legacy-only`: 21 tests pass.
-- A fresh AppTest probe completed all six offline workflows after the baseline changes.
-- Cached TypeScript 5.5.3 checked actual Pages, Layout, Architecture and server code.
-- `node web/scripts/test.mjs`: 12 checks pass, including six route renders, H1/ARIA
-  targets, trailing slashes, not-found output, menu order and legacy destinations.
-- Independent source review corrections applied: route/case normalization, theme
-  initialization, menu keyboard order, Work label and independent API verification.
-- All six model artifact hashes still match discovery.
-
-## Blocked validation and preview
-
-Shell registry DNS and localhost socket binding are blocked. The user updated
-settings, but a subsequent normal check still found `ENOTFOUND` for npm/PyPI and
-`Operation not permitted` for localhost. Escalation was rejected by host policy
-because sandbox approvals and permission requests are disabled. No workaround
-should bypass those controls.
-
-Vite build/type checks, API execution and contract generation passed in the other
-workspace as reported above. Browser hydration, accessibility/responsive QA,
-committed generated files and the full supported verification gate remain open.
-No fake npm lockfile or replacement Vite implementation has been committed.
-
-A self-contained HTML snapshot was generated from the actual React components and
-cached React runtime, with a review-only hash-navigation adapter. It is not the
-Vite bundle. The browser rejects `file:` URLs, so it was not visually inspected.
-The artifact is `.preview/databuilds-foundation-preview.html` (ignored by Git).
-
-An isolated private Site was registered as
-`appgprj_6b249c7dd7e08191a51a8015932d1602`, but **was not deployed**. Its source Git
-host cannot be resolved here. Reuse this ID if publication continues; no production
-bucket, domain, credentials or telemetry was attached.
-
-Foundation remains unmerged pending the blocked checks. Reopen/refresh execution
-with registry access and localhost enabled, then:
-
-```
-cd web
-npm install
-npm run verify
-cd ..
-python3.10 -m venv api/.venv
-api/.venv/bin/python -m pip install -r api/requirements-dev.txt
-api/.venv/bin/python -m api.export_contracts
-poetry run python scripts/verify.py
-```
-
-Commit the normally generated npm lockfile after successful installation/build.
-Finalize new web/API CI checks with verified inputs, inspect the real preview, then
-publish only to the isolated private target. Existing expanded legacy CI stays in
-place. Do not merge into a production-deploying branch while verification is open.
-
-## Current workspace verification (December 17, 2026)
-
-The earlier environment blocker is resolved in this workspace. Normal npm
-installation and Python 3.11.18/Poetry locked legacy installation completed.
-The generated npm lockfile, OpenAPI contract and TypeScript contract are included.
-`scripts/verify.py --browser` passed: supported legacy regressions (21), both
-FastAPI tests and contract drift, TypeScript, 12 frontend tests, Vite prerender
-and 6 real Chromium browser tests (all six routes at 375/768/1440px, hydration,
-theme persistence, reduced motion, keyboard navigation and diagram interaction).
-The normal Playwright CDN download was unavailable; the real Chromium executable
-from the npm-packaged browser was used through the optional
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE` override. CI uses standard Playwright installation.
-This is runtime verification, not a deployed preview or an independent reviewer
-sign-off. Production remains untouched.
-
-## Stack, platform and Notes increment
-
-The open stack explorer now distinguishes workstation and small hosted profiles,
-seven selectable layers, managed costs and software/model licenses, with links to
-official sources. Profile and layer selection is shareable in query parameters.
-The native CSS architecture and button flow are intentionally simpler than a graph
-library for this finite, keyboard-accessible diagram.
-
-The platform page uses a generated, allowlisted source snapshot (11 nodes).
-The local target disables Iceberg models; use the actual configured target for
-a credential-free parse, which does not run models or connect to production:
-
-```
-dbt parse --project-dir analytics/dbt --profiles-dir analytics/dbt --target iceberg --target-path /tmp/databuilds-dbt-iceberg --no-partial-parse
-python scripts/generate_lineage.py /tmp/databuilds-dbt-iceberg/manifest.json
-```
-
-The public artifact includes reviewed labels, selected documented column names,
-dependencies, parse time and a digest of dbt sources. Tests reject unreviewed
-dependencies and source fingerprint drift. No deployed freshness/quality assertions
-or runtime data are included. Notes contains the first essay, Better data is an AI
-strategy. Unified verification passed 24 Python, 2 API, 13 frontend and 9 real
-browser tests on all seven editorial routes. The owner-private Site remains
-unpublished: source preparation failed even with the installed trust bundle.
-
-## Reference Cleaner and Lab increment
-
-The React Cleaner supports Scopus CSV, WoS TXT, combined exports, predefined
-samples, explicit numeric thresholds (including zero), manually approved candidate
-pairs, and download of cleaned files, mapping CSVs, reviewed pairs and summary.
-The independent FastAPI runtime uses the existing parsing and matching code. The
-new stateless service takes immutable run options with no writes to module-global
-configuration; it owns temporary file cleanup, bounds request size, documents,
-references, candidate lists and concurrent operations. Export recomputes against
-the exact same inputs and options, validated by an operation fingerprint. The old
-Streamlit page and its advanced controls remain available until complete parity.
-No new data store, account model or model-serving dependency was introduced.
-OpenAPI and generated TypeScript contracts are drift-checked in verification.
-
-The three Lab experiments run in React without API infrastructure: Conway's Life
-(toroidal boundaries), Happy Prime (correct handling of 1 and invalid inputs), and
-a deterministic Monte Carlo overlap of congruent ellipses. The latter deliberately
-uses a seeded numerical PRNG and simpler geometry than the original War and Peace
-generator; the original remains linked. All existing Streamlit routes stay intact.
-
-### Run the branch locally
-
-Install the frontend from its lockfile and the API in its own Python 3.11 environment:
-
-```
-cd web && npm ci && npm run build && cd ..
+```sh
 python3.11 -m venv api/.venv
 api/.venv/bin/python -m pip install -r api/requirements-dev.txt
-api/.venv/bin/python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+npm --prefix web ci
+npm --prefix web run build
 ```
 
-In a second shell, run `npm --prefix web run preview` and open
-`http://127.0.0.1:4173`. The preview proxy forwards API requests. Use
-`npm --prefix web exec playwright install chromium` before browser verification.
-Run the unified verifier in the supported legacy environment with `--browser`;
-it launches both Vite preview and the API. No production services are used.
+Start the combined application without a Vite or Streamlit server. Open [the local preview](http://127.0.0.1:4173/). The default build sets noindex and does not emit telemetry. Live roster lookup contacts Sports Reference only when selected. Set `WNBA_OFFLINE=1` to disable it.
 
-Remaining: full advanced Cleaner options/legacy UI config isolation, WNBA
-model-correct API and evaluation, full landscape inference migration with
-resource/coverage validation, original ellipse feature parity where useful,
-isolated hosted preview, independent review, and production routing/rollback.
+```sh
+TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+DATABUILDS_TELEMETRY=off api/.venv/bin/python -m uvicorn api.site:app \
+  --host 127.0.0.1 --port 4173 --limit-concurrency 24 --no-access-log
+```
 
-Final local verification for the Cleaner/Lab increment: 24 legacy/source tests,
-7 API tests, 17 frontend checks, 12 Chromium browser tests over eight routes,
-TypeScript/OpenAPI drift and production Vite build all passed. Desktop Home,
-Stack, Platform and Cleaner plus dark mobile Stack were visually reviewed.
-The WNBA legacy page also no longer synthesizes a probability or converts an
-uncalibrated decision score into one; two targeted checks confirm positive-class
-ordering and unavailable/invalid probability handling. This is a narrow
-correctness improvement, not the WNBA migration/evaluation.
+For development see the [API guide](../../api/README.md) and [web guide](../../web/README.md). FastAPI owns the contract. Regenerate `contracts/openapi.json` with `api/.venv/bin/python -m api.export_contracts`, then run `npm --prefix web run contracts`. The verifier checks both generated outputs. The API dispatches only under `/api/` on the combined server. The page server serves the finite route set and assets, returns a genuine 404 for unknown paths and leaves API responses uncached.
 
-## ML migration preparation
+## Page audit
 
-The existing WNBA offline workflow was executed through Streamlit AppTest using
-the shipped classifier under supported locked Python. It returned a finite
-positive-class probability, without errors. The fallback cannot manufacture a
-probability if the trained model does not provide one.
+Each public legacy slug below works both at the root and under `/app/`. The release tests compare this list to the actual Python pages. `/app`, `/app/` and `/index.html` lead to Home.
 
-Landscape full-coverage preprocessing previously allowed an extremely thin image
-to upscale beyond its long-edge budget. It now caps scaling and pads only the
-short dimension when needed for complete model-sized tiles. Two new tests confirm
-bottom/right coverage, tiny images and bounded extreme panoramas. The shipped
-TensorFlow model loaded and produced finite normalized six-class predictions from
-both a model-sized synthetic image and an extreme panorama (10 tiles). This is
-a runtime/shape smoke test, not a model quality evaluation. Legacy/source
-regression total after these targeted changes: 28 passing. Full WNBA and landscape
-React/FastAPI migrations and production release remain open.
+| Original page | Public destination | Behavior and deliberate changes |
+| --- | --- | --- |
+| `0_home.py` | `/`, Work, Stack, Notes and About | Keep the accepted shell, typography, theme controls, system preference, responsive navigation, interactive diagram, work cards, contact links and experiment links. Public links now go directly to React. |
+| `1_landscape_img.py` | `/work/landscape-intelligence` | Preview, replace, remove, upload on demand, classify and compare six scores and tile votes. Retain full coverage. Sparse tiling and device diagnostics stay out of the public controls. |
+| `2_wnba_success.py` | `/work/wnba-elite-impact` | Select season, college and player, score with the saved model, inspect raw inputs and signed contributions, read target and limitations and download the paper. Omit unsupported confidence bands and evaluation claims. |
+| `3_data_platform.py` | `/work/platform` | Search and inspect reviewed dbt sources, dependencies and selected columns. Show the source date, fingerprint, quality definitions and project links. Raw manifests, invocation IDs, embedded reports and unverified run health stay out of the public release. |
+| `4_game_of_life.py` | `/lab#life` | Six original presets plus Glider, start probability, random size 5–100, 1–100 generations per run, pause, step, reset and cell editing. The board wraps. Large boards use one keyboard-operable SVG control. |
+| `5_ellipses.py` | `/lab#ellipses` | Two independent focal pairs, widths, rotated rendering and the original seed-20 War and Peace sequence. Retain the quick numeric-seed experiment. Invalid geometry gives a specific error. |
+| `6_happy_prime.py` | `/lab#happy-prime` | Positive integers through one billion, digit-square sequence, cycle and primality. One is happy and is neither prime nor composite. |
+| `8_bibliometrix_reference_cleaner.py` | `/work/reference-cleaner` | Both modes, advanced matching, deduplication, review decisions, mapping inspection and downloads. Per-run options replace mutable settings in both callers. |
+| `9_telemetry.py` | No public route | The administrative app remains separate. No analytics query endpoint, Iceberg connection or admin navigation is included in the new service. Keep `MOD_ADMIN_ENABLED=false` on any public legacy deployment. |
+
+## Prediction evidence
+
+The serialized scikit-learn pipeline, schema, offline catalog and original PDF remain in `projects/wnba_success`. The target is reaching 22.425 WNBA career Win Shares, the 75th percentile among 532 players with a recorded outcome. Of those, 133 met the threshold. This target cannot answer whether a player will be drafted. The 99-column input includes derived shooting efficiency, PER, team and conference aliases, counts and missing values. The fitted pipeline imputes, scales and selects 20 features for logistic regression. The API exposes the class-1 probability only when the classifier supplies a finite valid value. An unavailable probability stays null.
+
+The default sample roster makes the example reproducible and avoids an upstream call on page load. Samples are sparse illustrations and can require imputation for 18 of 20 selected inputs. Live season selection identifies the roster. The statistics come from Career rows and may include later games. The server resolves links from the roster, limits concurrent lookups to two, bounds source reads and caches up to 32 responses by hour. A failed lookup never silently substitutes sample data.
+
+- All four [recorded predictions](../../api/tests/wnba_streamlit.json) came from the original Streamlit page. The API comparison checks feature names and raw values, classes and probabilities within an absolute tolerance of 1e-12.
+- A replay of identical public season, team and player responses for 2026 South Carolina / Joyce Edwards matched all 99 raw inputs, 20 selected values, label and probability through Streamlit and the new service. A separate request through FastAPI matched the same result. This exposed a legacy case mismatch. Live `prep_df` lowercases `AP_count` to `ap_count`, so the stored schema imputes that field. The adapter preserves this and the UI discloses it. The aggregate award count remains available.
+- `poetry run python scripts/wnba_parity.py` regenerates the offline fixtures. Inspect any diff before accepting it. `poetry run python -m scripts.wnba_live_parity` is an optional network comparison using a current roster. Network availability and roster contents can change. Neither check measures accuracy or calibration. No reproducible holdout accompanies the shipped artifact.
+
+## Landscape measurements
+
+Pillow checks image format, dimensions and animation before OpenCV decodes to RGB. The limit is a single still JPEG, PNG, BMP or WebP up to 25 MiB, 16 million pixels and 65,535 pixels per side. Request middleware enforces bytes even on chunked bodies and a 45-second read deadline. Only one classification runs per process. The saved TensorFlow model loads lazily. The existing proportional resize caps the long edge at 1,200. Narrow frames receive edge padding. The 150-pixel grid uses 30-pixel overlap and includes the last row and column, with at most 100 tiles. Each class score is the mean across the tiles.
+
+Local CPU medians in milliseconds from `api/.venv/bin/python -m scripts.benchmark_landscape` use five timed calls after warming, seeded input arrays, two intra-op threads and one inter-op thread. Times exclude startup, network and decoding.
+
+| Tiles | Existing preparation | Keras predict | Traced batches of 8 | Traced batches of 16 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.02 | 109.44 | 65.66 | 85.78 |
+| 40 | 2.10 | 2367.13 | 2625.81 | 1857.19 |
+| 100 | 1.93 | 6601.55 | 5818.05 | 7047.26 |
+
+Keep the existing geometry. Use chunks of 16 up to 64 tiles and 8 above that. A single tile remains one call. The maximum absolute score difference observed in this comparison was 2.39e-7 or less. The 100-tile input array occupies 6.75 MB as uint8 plus a 2.16 MB float32 chunk instead of a 27 MB full float32 input. These sizes exclude the decoder and model activations. Benchmark results apply to this machine. A real 70-tile photograph matched the original full-frame Keras class and six mean scores within 1e-6. The older Streamlit sparse mode dropped partial tiles, so its predictions can differ from the full-frame results. The suite also runs tiny, tall, wide and portrait cases and rejects invalid, oversized or busy requests.
+
+## Reference Cleaner and Lab
+
+Cleaner accepts one export in Clean and up to five in Merge. The total is capped at 2 MiB decoded, 1,000 documents, 5,000 references, 1,500 distinct references and 500 review candidates. Two requests may run simultaneously. Each run owns its temporary directory and immutable configuration. Analyze and export recompute against a fingerprint of file bytes, suffixes, mode and settings. Uploaded filenames stay local. Stale, unknown and conflicting decisions are rejected.
+
+The UI retains 85/85 as the original automatic and review thresholds. Lower review confidence to expose ambiguous matches. The core API retains 90/88 when omitted. Settings include document threshold, candidate cap, journal bonus, structured matching, initials, boilerplate, verbose mapping and optional per-document deduplication. Filter and decide Merge, Keep separate or Not sure. Export produces cleaned CSV or WoS text, reference mapping, decisions and a JSON summary, plus document mapping when merging.
+
+Streamlit and API fixture checks at the UI thresholds matched 5 documents / 19 references / 14 clusters for Scopus and 4 / 16 / 11 for WoS. The combined 9 documents became 6. The document mapping matched the checked-in demo bytes. Concurrent runs with conflicting options returned their own results. Tests cover continuations, BOM, missing DOI, duplicate references, empty references and transitive conflicts.
+
+Lab calculations stay in React. The original text generator can stall when the source is exhausted. A long offline probe was stopped. The browser reads a finite 10,000-draw sequence generated by `poetry run python -m scripts.generate_lab_samples`. The original 5,000-draw example produced 486 hits out of 2,500 points and 3.11 square units in both implementations. The numeric mode allows 50,000 points.
+
+## Telemetry
+
+Preview has two independent defaults blocking writes. See [RELEASE.md](RELEASE.md) for the build and runtime opt-ins. Random visitor IDs persist locally, tab sessions expire after 30 idle minutes, and each action has an ID. This changes visitor identity from the old header fingerprint. Treat cross-cutover unique-visitor trends accordingly. Page views retain legacy filenames and submissions retain project slugs. WNBA writes allowlisted, roster-validated inputs server-side. Other successful application actions carry only fixed event metadata and empty fields. Review, download and page rerenders generate no extra submissions. Validation errors exclude the submitted body.
+
+The writer serializes snapshots and remembers 256 actions per session across 2,048 recent sessions. WNBA also suppresses identical repeats within two seconds. State is process-local and best effort. Restarts or eviction can lose deduplication and session counters. Failed writes do not fail user requests. The R2 paths, gzip JSONL, session Parquet, DuckDB 1.4.4, analytics SQL, schedules and dbt publishing ownership remain intact. The integration test used the real serializers, normalizer and six rendered dbt SQL models with local DuckDB sources. Daily session delta was zero and the repeated sample prediction yielded one submission. Credentialed Iceberg ingestion and hosted delivery remain unverified.
+
+## Verification record
+
+With supported Python 3.11 and installed web dependencies, run `poetry install --only main` for the legacy environment, then `poetry run python scripts/verify.py`. A local Python 3.11 environment populated from the lockfile can also run `.venv/bin/python scripts/verify.py`. The current run passed the following checks.
+
+| Suite | Passed | Evidence |
+| --- | ---: | --- |
+| Legacy, source and Cleaner core | 28 | Python compile and pytest |
+| API | 30 | Real models, fixtures, limits, privacy, concurrency and analytics SQL |
+| Web and Worker | 27 | Route rendering, React hydration and interaction tests in jsdom, axe rules, token contrast, algorithms and mocked origin switching |
+| Built release | 3 | Legacy routes, metadata, sitemap, preview policy, links, caching, admin isolation and 404s |
+
+TypeScript, generated contract drift, both Vite builds and all six inventory asset digests passed. The three release checks passed separately with production metadata and event opt-in enabled locally. The final preview was rebuilt with defaults. A loopback HTTP run checked all ten pages, health, redirect and admin behavior, a WNBA prediction, a combined Cleaner run with five files and the six-score image response.
+
+**Open verification.** The 18 Playwright cases were enumerated. Local macOS process restrictions prevented browser startup and the managed in-app browser denied local navigation despite user permission. The current build still needs rendered desktop, tablet and mobile checks, visual review in both themes, actual download and keyboard checks and assistive-technology review. jsdom has no layout engine. The Docker engine was unavailable. Linux dependency resolution and the installed API dependency check passed. A clean temporary tree containing only the final Dockerfile stage’s copied files served both models, Cleaner, static resources and health without importing Streamlit on macOS. The image, isolated hosted preview, real edge rollback and live data integration have not run. Streamlit is retained as a comparison and rollback target.

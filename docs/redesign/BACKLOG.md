@@ -1,80 +1,38 @@
 # DataBuilds implementation backlog
 
-Updated December 17, 2026 to reflect the accepted scope. This backlog and
-[ROADMAP.md](ROADMAP.md) supersede the implementation order in the historical
-[discovery report](README.md). Prepared source is not a verified deliverable.
+Updated December 19, 2026. [Implementation evidence](IMPLEMENTATION.md) supersedes the historical discovery status. Local completion describes this branch only.
 
-## Baseline and release safety
-
-| ID | Priority | Status | Acceptance/evidence |
-| --- | --- | --- | --- |
-| D01 | P0 | Partial environment validation | Supported Python, locked dependencies and local browser workflows remain required. Six offline workflows execute successfully through AppTest; local socket binding and normal package installs are blocked. |
-| D02 | P0 | Locally integrated, `0a4beeb` | SEO mock verifies `/app`; CI includes root regressions; compile covers entrypoint, lib, scripts and pipelines. 21 tests pass in available Python 3.12.8, outside the supported range. |
-| D03 | P0 | Locally integrated, `0a4beeb` | Scheduled DuckDB matches lockfile 1.4.4; drift regression protects it. Credentialed catalog compatibility is not yet verified. |
-| R01 | P0 | Locally integrated, `0a4beeb` | Site documents/branding belong to explicit site releases; analytics cannot invoke the publisher; default CLI does no network writes even with credentials configured. |
-| D04 | P0 | Complete locally, `8e2d6b9` | Reviewed discovery documentation committed/integrated without a production push. |
-
-## Foundation, current branch
+## Remaining gates
 
 | ID | Priority | Status | Acceptance |
 | --- | --- | --- | --- |
-| F01 | P1 | External install/typecheck/build reported passing at `670ec8e` | Regenerate and commit the normal npm lockfile in the working workspace. Do not hand-author a fake lockfile or replace Vite to claim a build. |
-| F02 | P1 | Source/type/SSR checks pass; browser QA blocked | Tokens, responsive navigation, theme persistence/system preference, prototype-based homepage. Verify 375/768/1440px, hydration, keyboard interactions, theme changes and reduced motion in the real browser. |
-| F03 | P1 | Both API tests and contract generation externally reported passing | Regenerate/commit OpenAPI and TS type, then run contract drift check. Keep the API environment independent; no speculative project endpoints. |
-| F04 | P1 | Partly verified | Unified command runs supported locked legacy, independent API and web checks. Legacy: 21 pass on unsupported Python locally. External workspace reports Python 3.11, 12 web tests, Vite/API checks and HTTP for six routes passing. Full supported legacy verification and final CI remain open. |
-| F05 | P1 | Blocked | Isolated preview deployment with no production bindings/domain. Private Site registered, not deployed; source Git host cannot be resolved. Temporary React component snapshot is a local review artifact, not a Vite bundle. |
-| F06 | P1 | Source review fixes applied | Reviewer corrections for route normalization, theme initialization, keyboard order, ARIA labels and verifier environments are applied. Complete runtime/build review before integration. |
+| F02, F04, F06 | P0 | Browser and independent review pending | Run the 18 Playwright cases on the combined real application. Review 375, 768 and 1440 pixel layouts in both themes, reduced motion, keyboard order, visible focus, zoom, screen reader output, errors and file downloads. Confirm clean CI. |
+| F05 | P1 | Local preview running, no hosted release | Build the Linux amd64 image and exercise a separate access-controlled review origin after authorization. Use no production credentials or routes. |
+| D03, T02 | P0 | Local formats and SQL pass | Use an isolated R2 bucket and Iceberg catalog to test actual ingestion, bounded writer throughput, failure handling, rollover and session reconciliation. Check retry IDs and the visitor identity change. Keep one worker and one machine until shared deduplication and session recovery have been proven. |
+| R02 | Release gate | Local routing and SEO pass | Verify the origin selection through a real isolated Worker. Check cold/warm model responses, memory and timeout limits, cache behavior, five root assets together, old URLs, 404s and independence of public documentation. Validate direct-origin and ingress controls. |
+| R03 | Release gate | [Plan written](RELEASE.md) | Rehearse prior-image and legacy-origin rollback, including health, WebSocket and upload paths. Review existing default-branch deployment triggers. Require explicit production approval. |
+| T01 | P2 | Public runtime separated | Keep historical pages, baseline, comparison inputs and legacy deployment for rollback. Remove dormant code only after verified cutover and the rollback window. |
 
-## Open Data & AI Stack explorer (implemented)
+## Evidence and follow-up
 
-| ID | Priority | Work | Acceptance |
-| --- | --- | --- | --- |
-| S01 | P1 | One architecture, two profiles | Local and small hosted deployment assumptions/ownership; no universal compatibility engine. |
-| S02 | P1 | Architecture and inspector | Lazy-loaded graph, keyboard/list alternative, URL selection, mobile inspector and meaningful alternatives/tradeoffs. |
-| S03 | P1 | Verify claims | Distinguish conceptual/runnable profiles, licenses, managed-service costs and operating effort. |
+| ID | Priority | Acceptance |
+| --- | --- | --- |
+| N02 | P2 | Obtain a versioned outcome dataset, cohort definition and reproducible validation split before reporting accuracy, discrimination or calibration. Evaluate any correction to the live AP field casing as a separate model behavior change. |
+| A01 | P1 | Confirm the actual raw-to-transform-to-publication path, schedule owners and consumers before reporting pipeline health. Keep current schedules unchanged. |
+| A02 | P2 | Review dbt test coverage and the placeholder Great Expectations checkpoint. Only publish quality results from actual runs. |
+| C01, C02 | P2 | Keep essay and case-study claims traceable. Add material when it explains a real decision or supplies evidence. |
+| Design | Owner review | Gather feedback on the existing layout, typography and themes after the functional handoff. |
 
-## Platform case study and lineage (source snapshot implemented)
+## Locally implemented
 
-| ID | Priority | Work | Acceptance |
-| --- | --- | --- | --- |
-| P01 | P1 | Sanitized artifact contract | Allowlisted nodes, edges, columns, timestamps and revision; no secrets, macro source, compiled SQL, telemetry or arbitrary object URLs. |
-| P02 | P1 | Case study and lineage | Search/select/inspect models, accessible list, mobile sheet, stale/missing states and distinction between source/deployed snapshots. |
-| A01 | P1 | Pipeline evidence | Resolve workflow ownership and actual raw -> transform -> publication -> consumer behavior before claiming health. Do not blindly re-enable schedules. |
-| A02 | P2 | Quality evidence | Replace or remove placeholder GX checkpoint after validating dbt coverage; never show green for checks that did not run. |
-
-## Reference Cleaner (bounded workflow implemented)
-
-| ID | Priority | Work | Acceptance |
-| --- | --- | --- | --- |
-| B01 | P1 | Extract orchestration | Immutable run options, no module-global mutation, deliberate zero thresholds and owned temporary-file cleanup. |
-| B02 | P1 | Typed project API | Real upload/review/export contracts, stable operation IDs, generated client, input limits and bounded execution. |
-| B03 | P1 | Review interface | Scopus/WoS/merge parity, explicit manual decisions, concurrent option isolation and browser upload/download byte checks. |
-
-## Remaining migrations, essays and cutover
-
-| ID | Priority | Work | Acceptance |
-| --- | --- | --- | --- |
-| N01 | P2 | WNBA services/UI | Preserve offline results and feature order; remove synthetic probabilities; define missing-feature/error contracts. Deferred from foundation. |
-| N02 | P2 | WNBA evaluation | Versioned reproducible evidence, target/cohort definition and limitations. Deferred from foundation. |
-| L01 | P2 | Landscape | Runtime/artifact parity, tile coverage, extreme/tiny inputs and upload bounds before optimization. |
-| X01 | P3 | Lab | Rule/correctness fixtures, valid input handling and simple browser-side execution where appropriate. |
-| C01 | P2 | Notes | Specific essays and explanations grounded in the actual work; no invented evaluation/adoption claims. |
-| C02 | P2 | Case-study convention | Explore / Under the Hood / Evaluation only where each has substantive evidence. |
-| T01 | P2 | Targeted simplification | Separate runtime needs and remove confirmed dormant code after parity checks; no broad refactor. |
-| T02 | P2 | Telemetry | Preserve fields/partitions, prevent duplicate events, keep uploads out of logs and require authorization for admin queries. |
-| R02 | Release gate | Public ownership/routing transfer | Move all five shared assets together; finite legacy mapping, true 404s, caching, `/app` upload/WebSocket/health and canonicals verified. |
-| R03 | Release gate | Cutover/rollback | Reviewed deployment and prior-release selection rehearsed, then final production approval. |
-
-
-## Current status correction
-
-The historical F01–F06 environment-blocker wording above is superseded by the
-current verification entry in IMPLEMENTATION.md. Local runtime F01–F04 pass;
-F05 private hosted preview and F06 independent release review remain open.
-S01–S03 are implemented as curated, conceptual profiles with source links, not
-an exhaustive runtime compatibility engine. P01–P02 implement a parsed,
-allowlisted source snapshot; deployed pipeline evidence (A01–A02) remains open.
-B01–B03 implement the new bounded API workflow, tested sample/upload/review/export;
-advanced legacy controls and legacy-global configuration cleanup are still open.
-X01 implements browser Life, Happy Prime and a simplified seeded ellipse demo.
-C01 includes the first essay. N01–N02, L01, T01–T02, R02–R03 remain open.
+| IDs | Result |
+| --- | --- |
+| D01, D02, D04, R01 | Supported Python regression suite, recorded discovery, CI baseline, locked DuckDB and separate site publishing ownership. |
+| F01–F04 | Installed lockfiles, reusable shell and theme, ten rendered pages, generated OpenAPI and TypeScript types, unified verification and a real combined HTTP preview. Browser acceptance remains above. |
+| S01–S03 | Local and small hosted Stack profiles, links, keyboard controls, shareable selections and operating tradeoffs. |
+| P01–P02 | Reviewed dbt source snapshot, selected column documentation, dependency explorer and explicit provenance. |
+| B01–B03 | Request-local matching, both file formats and modes, advanced controls, manual review, deduplication, exports, concurrency and fixture comparisons. |
+| N01 | Shipped WNBA pipeline, sample and live roster paths, 99-column live parity check, feature explanations and explicit missing values. |
+| L01 | Full-frame inference with the shipped SavedModel, measured CPU batches, bounded images and class score comparison. |
+| X01 | Life presets and configuration, original text-driven ellipse simulation with a finite sample, numeric simulation and Happy Prime sequence. |
+| T02, R02 | Opt-in event writer, privacy and duplicate checks, six dbt SQL models on local DuckDB, SEO output, finite redirects, admin exclusion and simulated Worker rollback. |
