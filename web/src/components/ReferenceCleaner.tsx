@@ -2,6 +2,7 @@ import { submission } from '../api/telemetry';
 import { useState } from 'react';
 import { submit } from '../api/client';
 import { RequestStatus } from './ModelTools';
+import { CleanerReview, download } from './CleanerReview';
 import type { components } from '../api/openapi.generated';
 type CleanerRequest = components['schemas']['CleanerRequest'];
 type CleanerResult = components['schemas']['CleanerResult'];
@@ -20,15 +21,27 @@ const defaults: CleanerOptions = {
   verbose: false,
   deduplicate: false,
 };
-const reasons: Record<string, string> = {
-  doi_exact: 'Same DOI',
-  fuzzy_high: 'Automatic match',
-  manual_merge: 'Merged after review',
-  manual_needed: 'No automatic match',
-  unique: 'No match',
-};
-function count(value: number, noun: string) {
-  return value.toLocaleString('en-US') + ' ' + noun + (value === 1 ? '' : 's');
+export function readSettings(text: string): CleanerOptions {
+  const document = JSON.parse(text);
+  const parsed = document.settings ?? document;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+    Object.keys(parsed).length !== Object.keys(defaults).length ||
+    !Object.entries(defaults).every(([key, value]) => typeof parsed[key] === typeof value)) {
+    throw new Error('Invalid settings format');
+  }
+  const limits = {
+    auto_merge_threshold: [0, 100], review_threshold: [0, 100], doc_merge_threshold: [50, 100],
+    max_candidates_per_ref: [5, 200], journal_match_bonus: [0, 10],
+  };
+  for (const [key, [low, high]] of Object.entries(limits)) {
+    if (!Number.isInteger(parsed[key]) || parsed[key] < low || parsed[key] > high)
+      throw new Error('Invalid threshold');
+  }
+  const words = parsed.boilerplate_tokens;
+  if (parsed.review_threshold > parsed.auto_merge_threshold || !Array.isArray(words) ||
+    words.length > 40 || words.some(w => typeof w !== 'string' || w.includes(',') || !w.trim() || w.length > 40))
+    throw new Error('Invalid matching settings');
+  return { ...defaults, ...parsed };
 }
 
 async function encoded(file: File): Promise<string> {
@@ -39,20 +52,6 @@ async function encoded(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
-function download(filename: string, text: string) {
-  const url = URL.createObjectURL(
-    new Blob([text], {
-      type: filename.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8',
-    }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 export function ReferenceCleaner() {
   const [mode, setMode] = useState<Mode>('clean');
   const [sample, setSample] = useState<Sample | null>('scopus');
@@ -62,37 +61,52 @@ export function ReferenceCleaner() {
   const review = options.review_threshold ?? 88;
   const [result, setResult] = useState<CleanerResult | null>(null);
   const [submitted, setSubmitted] = useState<CleanerRequest | null>(null);
-  const [decisions, setDecisions] = useState<Record<string, string>>({});
-  const [search, setSearch] = useState('');
-  const [minimum, setMinimum] = useState(0);
   const [tokens, setTokens] = useState(defaults.boilerplate_tokens.join(', '));
-  const [mapping, setMapping] = useState<CleanerResult['mapping']>([]);
-  const ids = (action: string) => Object.keys(decisions).filter((id) => decisions[id] === action);
-  const visible =
-    result?.pairs.map((pair, index) => ({ ...pair, number: index + 1 })).filter(
-      (pair) =>
-        pair.confidence >= minimum &&
-        [pair.raw_reference_a, pair.raw_reference_b].some((text) =>
-          text.toLowerCase().includes(search.trim().toLowerCase()),
-        ),
-    ) ?? [];
-  const [exports, setExports] = useState<CleanerResult['exports']>([]);
-  const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [configStatus, setConfigStatus] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const busy = importing || analyzing || exporting;
+  const current = {
+    ...options,
+    boilerplate_tokens: tokens.split(',').map(t => t.trim().toLowerCase()).filter(Boolean),
+  };
+  const changed = !!submitted && JSON.stringify(current) !== JSON.stringify(submitted.options);
   const [error, setError] = useState('');
   const reset = () => {
     setResult(null);
     setSubmitted(null);
-    setDecisions({});
-    setSearch('');
-    setMinimum(0);
-    setMapping([]);
-    setExports([]);
+    setConfigStatus('');
     setError('');
   };
-  async function analyze() {
+
+  function applySettings(settings: CleanerOptions) {
+    setError('');
+    setOptions(settings);
+    setTokens(settings.boilerplate_tokens.join(', '));
+  }
+
+  async function importSettings(file: File) {
+    setImporting(true);
+    try {
+      if (file.size > 256 * 1024) throw new Error();
+      applySettings(readSettings(await file.text()));
+      setConfigStatus('Matching settings loaded. Only scores and options were imported.');
+    } catch {
+      setConfigStatus('Choose a valid settings.json or summary.json from the cleaner, up to 256 KiB.');
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function analyze(settings = current) {
     if (busy) return;
-    reset();
-    setBusy(true);
+    if (result && !changed) {
+      document.getElementById('review-heading')?.focus();
+      return;
+    }
+    setError('');
+    setAnalyzing(true);
     try {
       if (!sample && !files.length) throw new Error('Select at least one file or choose a sample.');
       if (files.length > 5) throw new Error('Choose up to five files to merge.');
@@ -100,15 +114,15 @@ export function ReferenceCleaner() {
         throw new Error("Choose a Scopus CSV or Web of Science TXT export and check that it isn't empty.");
       if (files.reduce((sum, file) => sum + file.size, 0) > 2 * 1024 * 1024)
         throw new Error('The files exceed 2 MiB in total. Try a smaller export or fewer files.');
-      if (review > autoMerge)
+      if (settings.review_threshold > settings.auto_merge_threshold)
         throw new Error('Set the review score at or below the auto-merge score.');
-      const ignoredWords = tokens.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+      const ignoredWords = settings.boilerplate_tokens;
       if (ignoredWords.length > 40 || ignoredWords.some((word) => word.length > 40))
         throw new Error('In Advanced settings, enter up to 40 words to ignore, each at most 40 characters long.');
       const body: CleanerRequest = {
         mode,
         sample,
-        options: { ...options, boilerplate_tokens: ignoredWords },
+        options: settings,
         files: await Promise.all(
           files.map(async (file) => {
             const suffix = file.name.toLowerCase().endsWith('.csv') ? '.csv' : '.txt';
@@ -120,43 +134,37 @@ export function ReferenceCleaner() {
       submission('bibliometrix_reference_cleaner');
       setSubmitted(body);
       setResult(data);
-      setMapping(data.mapping);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Check the export format and try again.');
     } finally {
-      setBusy(false);
-    }
-  }
-  async function createExports() {
-    if (busy || !result || !submitted) return;
-    setBusy(true);
-    setError('');
-    setExports([]);
-    try {
-      const data = await submit('/api/v1/cleaner/export', {
-        ...submitted,
-        operation_id: result.operation_id,
-        approved: ids('merge'),
-        kept: ids('keep'),
-      });
-      setExports(data.exports);
-      setMapping(data.mapping);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't prepare the files. Try again.");
-    } finally {
-      setBusy(false);
+      setAnalyzing(false);
     }
   }
   function changeOption<K extends keyof CleanerOptions>(key: K, value: CleanerOptions[K]) {
-    reset();
+    setError('');
+    setConfigStatus('');
     setOptions((previous) => ({ ...previous, [key]: value }));
   }
   return (
-    <section className="cleaner-section" id="cleaner-heading" aria-label="Clean references">
+    <section className="cleaner-section cleaner-workspace" id="cleaner-heading" aria-label="Clean references" tabIndex={-1}>
       <p>
         Upload your Scopus or Web of Science exports below. You can also use the sample files if you'd
         like to see how it works.
       </p>
+      {sample === 'scopus' && !result && (
+        <div className="review-tools">
+          <button type="button" className="button button-primary" disabled={busy} onClick={() => {
+            const preset = { ...defaults, auto_merge_threshold: 100, review_threshold: 90, verbose: true };
+            applySettings(preset);
+            setConfigStatus('');
+            void analyze(preset);
+          }}>Try the review sample</button>
+          <span>Loads two Scopus pairs using scores of 100 and 90.</span>
+        </div>
+      )}
+      {result && <p className="small-muted">
+        Changing the source or files clears this run. You can inspect settings and come back to your decisions.
+      </p>}
       <form
         className="cleaner-panel"
         onSubmit={(event) => {
@@ -171,6 +179,7 @@ export function ReferenceCleaner() {
               type="button"
               aria-pressed={mode === 'clean'}
               onClick={() => {
+                if (mode === 'clean') return;
                 reset();
                 setMode('clean');
                 setOptions({ ...options, deduplicate: false });
@@ -184,6 +193,7 @@ export function ReferenceCleaner() {
               type="button"
               aria-pressed={mode === 'merge'}
               onClick={() => {
+                if (mode === 'merge') return;
                 reset();
                 setMode('merge');
                 setOptions({ ...options, deduplicate: true });
@@ -210,6 +220,7 @@ export function ReferenceCleaner() {
                 className="button"
                 aria-pressed={sample === item}
                 onClick={() => {
+                  if (sample === item) return;
                   reset();
                   setSample(item as Sample);
                   setFiles([]);
@@ -251,9 +262,14 @@ export function ReferenceCleaner() {
                   setFiles(Array.from(event.target.files ?? []));
                 }}
               />
-              {!!files.length && <p>{files.map((file) => file.name).join(', ')}</p>}
+              {!!files.length && <ul className="cleaner-upload-list">
+                {files.map((file, i) => <li key={i}>
+                  {file.name} · {(file.size / 1024).toFixed(1)} KiB
+                  {!file.size ? ' · Empty file' : !/\.(csv|txt)$/i.test(file.name) ? ' · Unsupported format' : ''}
+                </li>)}
+              </ul>}
               <p className="small-muted" id="cleaner-limits">
-                Include the References column in Scopus or the cited references in Web of Science plain text.
+                Use UTF-8 text. Include the References column in Scopus or the cited references in Web of Science plain text.
                 You can upload up to 2 MiB in total, with up to 1,000 documents, 5,000 references and 1,500 distinct references.
               </p>
             </div>
@@ -322,6 +338,7 @@ export function ReferenceCleaner() {
             <p className="small-muted" id="document-score">
               Documents with the same DOI merge automatically. If a DOI is missing, the titles must meet
               the document merge score (50–100) and the year and first author must match.
+              A tie between different DOIs leaves the document separate.
             </p>
           )}
           <details>
@@ -337,8 +354,11 @@ export function ReferenceCleaner() {
               or, if those are missing, the citation text. A missing DOI can keep two versions apart.
             </p>
             <p>
-              Within each group the cleaner compares likely matches. Identical DOIs score 100.
+              The cleaner sorts each group by citation text and compares each entry with up to
+              {' '}{options.max_candidates_per_ref} entries that follow it. Identical DOIs score 100.
               Otherwise, it compares the words after removing differences like punctuation and capitalization.
+              A different year or first author costs ten points each. A recognized journal can add a bonus.
+              If one citation contains every word of another, the word comparison alone can score 100.
               A high score can still pair two different publications.
             </p>
             <p>
@@ -384,10 +404,11 @@ export function ReferenceCleaner() {
             <label className="cleaner-upload">
               Words to ignore when comparing records (separate with commas)
               <input
-                maxLength={400}
+                maxLength={1680}
                 value={tokens}
                 onChange={(e) => {
-                  reset();
+                  setError('');
+                  setConfigStatus('');
                   setTokens(e.target.value);
                 }}
               />
@@ -410,169 +431,54 @@ export function ReferenceCleaner() {
               </label>
             ))}
           </details>
+          <details>
+            <summary>Save or reuse matching settings</summary>
+            <p>Save the scores and options as JSON, or load them from an earlier summary. Your files stay selected.</p>
+            <div className="review-tools">
+              <button type="button" className="button" onClick={() => {
+                try {
+                  const settings = readSettings(JSON.stringify(current));
+                  download('settings.json', JSON.stringify(settings, null, 2));
+                  setConfigStatus('Settings saved without citations or decisions.');
+                } catch {
+                  setConfigStatus('Check the scores and words to ignore before saving.');
+                }
+              }}>Save settings</button>
+              <button type="button" className="button" onClick={() => {
+                applySettings({ ...defaults, deduplicate: mode === 'merge' });
+                setConfigStatus('Default settings restored.');
+              }}>Use defaults</button>
+              <label>Import settings
+                <input type="file" accept=".json,application/json" onChange={e => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void importSettings(file);
+                }} />
+              </label>
+            </div>
+            {configStatus && <p role="status">{configStatus}</p>}
+          </details>
         </fieldset>
-        {result && <p>Your decisions will reset if you change the files or settings, or run the analysis again.</p>}
+        {changed && submitted?.options && (
+          <div className="review-tools">
+            <p role="status">Settings changed. A new analysis replaces your current decisions and downloads.</p>
+            <button type="button" className="button" disabled={busy} onClick={() => {
+              applySettings(submitted.options!);
+              setConfigStatus('');
+            }}>Restore analyzed settings</button>
+          </div>
+        )}
         <button className="button button-primary" type="submit" disabled={busy}>
-          {busy && !result ? 'Processing…' : 'Analyze references'}
+          {analyzing ? 'Processing…' : 'Analyze references'}
         </button>
+        {result && !changed && <a href="#review-heading" className="text-link">Return to review</a>}
       </form>
-      {!result && <RequestStatus error={error} busy={busy ? 'Processing references…' : ''} />}
-      {result && (
-        <section className="cleaner-panel" aria-labelledby="review-heading">
-          <h2 id="review-heading">Review results</h2>
-          <p role="status">
-            Found {count(result.summary.references, 'reference')} across {count(result.summary.documents, 'document')}.
-            {mode === 'merge' && ' The combined file contains ' + count(result.summary.canonical_documents, 'document') + '.'}
-          </p>
-          {result.sources.map((item, i) => (
-            <p className="small-muted" key={i}>
-              {files[i]?.name ?? 'Sample'} · {item.format === 'scopus_csv' ? 'Scopus' : 'Web of Science'} ·{' '}
-              {count(item.documents, 'document')} · {count(item.references, 'reference')}
-            </p>
-          ))}
-          <dl className="cleaner-stats">
-            <div>
-              <dt>Original documents</dt>
-              <dd>{result.summary.documents}</dd>
-            </div>
-            <div>
-              <dt>Distinct citations</dt>
-              <dd>{result.summary.unique_references}</dd>
-            </div>
-            <div>
-              <dt>Auto-merged groups</dt>
-              <dd>{result.summary.merged_clusters}</dd>
-            </div>
-            <div>
-              <dt>Pairs to review</dt>
-              <dd>{result.summary.review_pairs}</dd>
-            </div>
-          </dl>
-          {result.pairs.length ? (
-            <>
-              <p>
-                Some matches are less straightforward than others. Compare each pair and decide whether
-                the references point to the same publication.
-              </p>
-              <p>
-                Choose <strong>Merge</strong> to combine a pair when you prepare exports.
-                {' '}<strong>Keep separate</strong> blocks the export if other matches link the pair.
-                {' '}<strong>Not sure</strong> records an undecided pair without changing other matches.
-              </p>
-              <div className="cleaner-options">
-                <label>
-                  Search references
-                  <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-                </label>
-                <label>
-                  Minimum similarity score
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={minimum}
-                    onChange={(e) => setMinimum(Number(e.target.value))}
-                  />
-                </label>
-              </div>
-              <p role="status">
-                {visible.length} visible · {ids('merge').length} approved · {ids('keep').length} kept separate
-              </p>
-              {visible.length === 0 && (
-                <p>No pairs match these filters. Clear the search or lower the minimum score.</p>
-              )}
-              <div className="cleaner-review">
-                {visible.map((pair) => (
-                  <label key={pair.id} className="cleaner-pair">
-                    <span className="comparison" id={'comparison-' + pair.number}>
-                      <strong>Pair {pair.number} · Similarity {pair.confidence}/100</strong>
-                      <span>{pair.raw_reference_a}</span>
-                      <span>{pair.raw_reference_b}</span>
-                    </span>
-                    <select
-                      aria-label={'Decision for pair ' + pair.number}
-                      aria-describedby={'comparison-' + pair.number}
-                      disabled={busy}
-                      value={decisions[pair.id] ?? 'unsure'}
-                      onChange={(e) => {
-                        setExports([]);
-                        setError('');
-                        setMapping(result.mapping);
-                        setDecisions({ ...decisions, [pair.id]: e.target.value });
-                      }}
-                    >
-                      <option value="unsure">Not sure</option>
-                      <option value="merge">Merge</option>
-                      <option value="keep">Keep separate</option>
-                    </select>
-                  </label>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p>
-              {result.summary.references === 0
-                ? 'No references found. Check that your export includes cited references.'
-                : 'No pairs to review at these scores. You can prepare exports now.'}
-              {sample === 'scopus' && ' To try manual review with this sample, set auto-merge to 100 and review to 90.'}
-            </p>
-          )}
-          {!!mapping.length && (
-            <details>
-              <summary>Reference mapping · {count(mapping.length, 'reference')}</summary>
-              <p>
-                Each original citation points to the version used for its group. A score of 0 can also mean there was no other citation to compare.
-                {exports.length
-                  ? ' This mapping includes your approved merges. Scores come from the original analysis.'
-                  : ' Prepare exports to see your decisions reflected here.'}
-              </p>
-              <div className="cleaner-review" tabIndex={0} role="region" aria-label="Original and cleaned references">
-                {mapping.map((row) => (
-                  <div className="cleaner-pair" key={row.raw_reference}>
-                    <span>
-                      <strong>
-                        Group {row.cluster_id} · {reasons[row.reason] ?? row.reason} · Score {row.confidence}/100
-                      </strong>
-                      <span>{row.raw_reference}</span>
-                      <span>→ {row.canonical_reference}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </details>
-          )}
-          <button
-            type="button"
-            className="button button-primary"
-            disabled={busy}
-            onClick={() => void createExports()}
-          >
-            {busy ? 'Preparing exports…' : 'Prepare exports'}
-          </button>
-          <RequestStatus error={error} busy={busy ? 'Applying review decisions…' : ''} />
-          {!!exports.length && (
-            <div className="cleaner-downloads">
-              <h3>Download results</h3>
-              <p role="status">
-                {mode === 'merge'
-                  ? 'The merged CSV includes one row per document after matching. The document mapping shows which records were combined.'
-                  : 'The cleaned file keeps your original export format.'}
-                {' '}The reference mapping shows each replacement. The review file lists your decisions,
-                and the JSON summary includes settings and counts.
-              </p>
-              {exports.map((artifact) => (
-                <button
-                  type="button"
-                  className="button"
-                  key={artifact.filename}
-                  onClick={() => download(artifact.filename, artifact.text)}
-                >
-                  {artifact.filename}
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
+      <RequestStatus error={error} busy={analyzing ? 'Processing references…' : ''} />
+      {result && submitted && (
+        <div hidden={changed}>
+          <CleanerReview key={result.operation_id} result={result} submitted={submitted}
+            files={files} busy={exporting} setBusy={setExporting} />
+        </div>
       )}
     </section>
   );

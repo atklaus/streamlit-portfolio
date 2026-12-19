@@ -62,3 +62,37 @@ test('review selections and combined sample export are operational', async ({ pa
   await expect(page.getByRole('button', { name: 'merged_cleaned.csv' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 });
+
+test('guided review, preferred version, reversible changes and settings round trip on mobile', async ({ page }) => {
+  await page.setViewportSize({width:375, height:812});
+  await page.goto('/work/reference-cleaner/');
+  await page.getByRole('button', {name:'Try the review sample'}).click();
+  await expect(page.getByRole('heading', {name:'Review results'})).toBeFocused();
+  await page.getByRole('button', {name:'Next unresolved'}).click();
+  const first = page.getByLabel('Decision for pair 1', {exact:true});
+  await expect(first).toBeFocused();
+  await first.selectOption('merge');
+  await page.getByLabel('Use A', {exact:true}).check();
+  await page.getByText(/Inspect the score/).first().click();
+  await expect(page.locator('.citation-pair mark').first()).toBeVisible();
+  await page.getByRole('button', {name:'Prepare exports'}).click();
+  const zip = page.waitForEvent('download');
+  await page.getByRole('button', {name:'Download all files (ZIP)'}).click();
+  expect((await readFile((await (await zip).path())!)).subarray(0,4)).toEqual(Buffer.from([80,75,3,4]));
+  const journal = page.waitForEvent('download');
+  await page.getByRole('button', {name:'summary.json'}).click();
+  const summary = await readFile((await (await journal).path())!);
+  expect(Object.values(JSON.parse(summary.toString()).preferred_versions)).toEqual(['a']);
+  await page.getByLabel('Review score').fill('20');
+  await expect(page.getByRole('heading', {name:'Download results'})).toBeHidden();
+  await page.getByText('Save or reuse matching settings').click();
+  await page.getByLabel('Import settings').setInputFiles({name:'summary.json', mimeType:'application/json', buffer:summary});
+  await expect(page.getByLabel('Review score')).toHaveValue('90');
+  await expect(page.getByLabel('Use A', {exact:true})).toBeChecked();
+  await page.getByRole('button', {name:'Undo last change'}).click();
+  await expect(page.getByRole('heading', {name:'Download results'})).toBeHidden();
+  await expect(page.getByLabel('Automatic', {exact:true})).toBeChecked();
+  await page.getByRole('button', {name:'Undo last change'}).click();
+  await expect(first).toHaveValue('unsure');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+});

@@ -1,0 +1,100 @@
+.cleaner-workspace { max-width: 940px; }
+.cleaner-workspace :is(p, li, dd, code, summary, label) { overflow-wrap: anywhere; }
+.cleaner-workspace :is(input, select, label) { min-width: 0; max-width: 100%; }
+.cleaner-workspace input, .cleaner-workspace progress { accent-color: var(--color-accent); }
+.cleaner-workspace progress { width: 100%; height: .65rem; }
+.cleaner-workspace > form > .text-link { display: inline-block; padding: 12px 18px; }
+.cleaner-workspace .small-muted { color: var(--color-muted); }
+.cleaner-workspace .cleaner-stats { margin-block: 22px; padding-block: 18px; border-block: 1px solid var(--color-line); }
+.cleaner-workspace .cleaner-stats dt { font-size: .85rem; }
+.cleaner-workspace .cleaner-stats dd { line-height: 1.3; margin-top: 5px; }
+.cleaner-results > p { max-width: 72ch; }
+.cleaner-results > .button-primary { margin-top: 16px; }
+.review-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: .9rem;
+  margin: 14px 0;
+}
+.review-tools h2, .review-tools p { margin: 0; }
+.review-tools h2, .review-tools label, .review-tools p { margin-right: auto; }
+.review-tools label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 0; }
+.review-tools .button:not(.button-primary) { border-color: var(--color-muted); background: var(--color-surface); padding: 9px 12px; }
+.review-tools .button:not(.button-primary):enabled:hover, .cleaner-file .button:hover { background: var(--color-accent-soft); }
+.citation-pair { border-top: 1px solid var(--color-line); padding: 20px 0; font-size: .94rem; }
+.citation-pair h3 { font-size: 1.18rem; margin: 0; }
+.citation-pair > .cleaner-options { justify-content: space-between; align-items: center; }
+.citation-pair .cleaner-options label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  flex: initial;
+}
+.citation-pair .cleaner-options select { width: auto; }
+.citation-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+}
+.citation-columns p {
+  margin: 0;
+  border-left: 3px solid var(--color-muted);
+  padding: 12px 15px;
+  background: var(--color-subtle);
+}
+.citation-columns p strong { margin-right: 8px; }
+.citation-columns [data-chosen='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.citation-pair .citation-version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  border: 0;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.citation-version legend { font-size: .9rem; margin-bottom: 0; }
+.citation-version label { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; }
+.citation-pair summary { margin-top: 8px; }
+.citation-pair mark, .citation-fields [data-mismatch='true'] {
+  background: #f7e3bd;
+  color: #603d12;
+}
+[data-theme='dark'] .citation-pair mark, [data-theme='dark'] .citation-fields [data-mismatch='true'] {
+  background: #57412c;
+  color: #fff2d8;
+}
+.citation-fields > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--color-line);
+  padding: 8px;
+  font-size: .87rem;
+}
+.citation-fields dd { margin: 0; }
+.citation-fields dt { font-weight: 600; }
+.cleaner-results .cleaner-downloads { flex-direction: column; align-items: start; }
+.cleaner-file {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 16rem 1fr;
+  align-items: center;
+  gap: 8px 18px;
+  padding-top: 12px;
+  font-size: .91rem;
+}
+.cleaner-file .button { font-family: var(--font-mono); font-size: .82rem; }
+@media (max-width: 660px) {
+  .citation-columns, .cleaner-file { grid-template-columns: minmax(0, 1fr); }
+  .citation-fields > div { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .citation-fields dt { grid-column: span 2; }
+  .citation-version label { font-size: .88rem; }
+  .review-tools { gap: 8px; }
+  .review-tools .button:not(.button-primary) { font-size: .84rem; }
+  .review-tools label { flex-basis: 100%; }
+  .citation-pair .cleaner-options label { width: 100%; justify-content: space-between; }
+}
