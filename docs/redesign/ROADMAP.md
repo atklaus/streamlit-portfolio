@@ -1,6 +1,6 @@
 # DataBuilds implementation roadmap
 
-**Phase 2 is implemented locally.** See the [application handoff](IMPLEMENTATION.md#phase-2-applications) and [current verification](VERIFICATION.md#phase-2-verification). The [product vision](PRODUCT_VISION.md) and [editorial guide](EDITORIAL_GUIDE.md) set the direction for Adam's personal site. Future briefs can build on the existing projects and migration work.
+**Phase 2 passed hosted verification at `ce291fb`.** City Notes can proceed while publication checks remain open. See the [application handoff](IMPLEMENTATION.md#phase-2-applications) and [current verification](VERIFICATION.md#phase-2-verification). The [product vision](PRODUCT_VISION.md) and [editorial guide](EDITORIAL_GUIDE.md) set the direction for Adam's personal site. Future briefs can build on the existing projects and migration work.
 
 Updated December 19, 2026 · `atklaus/streamlit-portfolio` · Branch `redesign/application-foundation` · Migration checkpoint `1c98321` · [Phase 2 preview](http://127.0.0.1:4175/)
 
@@ -21,11 +21,11 @@ The [December engineering checkpoint](VERIFICATION.md) repeated the original 88 
 
 The [implementation handoff](IMPLEMENTATION.md#editorial-and-ux-refinement) records the integrated changes and verification. Home now introduces Adam. Projects keeps the four illustrations and gives each project a specific action. About and Notes use Adam's supplied background and essay. The tour distinguishes configured collection from the public dbt snapshot. Stack compares two hypothetical setups. The applications explain their results, limits and recovery steps in the context of the task.
 
-Keep the visual identity and the existing routes. The shared introduction is shorter on application pages. The diagram reserves space across selections, the project links align across a row, and researchers can compare citations side by side on wider screens. Complete the rendered review on the new revision under F02, F04 and F06. Earlier screenshots cover the migration baseline.
+Keep the visual identity and the existing routes. The shared introduction is shorter on application pages. The diagram reserves space across selections, the project links align across a row, and researchers can compare citations side by side on wider screens. See F02, F04 and F06 for the remaining device checks.
 
 ## Phase 2 · Product development
 
-The [application record](IMPLEMENTATION.md#phase-2-applications) covers the seven product areas and shared controls. Next, review the integrated browser matrix in both themes. Follow a disputed citation through export, compare two players, inspect the final tile of a mixed scene, and try all three experiments by touch. Check the event replay against its SQL, restore a Stack configuration from a link and follow the essay example to its source passages.
+The [application record](IMPLEMENTATION.md#phase-2-applications) covers the seven product areas and shared controls. The [integrated browser review](VERIFICATION.md#rendered-review-and-corrections) covers both themes at 375, 768 and 1440 pixels. The [Stewart investigation](WNBA_INVESTIGATION.md) separates historical model behavior from the question of professional impact.
 
 Use the [backlog](BACKLOG.md#evidence-and-follow-up) for work that needs new evidence. Priorities include a labeled citation corpus, a versioned WNBA outcome cohort, confirmed operational data and representative device measurements.
 

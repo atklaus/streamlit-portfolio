@@ -4,7 +4,9 @@ The [current local preview](http://127.0.0.1:4175/) is ready for product review.
 
 ## Phase 2 verification
 
-**December 19, 2026 · `b149866` → `7e1fd6a`** on `redesign/application-foundation`. See the [application handoff](IMPLEMENTATION.md#phase-2-applications), [local preview](http://127.0.0.1:4175/) and [raw measurements](evidence/phase2-macos-arm64.json). Earlier results below belong to their stated revisions.
+**[Hosted checkpoint at `ce291fb`](#hosted-phase-2-checkpoint-at-ce291fb)** · 130 regression checks, 91 Playwright cases, 126 reviewed screenshots and the isolated Docker probe passed. See the [rendered review](#rendered-review-and-corrections) and [model investigation](WNBA_INVESTIGATION.md).
+
+**Local implementation · December 19, 2026 · `b149866` → `7e1fd6a`** on `redesign/application-foundation`. See the [application handoff](IMPLEMENTATION.md#phase-2-applications), [local preview](http://127.0.0.1:4175/) and [raw measurements](evidence/phase2-macos-arm64.json). Earlier results below belong to their stated revisions.
 
 The clean baseline passed 96 checks. After independent review and fixes, `.venv/bin/python scripts/verify.py` passed **130** on macOS arm64 with Python 3.11.18 and Node 25.9.0. The totals were 28 legacy and Cleaner core, 45 FastAPI, 52 web and Worker, and five built release checks. Python compilation, TypeScript, generated contract drift checks, Vite client and server builds, ten prerenders and the 404 passed. A separate local production-mode build with event markers passed all five release checks with writes disabled. The final build restores preview robots and event collection off. All six recorded model and schema sizes and SHA-256 checksums matched. No application dependencies were added. The existing profiler used a temporary copy of psutil.
 
@@ -30,9 +32,41 @@ The [runtime profiler](../../scripts/profile_runtime.py) used `--preload` once a
 
 The [Cleaner benchmark](../../scripts/benchmark_cleaner.py) uses the same generated 1,000-document, 5,000-reference input on both revisions, including 300 exact DOI groups and 450 reviews. It excludes HTTP and archive packing. Building evidence in the original scoring pass eliminated a second parse. With that response and 1,500 mappings mounted in jsdom, alternating the first decision 21 times after warm-up dropped from a median 29.5 ms at `013dbe4` to 1.2 ms after memoization. The [Lab benchmark](../../web/scripts/benchmark-lab.mjs) reports 51-run CPU medians after the web tests compile the algorithms. Neither benchmark measures browser paint.
 
+### Hosted Phase 2 checkpoint at `ce291fb`
+
+On December 19, 2026 the clean `redesign/application-foundation` checkout at [ce291fb](https://github.com/atklaus/streamlit-portfolio/commit/ce291fb7ca7d8c8540780b618c3648e96219ae4b) contained 31 commits beyond GitHub’s `2414532` with zero remote-only commits. The separate `origin` points to a local repository. A normal push advanced the GitHub branch to the existing commit. The default branch stayed at `484d4be`. No deployment ran.
+
+The standalone `DataBuilds-Phase2-ce291fb.bundle` in the parent workspace contains the branch, HEAD and all 353 reachable commits. SHA-256 is `b3227f45c53965d882b2a71b9dd441738246a8eb34a784a0d27f4e86e8d574f1`. A fresh clone recovered all 347 tracked files and the identical commit and tree with a clean worktree, no alternates and a successful strict full object check. To restore from the workspace containing the bundle and checksum, use a new destination.
+
+```sh
+shasum -a 256 -c DataBuilds-Phase2-ce291fb.bundle.sha256
+git clone --branch redesign/application-foundation DataBuilds-Phase2-ce291fb.bundle restored-phase2
+git -C restored-phase2 fsck --full --strict
+git -C restored-phase2 rev-parse HEAD
+```
+
+| Evidence at `ce291fb` | Result |
+| --- | --- |
+| [Redesign checks](https://github.com/atklaus/streamlit-portfolio/actions/runs/50546560654) | **130/130** passed. Legacy and Cleaner 28, API 45, web and Worker 52, built release 5. |
+| [Chromium](https://github.com/atklaus/streamlit-portfolio/actions/runs/50546560669/job/155965949799) | **91/91** passed. The JUnit files for both workflows contain zero failures, errors or skips. Playwright exercised the real server, browser interactions and downloads. |
+| [Review captures](https://github.com/atklaus/streamlit-portfolio/actions/runs/50546560669/artifacts/17333192183) | **126/126** decoded. Each light and dark folder at 375, 768 and 1440 px has the exact 21 expected full-page views. Each capture has the expected pixel width. |
+| [Docker on Linux amd64](https://github.com/atklaus/streamlit-portfolio/actions/runs/50546560669/job/155965949545) | Image 1,936,912,594 bytes. Network disabled, two CPUs and 2 GiB. First successful health check at 3.06 s of worker uptime and 653.6 MiB RSS. Peak worker RSS 807.0 MiB, final 804.4 MiB, 4.39 CPU seconds total. Container running without an OOM kill. |
+| [Offline application probe](https://github.com/atklaus/streamlit-portfolio/actions/runs/50546560669/artifacts/17332922949) | Ten routes, linked assets, redirects, blocked admin and live requests and the paper passed. Four WNBA fixture results matched within 1e-12 in 15.4–17.9 ms each. Real TensorFlow inference on 70 tiles took 650.1 ms wall time and 1,230 ms worker CPU. Cleaner combined nine documents into six and exported five files. Analysis took 6.6 ms and export 7.0 ms. |
+
+I checked the run revision and GitHub SHA-256 digest for each of the five downloaded ZIPs, tested archive integrity and inspected the extracted XML and container measurements. The local evidence is under `DataBuilds-CI/Phase-2-ce291fb/` beside the repository. The RSS values are process measurements during a short probe. The separate Docker memory snapshot uses different accounting. The [dormant analytics workflow](https://github.com/atklaus/streamlit-portfolio/actions/runs/50546559456) still fails validation before any job starts. Both redesign workflows succeeded.
+
+### Rendered review and corrections
+
+I reviewed the six sets of full-page captures, then inspected dense areas at native resolution. The navigation, article filters, Stack comparison, Platform trace, final image tile, Cleaner review and export, player comparison and Lab controls fit the captured widths. I found no horizontal page overflow or clipping that required a layout change. Two accessibility issues warranted a [focused fix](https://github.com/atklaus/streamlit-portfolio/commit/53573dc).
+
+- At 375 px the gaps between editable Life cells were hard to see. The contrast against empty cells was 1.18 in light mode and 1.10 in dark mode. The new grid colors yield 3.20 and 3.68 respectively.
+- Stack and Platform could focus a heading before its new text appeared. For example, the Stack heading still read “Find information” at the instant focus moved to “Collect data”. The regression assertions failed before the change. The corrected handlers commit the selected detail before moving focus.
+
+The restored `ce291fb` code with just these fixes passed all 130 non-browser checks locally. The [Stewart investigation](WNBA_INVESTIGATION.md) explains why reproducing a score does not validate its meaning. The label at this checkpoint is NCAA career Win Shares. The later WNBA changes retire the professional forecast. Keep the historical replay distinct from current user-facing behavior.
+
 ### Remaining verification
 
-Playwright listed 91 cases across nine files. The [workflow](../../.github/workflows/redesign-linux.yml) requires 21 full-page images per combination of 375, 768 and 1440 pixels in light and dark mode. **No browser results or screenshots were obtained for Phase 2.** macOS denied Chromium Mach port registration, the other engines aborted on startup and the in-app browser denied loopback access. Source, prerender, jsdom, axe and token review leave real layout, touch, native downloads, zoom and assistive technology checks open. Docker was unavailable. No new Linux CI, live upstream, R2, Iceberg, deployment or rollback run was performed.
+Local browser startup remains restricted on this Mac. The hosted runs cover Chromium. Real-device touch, zoom and assistive-technology review, sustained concurrency, live upstream sources, isolated R2 and Iceberg integration, release routing and rollback remain separate acceptance work. **City Notes can proceed independently.** Production remains untouched.
 
 ## Source and reproducibility at `6174f90`
 
