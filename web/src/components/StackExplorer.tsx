@@ -63,7 +63,7 @@ function Inspector({ current, select }: { current: Selection; select: (choice: C
 
   return <section className="stack-inspector" id="stack-inspector" aria-labelledby="stack-layer-heading">
     <p className="kicker">{profiles[profile].name}</p>
-    <h2 id="stack-layer-heading">{layers[layer]}</h2>
+    <h2 tabIndex={-1} id="stack-layer-heading">{layers[layer]}</h2>
     {choices.length > 1 && <fieldset className="stack-alternatives">
       <legend>Choose an approach</legend>
       {choices.map(value => {
@@ -160,6 +160,7 @@ export function StackExplorer() {
     return () => window.removeEventListener('popstate', sync);
   }, []);
   function update(next: Selection, message = '') {
+    if (next.profile !== profile) edits.current[profile] = plan;
     setCurrent(next);
     setAnnouncement(message);
     window.history.replaceState(window.history.state, '', window.location.pathname + selectionQuery(next));
@@ -172,7 +173,12 @@ export function StackExplorer() {
     const edited = changed.includes(step);
     return <button type="button" key={step} className="stack-node" aria-pressed={step === layer} aria-controls="stack-inspector"
       aria-label={layers[step] + ' ' + label + (edited ? ' Edited' : '')}
-      onClick={() => update({ ...current, layer: step }, layers[step] + '. ' + options[id].label + '.')}>
+      onClick={() => {
+        update({ ...current, layer: step }, layers[step] + '. ' + options[id].label + '.');
+        if (window.matchMedia?.('(max-width: 780px)').matches) {
+          document.getElementById('stack-layer-heading')?.focus();
+        }
+      }}>
       <span className="stack-node-title">{layers[step]}</span>
       <span className="stack-node-tools">{label}{edited && <small>Edited</small>}</span>
     </button>;
@@ -188,7 +194,6 @@ export function StackExplorer() {
         {profileIds.map(id => <button type="button" key={id}
           aria-pressed={profile === id} onClick={() => {
             if (profile === id) return;
-            edits.current[profile] = plan;
             update(selectionFor(id, layer, edits.current[id], current.compare), profiles[id].summary);
           }}>{profiles[id].name}</button>)}
       </div>

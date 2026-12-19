@@ -26,6 +26,7 @@ test('stack explorer fits a small screen and invalid selection falls back safely
   await expect(page.locator('#stack-inspector')).toContainText('DuckDB is one of my favorite tools');
   await page.getByRole('button', { name: /Keep it running/ }).click();
   await expect(page.locator('#stack-layer-heading')).toHaveText('Keep it running');
+  await expect(page.locator('#stack-layer-heading')).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 });
 

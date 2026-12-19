@@ -112,6 +112,12 @@ test('edit, compare, reset and apply a recommendation without sending a request'
     await click('input[value=tables]');
     assert.match(find('.stack-map').textContent, /PostgreSQL views/);
     assert.doesNotMatch(window.location.href, /secret/);
+    await click('.stack-guide summary');
+    await click('.stack-guide button');
+    assert.match(window.location.search, /profile=local/);
+    await React.act(async () => [...document.querySelectorAll('.stack-switch button')]
+      .find(button => button.textContent === 'Small hosted service').click());
+    assert.match(find('.stack-map').textContent, /PostgreSQL views/);
     await select('.stack-compare select', 'hosted');
     assert.match(find('.stack-compare table').textContent, /DuckDB with dbt/);
     await click('.stack-toolbar button');
