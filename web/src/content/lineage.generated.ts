@@ -8,21 +8,21 @@ export const lineage = {
       "id": "source.portfolio_analytics.raw.website_events",
       "label": "Events",
       "group": "source",
-      "description": "Raw event records landed in Iceberg.",
+      "description": "The raw Iceberg table holds individual events, like viewing a page or trying a model.",
       "columns": []
     },
     {
       "id": "source.portfolio_analytics.raw.website_sessions",
       "label": "Sessions",
       "group": "source",
-      "description": "Raw session snapshots landed in Iceberg.",
+      "description": "Each snapshot in this Iceberg table describes a visit at a point in time. A single visit can have several snapshots.",
       "columns": []
     },
     {
       "id": "model.portfolio_analytics.stg_website_events",
       "label": "stg_website_events",
       "group": "staging",
-      "description": "Normalize event timestamps and submission fields into a consistent staging model.",
+      "description": "This table puts timestamps and submission details in consistent columns, even when the original events used different formats.",
       "columns": [
         "occurred_at",
         "event_name",
@@ -35,7 +35,7 @@ export const lineage = {
       "id": "model.portfolio_analytics.stg_website_sessions",
       "label": "stg_website_sessions",
       "group": "staging",
-      "description": "Normalize session snapshots across historical schema versions.",
+      "description": "This table brings older and newer session snapshots into the same format. For example, if a start time is missing, it uses the snapshot time.",
       "columns": [
         "page_slug",
         "started_at",
@@ -47,21 +47,21 @@ export const lineage = {
       "id": "model.portfolio_analytics.fct_errors_daily",
       "label": "fct_errors_daily",
       "group": "marts",
-      "description": "Aggregate error events by day.",
+      "description": "This table counts the error events recorded each day. It can only count errors that made it into the event data.",
       "columns": []
     },
     {
       "id": "model.portfolio_analytics.fct_pageviews_daily",
       "label": "fct_pageviews_daily",
       "group": "marts",
-      "description": "Aggregate page views by day.",
+      "description": "This table counts page views by day. Visiting three pages during one session adds three views.",
       "columns": []
     },
     {
       "id": "model.portfolio_analytics.fct_sessions_daily",
       "label": "fct_sessions_daily",
       "group": "marts",
-      "description": "Prefer session snapshots, with event-derived historical fallback.",
+      "description": "I count each session once per day using snapshots. If a day has no snapshots, I use the sessions in the events recorded that day instead. The sessions_source column tells you which count I used.",
       "columns": [
         "date",
         "sessions",
@@ -74,7 +74,7 @@ export const lineage = {
       "id": "model.portfolio_analytics.fct_sessions_daily_comparison",
       "label": "fct_sessions_daily_comparison",
       "group": "marts",
-      "description": "Compare the two session counting methods rather than silently assuming parity.",
+      "description": "Here I compare the daily counts from snapshots and events. A positive sessions_delta means the snapshots counted more sessions.",
       "columns": [
         "date",
         "active_sessions_from_snapshots",
@@ -87,7 +87,7 @@ export const lineage = {
       "id": "model.portfolio_analytics.telemetry_submissions",
       "label": "telemetry_submissions",
       "group": "marts",
-      "description": "Deduplicate submission events using a stable key.",
+      "description": "This table keeps one copy of each submission. If the submission ID is missing, it checks the session, page, time and submitted fields together.",
       "columns": [
         "event_name",
         "submitted_at",
@@ -100,7 +100,7 @@ export const lineage = {
       "id": "model.portfolio_analytics.telemetry_submission_daily",
       "label": "telemetry_submission_daily",
       "group": "marts",
-      "description": "Aggregate deduplicated submissions by date and page.",
+      "description": "For each page and day, I count submissions after removing duplicates. I also count distinct visitors when a visitor ID is available.",
       "columns": [
         "date",
         "page_slug",
@@ -112,7 +112,7 @@ export const lineage = {
       "id": "model.portfolio_analytics.dbg_telemetry_source_latest_files",
       "label": "dbg_telemetry_source_latest_files",
       "group": "debug",
-      "description": "Inspect recency and coverage of staging source objects without displaying object locations.",
+      "description": "I use row counts and timestamps to check the 20 most recently loaded files for each source. This map only shows which columns I use.",
       "columns": [
         "dataset",
         "row_count",

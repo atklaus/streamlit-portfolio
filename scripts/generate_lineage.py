@@ -16,17 +16,17 @@ OUTPUT = ROOT / "web/src/content/lineage.generated.ts"
 
 # Public descriptions are editorial, not copied from arbitrary manifest fields.
 PUBLIC = {
-    "source.portfolio_analytics.raw.website_events": ("Events", "source", "Raw event records landed in Iceberg.", ()),
-    "source.portfolio_analytics.raw.website_sessions": ("Sessions", "source", "Raw session snapshots landed in Iceberg.", ()),
-    "model.portfolio_analytics.stg_website_events": ("stg_website_events", "staging", "Normalize event timestamps and submission fields into a consistent staging model.", ("occurred_at", "event_name", "page_slug", "submission_id", "submitted_at")),
-    "model.portfolio_analytics.stg_website_sessions": ("stg_website_sessions", "staging", "Normalize session snapshots across historical schema versions.", ("page_slug", "started_at", "ended_at", "snapshot_at")),
-    "model.portfolio_analytics.fct_errors_daily": ("fct_errors_daily", "marts", "Aggregate error events by day.", ()),
-    "model.portfolio_analytics.fct_pageviews_daily": ("fct_pageviews_daily", "marts", "Aggregate page views by day.", ()),
-    "model.portfolio_analytics.fct_sessions_daily": ("fct_sessions_daily", "marts", "Prefer session snapshots, with event-derived historical fallback.", ("date", "sessions", "active_sessions_from_snapshots", "active_sessions_from_events", "sessions_source")),
-    "model.portfolio_analytics.fct_sessions_daily_comparison": ("fct_sessions_daily_comparison", "marts", "Compare the two session counting methods rather than silently assuming parity.", ("date", "active_sessions_from_snapshots", "active_sessions_from_events", "sessions_delta", "pct_delta_vs_events")),
-    "model.portfolio_analytics.telemetry_submissions": ("telemetry_submissions", "marts", "Deduplicate submission events using a stable key.", ("event_name", "submitted_at", "page_slug", "submission_number_in_session", "dedupe_key")),
-    "model.portfolio_analytics.telemetry_submission_daily": ("telemetry_submission_daily", "marts", "Aggregate deduplicated submissions by date and page.", ("date", "page_slug", "submissions_count", "unique_visitors_count")),
-    "model.portfolio_analytics.dbg_telemetry_source_latest_files": ("dbg_telemetry_source_latest_files", "debug", "Inspect recency and coverage of staging source objects without displaying object locations.", ("dataset", "row_count", "max_occurred_at", "max_ingested_at")),
+    "source.portfolio_analytics.raw.website_events": ("Events", "source", "The raw Iceberg table holds individual events, like viewing a page or trying a model.", ()),
+    "source.portfolio_analytics.raw.website_sessions": ("Sessions", "source", "Each snapshot in this Iceberg table describes a visit at a point in time. A single visit can have several snapshots.", ()),
+    "model.portfolio_analytics.stg_website_events": ("stg_website_events", "staging", "This table puts timestamps and submission details in consistent columns, even when the original events used different formats.", ("occurred_at", "event_name", "page_slug", "submission_id", "submitted_at")),
+    "model.portfolio_analytics.stg_website_sessions": ("stg_website_sessions", "staging", "This table brings older and newer session snapshots into the same format. For example, if a start time is missing, it uses the snapshot time.", ("page_slug", "started_at", "ended_at", "snapshot_at")),
+    "model.portfolio_analytics.fct_errors_daily": ("fct_errors_daily", "marts", "This table counts the error events recorded each day. It can only count errors that made it into the event data.", ()),
+    "model.portfolio_analytics.fct_pageviews_daily": ("fct_pageviews_daily", "marts", "This table counts page views by day. Visiting three pages during one session adds three views.", ()),
+    "model.portfolio_analytics.fct_sessions_daily": ("fct_sessions_daily", "marts", "I count each session once per day using snapshots. If a day has no snapshots, I use the sessions in the events recorded that day instead. The sessions_source column tells you which count I used.", ("date", "sessions", "active_sessions_from_snapshots", "active_sessions_from_events", "sessions_source")),
+    "model.portfolio_analytics.fct_sessions_daily_comparison": ("fct_sessions_daily_comparison", "marts", "Here I compare the daily counts from snapshots and events. A positive sessions_delta means the snapshots counted more sessions.", ("date", "active_sessions_from_snapshots", "active_sessions_from_events", "sessions_delta", "pct_delta_vs_events")),
+    "model.portfolio_analytics.telemetry_submissions": ("telemetry_submissions", "marts", "This table keeps one copy of each submission. If the submission ID is missing, it checks the session, page, time and submitted fields together.", ("event_name", "submitted_at", "page_slug", "submission_number_in_session", "dedupe_key")),
+    "model.portfolio_analytics.telemetry_submission_daily": ("telemetry_submission_daily", "marts", "For each page and day, I count submissions after removing duplicates. I also count distinct visitors when a visitor ID is available.", ("date", "page_slug", "submissions_count", "unique_visitors_count")),
+    "model.portfolio_analytics.dbg_telemetry_source_latest_files": ("dbg_telemetry_source_latest_files", "debug", "I use row counts and timestamps to check the 20 most recently loaded files for each source. This map only shows which columns I use.", ("dataset", "row_count", "max_occurred_at", "max_ingested_at")),
 }
 
 
