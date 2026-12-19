@@ -173,7 +173,7 @@ test('text, button and muted contrast against all five surfaces in both themes',
   }
 });
 
-test('WNBA renders a recorded prediction, clears stale output and recovers from source failure', async (t) => {
+test('WNBA refuses a stale prediction, clears old profiles and recovers from source failure', async (t) => {
   const path = '/work/wnba-elite-impact';
   const dom = new JSDOM('<div id="root">' + await render(path) + '</div>', {
     url: 'https://preview.invalid' + path,
@@ -192,19 +192,27 @@ test('WNBA renders a recorded prediction, clears stale output and recovers from 
   const { Layout } = require('../.test-build/components/Layout.js');
   const { pages } = require('../.test-build/Pages.js');
   const [sample] = JSON.parse(readFileSync('../api/tests/wnba_streamlit.json', 'utf8'));
+  let outdated = true;
+  const examples = [{ player: sample.player, end_year: 2016 }, { player: 'Paige Bueckers', end_year: 2025 }]
+    .map(profile => ({ ...profile, college: 'UConn', stats: {}, version: 'test', reference: 'https://example.invalid' }));
   t.mock.method(globalThis, 'fetch', async (path, init) => {
     const query = JSON.parse(init.body);
     if (query.source === 'live') return Response.json({ detail: 'Roster unavailable.' }, { status: 502 });
     if (path.endsWith('roster'))
       return Response.json({
-        season: 2023,
-        seasons: [2023],
+        season: 2016,
+        seasons: [2016, 2025],
+        examples,
         college: 'UConn',
         colleges: ['UConn'],
         players: [sample.player, 'Paige Bueckers'],
       });
-    assert.deepEqual(query, { source: 'sample', season: 2023, college: 'UConn', player: sample.player });
-    return Response.json({ label: sample.label, probability: sample.probability, features: [] });
+    assert.deepEqual(query, { source: 'sample', season: 2016, college: 'UConn', player: sample.player });
+    if (outdated) return Response.json({ label: sample.label, probability: sample.probability, features: [] });
+    return Response.json({
+      status: 'retired_ncaa_target', model_version: 'legacy-ce291fb', label: null, probability: null,
+      features: [], observed: 20, required: 20, scenarios: [], stats: {}, intercept: 0,
+    });
   });
   const target = document.querySelector('#root');
   const click = (text) =>
@@ -218,17 +226,24 @@ test('WNBA renders a recorded prediction, clears stale output and recovers from 
       React.createElement(Layout, { pathname: path }, React.createElement(await pages[path]())),
     );
   });
-  await click('Estimate elite impact');
-  assert.match(target.textContent, /1.61% estimated chance/);
-  const player = target.querySelectorAll('select')[2];
+  await click('Explore college stats');
+  assert.match(target.querySelector('[role=alert]').textContent, /Career review unavailable/);
+  assert.doesNotMatch(target.textContent, /1.61%|estimated chance|below that cutoff/);
+  assert.equal(target.querySelector('.wnba-result'), null);
+  outdated = false;
+  await click('Explore college stats');
+  assert.match(target.textContent, /20 of 20 inputs available/);
+  assert.match(target.textContent, /WNBA prediction unavailable/);
+  const player = target.querySelectorAll('.wnba-form select')[1];
   await React.act(async () => {
     player.selectedIndex = 1;
     player.dispatchEvent(new window.Event('change', { bubbles: true }));
   });
-  assert.doesNotMatch(target.textContent, /estimated chance/);
+  assert.equal(target.querySelector('.wnba-result'), null);
+  assert.match(target.querySelector('.wnba-form').textContent, /Through 2025/);
   await click('Live lookup');
   assert.ok(target.querySelector('[role=alert]'));
-  await click('Sample roster');
+  await click('Career profiles');
   assert.equal(target.querySelector('[role=alert]'), null);
   await React.act(async () => root.unmount());
   dom.window.close();

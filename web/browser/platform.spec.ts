@@ -31,7 +31,7 @@ test('mobile tour follows a duplicate, switches scenarios and opens the relevant
   await page.getByRole('button', { name: /Deduplicate/ }).click();
   const result = page.locator('.platform-diff > div:last-child dd');
   await expect(result).toHaveText(['A', '1']);
-  await page.getByRole('button', { name: 'Two predictions' }).click();
+  await page.getByRole('button', { name: 'Two submissions' }).click();
   await expect(result).toHaveText(['A · B', '2']);
   await expect(page.locator('.platform-evidence pre')).toContainText('partition by dedupe_key');
   await page.getByRole('button', { name: 'Next step' }).click();

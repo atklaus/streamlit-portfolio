@@ -50,7 +50,7 @@ test('Home and Projects share actions, and existing section links still resolve'
   for (const root of [home, JSDOM.fragment(await render('/work'))]) {
     assert.deepEqual(links(root, 'article .text-link'), [
       ['How this site works', '/work/platform'],
-      ['Try the model', '/work/wnba-elite-impact'],
+      ['Explore college stats', '/work/wnba-elite-impact'],
       ['Upload a photo', '/work/landscape-intelligence'],
       ['Clean your references', '/work/reference-cleaner'],
     ]);

@@ -41,19 +41,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
           // The system radio becomes checked only after the React effect runs.
           await expect(page.getByLabel('System', { exact: true })).toBeChecked();
           if (route === '/work/wnba-elite-impact') {
-            await expect(page.getByLabel('Player')).toBeEnabled();
+            await expect(page.getByRole('combobox', { name: 'Player', exact: true })).toBeEnabled();
           }
           await capture();
 
           if (route === '/work/wnba-elite-impact') {
             await page.getByLabel('College').selectOption('UConn');
-            await expect(page.getByLabel('Player')).toHaveValue('Breanna Stewart');
-            await page.getByRole('button', { name: 'Estimate elite impact' }).click();
-            await expect(page.getByText('1.61% estimated chance')).toBeVisible({ timeout: 60000 });
+            await expect(page.getByRole('combobox', { name: 'Player', exact: true })).toHaveValue('Breanna Stewart');
+            await page.getByRole('button', { name: 'Explore college stats' }).click();
+            await expect(page.getByRole('heading', { name: '20 of 20 inputs available' })).toBeVisible({ timeout: 60000 });
             await capture('-prediction');
-            await page.getByLabel('Compare with').selectOption({ label: 'Paige Bueckers · UConn · 2023' });
+            await page.getByLabel('Compare with').selectOption({ label: 'Paige Bueckers · UConn · 2025' });
             await expect(page.locator('.wnba-rows')).toBeVisible();
-            await page.getByRole('button', { name: /^8 awards,/ }).click();
+            await page.getByRole('button', { name: /^8 extra award entries,/ }).click();
             await capture('-comparison');
             const file = page.waitForEvent('download');
             await page.getByRole('link', { name: 'Download the original study (PDF)' }).click();
@@ -71,7 +71,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await capture('-last-tile');
           } else if (route === '/work/platform') {
             await page.getByRole('button', { name: /Deduplicate/ }).click();
-            await page.getByRole('button', { name: 'Two predictions' }).click();
+            await page.getByRole('button', { name: 'Two submissions' }).click();
             await expect(page.locator('.platform-evidence pre')).toContainText('partition by dedupe_key');
             await capture('-trace');
           } else if (route === '/stack') {

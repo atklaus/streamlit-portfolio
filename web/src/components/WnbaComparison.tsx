@@ -5,7 +5,17 @@ import { percent, RequestStatus } from './ModelTools';
 
 type Models = components['schemas'];
 type Selection = Models['PredictionRequest'];
-export type Score = { selection: Selection; prediction: Models['Prediction'] };
+export type Profile = { selection: Selection; result: Models['Prediction'] };
+// A stale API could still return an obsolete WNBA prediction. Only display
+// the profile review contract, even when a comparison bypasses the form.
+export async function inspect(request: Selection) {
+  const result = await submit('/api/v1/wnba/predict', request);
+  if (result.status !== 'retired_ncaa_target' || result.probability !== null || result.label !== null) {
+    throw new Error('Career review unavailable. Refresh the page and try again.');
+  }
+  return result;
+}
+
 type Metric = readonly [key: string, label: string, unit: 'count' | 'fraction' | 'rate'];
 
 const metrics: Metric[] = [
@@ -45,11 +55,9 @@ export function SampleLine({ stats }: { stats: Models['SamplePlayer']['stats'] }
   );
 }
 
-function ComparisonRow({ metric: [key, label, unit], pair }: { metric: Metric; pair: Score[] }) {
-  const values = pair.map(({ prediction }) => (
-    key === 'probability' ? prediction.probability ?? undefined : prediction.stats?.[key]
-  ));
-  if (values.every(v => v === undefined) && key !== 'probability') return null;
+function ComparisonRow({ metric: [key, label, unit], pair }: { metric: Metric; pair: Profile[] }) {
+  const values = pair.map(({ result }) => result.stats[key]);
+  if (values.every(v => v === undefined)) return null;
   const scale = unit === 'count' ? Math.max(0, ...values.map(value => value ?? 0)) :
     unit === 'rate' ? 100 : 1;
   return (
@@ -74,16 +82,16 @@ export function sameSelection(a: Selection, b: Selection) {
 }
 
 export function Comparison({ primary, roster, recent }: {
-  primary: Score;
+  primary: Profile;
   roster: Models['Roster'];
-  recent: Score[];
+  recent: Profile[];
 }) {
-  const [other, setOther] = useState<Score>();
+  const [other, setOther] = useState<Profile>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const { source, season } = primary.selection;
   const candidates: Selection[] = source === 'sample'
-    ? (roster.examples ?? []).map(({ college, player }) => ({ source, season, college, player }))
+    ? roster.examples.map(({ college, player, end_year }) => ({ source, season: end_year, college, player }))
     : roster.players.map(player => ({ source, season, college: roster.college, player }));
   const options = [...candidates, ...recent.map(r => r.selection)].filter((s, i, all) =>
     s.source === source && !sameSelection(primary.selection, s) &&
@@ -100,8 +108,8 @@ export function Comparison({ primary, roster, recent }: {
     setBusy(true);
     try {
       // A comparison is an inspection of the baseline, never a tracked submission.
-      const prediction = await submit('/api/v1/wnba/predict', selection);
-      setOther({ selection, prediction });
+      const result = await inspect(selection);
+      setOther({ selection, result });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Choose another name or try again.');
     } finally {
@@ -131,35 +139,33 @@ export function Comparison({ primary, roster, recent }: {
       {other ? (
         <>
           <div className="wnba-names" aria-live="polite" aria-atomic="true">
-            {pair.map(({ selection: s, prediction: p }, i) => (
+            {pair.map(({ selection: s, result: p }, i) => (
               <div key={i}>
                 <strong>{s.player}</strong>
                 <span>{s.college} · {s.season}</span>
-                <span>{p.features.filter(f => f.raw !== null).length} of {p.features.length} inputs available</span>
+                <span>{p.observed} of {p.required} inputs available</span>
               </div>
             ))}
           </div>
           <dl className="wnba-rows">
-            <ComparisonRow metric={['probability', 'Model estimate', 'fraction']} pair={pair} />
             {metrics.map(metric => <ComparisonRow key={metric[0]} metric={metric} pair={pair} />)}
           </dl>
           <p className="small-muted">
             Each count uses the larger value in that row as its scale. Percentages run from 0 to 100%.
             Missing stats have no bar. Rates describe a share of opportunities while on the court.
-            The model selects two fields from the per-game table, points per game and two-point shooting.
           </p>
         </>
       ) : (
         <>
-          {source === 'live' && <dl className="wnba-single">
-            {metrics.map(([key, label, unit]) => primary.prediction.stats?.[key] !== undefined && (
-              <div key={key}><dt>{label}</dt><dd>{formatted(primary.prediction.stats[key], unit)}</dd></div>
+          <dl className="wnba-single">
+            {metrics.map(([key, label, unit]) => primary.result.stats[key] !== undefined && (
+              <div key={key}><dt>{label}</dt><dd>{formatted(primary.result.stats[key], unit)}</dd></div>
             ))}
-          </dl>}
+          </dl>
           <p className="small-muted">
             {source === 'sample'
-              ? 'Pick another example to compare scoring, shooting, rebounding, assists, steals and model estimates.'
-              : 'Compare with a teammate or someone you scored recently, even from another team or season.'}
+              ? 'Choose another career to compare scoring, shooting, rebounding, assists and steals.'
+              : 'Compare with a teammate or a player you viewed recently, even from another team or season.'}
           </p>
         </>
       )}
@@ -167,63 +173,61 @@ export function Comparison({ primary, roster, recent }: {
   );
 }
 
-export function Scenarios({ score: { prediction, selection } }: { score: Score }) {
-  const { features, scenarios, probability } = prediction;
-  const initialCount = features.find(f => f.name === 'award_count')?.used;
-  const initialRebounds = features.find(f => f.name === 'tot_drb')?.used;
-  const [count, setCount] = useState(initialCount);
-  const [rebounds, setRebounds] = useState(initialRebounds);
-  const curve = scenarios?.find(row => row.rebounds === rebounds);
-  if (!curve || count === undefined || probability === null || curve.probabilities[count] === undefined) return null;
-  const baseline = count === initialCount && rebounds === initialRebounds;
-  const score = baseline ? probability : curve.probabilities[count];
-  const delta = (score - probability) * 100;
-  // Keep the axis fixed as either input changes.
-  const ceiling = Math.max(0.1, Math.ceil(Math.max(...scenarios.flatMap(s => s.probabilities)) * 10) / 10);
+function change(value: number) {
+  return (value > 0 ? '+' : '') + value.toFixed(3);
+}
+
+export function Scenarios({ scenarios }: { scenarios: Models['AwardCurve'][] }) {
+  const [count, setCount] = useState(0);
+  const [rebounds, setRebounds] = useState(0);
+  const curve = scenarios.find(row => row.rebounds === rebounds);
+  if (!curve || curve.changes[count] === undefined) return null;
+  // The two historical coefficients are positive. Share the same scale across all choices.
+  const ceiling = Math.max(1, Math.ceil(Math.max(...scenarios.flatMap(s => s.changes))));
   return (
     <section className="wnba-section">
-      <p className="kicker">Hypothetical scenario · {selection.player}</p>
-      <h3>What if we knew two more stats?</h3>
+      <p className="kicker">Hypothetical scenario · Retired model</p>
+      <h3>How much weight did awards carry?</h3>
       <p>
-        The sample leaves out career defensive rebounds and awards. Try replacing their training
-        medians. The model keeps every other input fixed, including AP awards.
+        Add defensive rebounds and choose a bar to add award entries. The chart shows the
+        change in the model’s log odds of reaching the NCAA cutoff. All other inputs,
+        including AP honors, stay fixed.
       </p>
       <div className="wnba-title cleaner-options">
         <label>
-          Career defensive rebounds
+          Additional defensive rebounds
           <select value={rebounds} onChange={e => setRebounds(Number(e.target.value))}>
             {scenarios.map(row => (
-              <option key={row.rebounds} value={row.rebounds}>
-                {row.rebounds}{row.rebounds === initialRebounds ? ' (median)' : ''}
-              </option>
+              <option key={row.rebounds} value={row.rebounds}>{row.rebounds}</option>
             ))}
           </select>
         </label>
         <output aria-live="polite">
-          <strong>{percent(score)}</strong> with {count} {count === 1 ? 'award' : 'awards'}
-          <span>{baseline ? 'Original estimate' : (delta > 0 ? '+' : '') + delta.toFixed(2) + ' percentage points'}</span>
+          <strong>{change(curve.changes[count])}</strong> change in log odds
+          <span>{count} extra award {count === 1 ? 'entry' : 'entries'} · {rebounds} extra rebounds</span>
         </output>
       </div>
-      <div className="wnba-curve" role="group" aria-label="Career awards, choose a bar">
-        <span aria-hidden="true">{percent(ceiling)}</span>
-        {curve.probabilities.map((value, index) => (
+      <div className="wnba-curve" role="group" aria-label="Additional award entries">
+        <span aria-hidden="true">{ceiling} log odds</span>
+        {curve.changes.map((value, index) => (
           <button key={index} type="button" aria-pressed={index === count} onClick={() => setCount(index)}
-            aria-label={index + (index === 1 ? ' award, ' : ' awards, ') + percent(value)}>
+            aria-label={index + (index === 1 ? ' extra award entry, ' : ' extra award entries, ') + change(value) + ' change in log odds'}>
             <span><i style={{ height: (value / ceiling) * 100 + '%' }} /></span>
             {index}
           </button>
         ))}
       </div>
       <div className="wnba-title">
-        <span>Choose a bar to change the award count.</span>
+        <span>Additional award entries</span>
         <button type="button" className="text-link" onClick={() => {
-          setCount(initialCount);
-          setRebounds(initialRebounds);
+          setCount(0);
+          setRebounds(0);
         }}>Reset scenario</button>
       </div>
       <p className="small-muted">
-        I used the same model for each combination. The differences show how much a missing stat
-        can matter. They can't tell us what earning another award would do for someone's career.
+        These changes are the same for every player because the model uses fixed weights.
+        The exercise leaves the career record intact. It can’t tell us what earning an award
+        would change in a player’s career.
       </p>
     </section>
   );

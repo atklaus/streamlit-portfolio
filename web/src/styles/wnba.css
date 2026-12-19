@@ -8,6 +8,8 @@
   display: grid;
   grid-template-columns: 0.55fr 1.2fr 1.3fr 1fr;
 }
+.wnba-picker[data-source='sample'] { grid-template-columns: 1fr 1.15fr 1fr; }
+.wnba-version { color: var(--color-muted); font-size: .85rem; padding-bottom: 18px; }
 .wnba-picker label { grid-template-columns: minmax(0, 1fr); }
 .wnba-picker input[type='search'] { min-width: 0; }
 .wnba-matches { grid-column: 1 / -1; align-items: center; font-size: .9rem; }
@@ -118,6 +120,7 @@
   .wnba-picker label:nth-child(n+3) { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
+  .wnba-picker[data-source='sample'] { grid-template-columns: minmax(0, 1fr); }
   .wnba-form .button { padding-inline: 11px; }
   .wnba-title output { text-align: left; }
   .wnba-title .button-primary { width: 100%; }

@@ -17,18 +17,18 @@ export const components = {
   react: {
     title: 'React', layer: 'Application', status: 'Implemented',
     purpose: 'The browser starts with prerendered HTML. React takes over when you choose a player, drop a photo or change a simulation.',
-    choice: 'The Lab can do its own calculations in the browser. A basketball prediction needs the saved Python model on the server.',
+    choice: 'The Lab can do its own calculations in the browser. The basketball page uses the saved Python model to explain each stat’s contribution.',
     inputs: {},
   },
   api: {
     title: 'FastAPI', layer: 'Application', status: 'Implemented',
-    purpose: 'FastAPI serves the built pages, validates requests and returns model results. A successful WNBA prediction can also queue a submission event.',
-    choice: 'The prediction can finish even if recording fails. The public API has no endpoint for reading the event history.',
-    inputs: {react: 'requests a prediction'},
+    purpose: 'FastAPI serves the built pages, validates requests and returns model results. A WNBA profile request can also queue a submission event.',
+    choice: 'The request can finish even if recording fails. The public API has no endpoint for reading the event history.',
+    inputs: {react: 'requests college stats'},
   },
   recorder: {
     title: 'Event recorder', layer: 'Collection', status: 'Opt-in · tested locally',
-    purpose: 'The recorder keeps a short history of actions for each visit. It ignores repeated action IDs and suppresses identical predictions within two seconds.',
+    purpose: 'The recorder keeps a short history of actions for each visit. It ignores repeated action IDs and suppresses identical WNBA submissions within two seconds.',
     choice: 'That history lives in one process. Multiple workers or a restart could lose track of repeats. I’d revisit this before adding workers.',
     inputs: {api: 'queues a background task'},
   },

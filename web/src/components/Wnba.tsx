@@ -1,9 +1,9 @@
 import { tracking } from '../api/telemetry';
 import { useEffect, useRef, useState } from 'react';
-import { Comparison, SampleLine, Scenarios, sameSelection, type Score } from './WnbaComparison';
+import { Comparison, SampleLine, Scenarios, inspect, sameSelection, type Profile } from './WnbaComparison';
 import { submit } from '../api/client';
 import type { components } from '../api/openapi.generated';
-import { ModelPage, percent, RequestStatus } from './ModelTools';
+import { ModelPage, RequestStatus } from './ModelTools';
 
 type Models = components['schemas'];
 type Query = Models['RosterQuery'];
@@ -29,32 +29,34 @@ const statNames: Record<string, string> = {
   tot_drb: 'Defensive rebounds',
   tot_pts: 'Total points',
   AP_count: 'AP awards',
-  award_count: 'Total awards',
+  award_count: 'Award entries',
 };
 
-function Contributions({ score: { prediction: result, selection } }: { score: Score }) {
+function Contributions({ profile: { result, selection } }: { profile: Profile }) {
   const [bySize, setBySize] = useState(true);
   const features = [...result.features];
   if (bySize) features.sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
   const largest = Math.max(0, ...features.map(f => Math.abs(f.contribution)));
   return (
     <details className="wnba-section">
-      <summary>How did each stat affect the estimate?</summary>
+      <summary>How did each stat affect the retired model?</summary>
       <p>
-        For {selection.player}, a positive contribution pushes the estimate up. A negative one pulls it down.
-        These are patterns the model learned, so they can't tell us what caused a player's success.
-        Several stats describe the same shots. Holding the others fixed can give a stat a surprising sign.
+        Each bar shows how {selection.player}’s college stats moved the model’s log odds of
+        reaching 22.425 NCAA career Win Shares. Positive values move right and negative values
+        move left. Several fields describe the same shots, so a negative weight on scoring
+        doesn’t mean that scoring hurts a player.
       </p>
       <p>
-        Each bar shows a standardized value multiplied by its model weight.
-        Add the contributions to the intercept ({result.intercept?.toFixed(3)}) to get the total log odds.
-        Shooting inputs are fractions, so 0.56 means 56%. A missing input shows the median the model used.
+        Each contribution is the standardized input multiplied by its weight. The model adds
+        these contributions to an intercept of {result.intercept.toFixed(3)}.
+        Shooting inputs are fractions, so 0.56 means 56%. “Median” marks a value filled in
+        from the training data.
       </p>
       <label className="cleaner-toggle">
         <input type="checkbox" checked={bySize} onChange={e => setBySize(e.target.checked)} />
         Show the largest contributions first
       </label>
-      <table aria-label="College stats and their contributions to the estimate">
+      <table aria-label="College stats and their contributions to the retired model">
         <thead>
           <tr>
             <th scope="col">College stat</th>
@@ -91,13 +93,13 @@ export function Wnba() {
   const [roster, setRoster] = useState<Models['Roster']>();
   const [player, setPlayer] = useState('');
   const [search, setSearch] = useState('');
-  const [score, setScore] = useState<Score>();
-  const [recent, setRecent] = useState<Score[]>([]);
+  const [profile, setProfile] = useState<Profile>();
+  const [recent, setRecent] = useState<Profile[]>([]);
   const [busy, setBusy] = useState('Loading roster…');
   const [error, setError] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
   const playerSelect = useRef<HTMLSelectElement>(null);
-  const result = score?.prediction;
+  const result = profile?.result;
   const examples = roster?.examples ?? [];
   const example = examples.find(entry => entry.college === roster?.college && entry.player === player);
   const candidates = examples.length ? examples : roster?.players.map(name => ({
@@ -113,20 +115,20 @@ export function Wnba() {
     }
     setSearch('');
     setPlayer(name);
-    setScore(undefined);
+    setProfile(undefined);
     setError('');
     if (search) playerSelect.current?.focus();
   }
 
   useEffect(() => {
-    if (score) heading.current?.focus();
-  }, [score]);
+    if (profile) heading.current?.focus();
+  }, [profile]);
 
   async function load(query: Query) {
     if (source !== query.source) setRoster(undefined);
     setSource(query.source);
     setError('');
-    setScore(undefined);
+    setProfile(undefined);
     setSearch('');
     setBusy('Loading roster…');
     try {
@@ -145,44 +147,45 @@ export function Wnba() {
     void load({ source: 'sample' });
   }, []);
 
-  async function predict() {
+  async function review() {
     if (!roster || !player || busy) return;
     setError('');
-    setScore(undefined);
+    setProfile(undefined);
     setSearch('');
-    setBusy('Running the model…');
+    setBusy('Loading college stats…');
     try {
-      const { college, season } = roster;
-      const selection = { source, college, season, player };
-      const prediction = await submit('/api/v1/wnba/predict', { ...selection, tracking: tracking() });
-      const next = { selection, prediction };
-      setScore(next);
+      const season = source === 'sample' ? example?.end_year : roster.season;
+      if (!season) throw new Error('Missing career year. Reload the profiles and try again.');
+      const selection = { source, college: roster.college, season, player };
+      const result = await inspect({ ...selection, tracking: tracking() });
+      const next = { selection, result };
+      setProfile(next);
       setRecent(previous => [next, ...previous.filter(r => !sameSelection(r.selection, selection))].slice(0, 6));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't run the model. Try again in a moment.");
+      setError(e instanceof Error ? e.message : "Couldn't load this career. Try again in a moment.");
     } finally {
       setBusy('');
     }
   }
 
-  const missing = result?.features.filter((f) => f.raw === null).length ?? 0;
+  const missing = result?.features.filter(f => f.raw === null) ?? [];
   return (
     <ModelPage
       title="WNBA Elite Impact"
       intro={[
-        "How much can you tell about a player's future in the WNBA from their college basketball career?",
-        "I built this model using historical NCAA and WNBA statistics to see whether there were patterns in college performance that could help predict long-term professional impact.",
+        "I wanted to know how well college stats could predict a player’s impact in the WNBA. When I traced the model back to its training data, I found that it had learned to recognize college performance.",
+        "I’ve retired the predictions. You can still compare NCAA careers and see how the model weighed each stat.",
       ]}
     >
       <form
         className="cleaner-panel wnba-form"
         onSubmit={e => {
           e.preventDefault();
-          if (!search.trim()) void predict();
+          if (!search.trim()) void review();
         }}
       >
         <fieldset disabled={!!busy}>
-          <legend>Choose a player from the sample roster or look up a team and season.</legend>
+          <legend>Choose a college career or look up a team and season.</legend>
           <div className="cleaner-samples">
             {(['sample', 'live'] as const).map((mode) => (
               <button
@@ -192,14 +195,14 @@ export function Wnba() {
                 aria-pressed={source === mode}
                 onClick={() => void load({ source: mode })}
               >
-                {mode === 'sample' ? 'Sample roster' : 'Live lookup'}
+                {mode === 'sample' ? 'Career profiles' : 'Live lookup'}
               </button>
             ))}
           </div>
           <p className="small-muted">
             {source === 'sample'
-              ? 'The sample includes just two of the 20 stats the model uses. The rosters and numbers are examples and may differ from historical records.'
-              : "The season determines which Sports Reference roster you see. The model uses stats from the player's whole college career, which can include games after that season."}
+              ? 'These profiles span different seasons. Each year marks the end of a player’s college career.'
+              : "The season determines which Sports Reference roster you see. Career stats can include games played after that season."}
           </p>
         </fieldset>
         {!roster && source === 'live' && (
@@ -220,18 +223,20 @@ export function Wnba() {
           </label>
         )}
         {roster && (
-          <fieldset className="cleaner-options wnba-picker" disabled={!!busy}>
-            <label>
-              Season
-              <select
-                value={roster.season}
-                onChange={(e) => void load({ source, season: Number(e.target.value) })}
-              >
-                {roster.seasons.map((year) => (
-                  <option key={year}>{year}</option>
-                ))}
-              </select>
-            </label>
+          <fieldset className="cleaner-options wnba-picker" data-source={source} disabled={!!busy}>
+            {source === 'live' && (
+              <label>
+                Season
+                <select
+                  value={roster.season}
+                  onChange={(e) => void load({ source, season: Number(e.target.value) })}
+                >
+                  {roster.seasons.map((year) => (
+                    <option key={year}>{year}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               College
               <select
@@ -262,7 +267,7 @@ export function Wnba() {
               </select>
             </label>
             <label>
-              {source === 'sample' ? 'Search all examples' : 'Search this team'}
+              {source === 'sample' ? 'Search all profiles' : 'Search this team'}
               <input type="search" value={search} placeholder="Name" onChange={e => setSearch(e.target.value)}
                 onKeyDown={e => {
                   if (e.key === 'Enter' && search.trim() && matches.length === 1) {
@@ -284,98 +289,102 @@ export function Wnba() {
         )}
         {roster && (
           <div className="wnba-title">
-            {example && <SampleLine stats={example.stats} />}
+            {example && (
+              <div>
+                <SampleLine stats={example.stats} />
+                <p className="small-muted">
+                  {example.college} · Through {example.end_year} ·{' '}
+                  <a className="text-link" href={example.reference} target="_blank" rel="noreferrer"
+                    aria-label={'Player reference for ' + example.player + ' (opens in a new tab)'}>
+                    Player reference
+                  </a>
+                </p>
+              </div>
+            )}
             <button className="button button-primary" disabled={!!busy || !player || !!search.trim()}>
-              Estimate elite impact
+              Explore college stats
             </button>
           </div>
         )}
         <RequestStatus busy={busy} error={error} />
       </form>
       <div>
-        {result && score && roster && (
+        {result && profile && roster && (
           <section className="cleaner-panel wnba-result">
             <p className="kicker">
-              {player} · {roster.college} · {roster.season} · {source === 'sample' ? 'Sample roster' : 'Live lookup'}
+              {player} · {roster.college} · {source === 'sample' ? 'Through' : 'Roster year'} {profile.selection.season}
             </p>
             <h2 ref={heading} tabIndex={-1}>
-              {result.probability === null
-                ? 'Probability unavailable'
-                : percent(result.probability) + ' estimated chance'}
+              {result.observed} of {result.required} inputs available
             </h2>
             <p>
-              {result.probability !== null && "That's the estimate for reaching 22.425 career Win Shares in the WNBA. "}
-              The model predicts a career total {result.label ? 'at or above' : 'below'}{' '}
-              {result.probability === null ? '22.425 WNBA Win Shares.' : 'that cutoff.'}
+              <strong>WNBA prediction unavailable.</strong> The retired model used NCAA career
+              Win Shares as its outcome. Even a complete record can’t tell us how this player
+              would perform in the WNBA.
             </p>
-            {missing > 0 && (
+            {missing.length > 0 && (
               <p>
-                {missing} of the {result.features.length} stats {missing === 1 ? 'was' : 'were'} missing.
-                For each one, the model used the median (middle value) from the training data.
-                That can change the estimate quite a bit. I haven't verified how well these probabilities match real outcomes.
+                The historical calculation fills {missing.length} missing {missing.length === 1 ? 'input' : 'inputs'} with
+                training medians. Missing {missing.length === 1 ? 'field' : 'fields'} ·{' '}
+                {missing.map(f => statNames[f.name] ?? f.name).join(', ')}.
               </p>
             )}
             {source === 'live' && (
               <p>
-                Live lookup returns AP awards as <code>ap_count</code>. The model expects <code>AP_count</code>,
-                so it uses the median even when the player has awards listed.
+                The historical model counts award entries separately from individual AP honors.
+                If the live page has no award list, both inputs are missing.
               </p>
             )}
-            <Comparison primary={score} roster={roster} recent={recent} />
-            {source === 'sample' && <Scenarios score={score} />}
-            <Contributions score={score} />
+            <p className="small-muted wnba-version">
+              Retired model · <code>{result.model_version}</code>
+              {example && <> · Profile · <code>{example.version}</code></>}
+            </p>
+            <Comparison primary={profile} roster={roster} recent={recent} />
+            <Scenarios scenarios={result.scenarios} />
+            <Contributions profile={profile} />
           </section>
         )}
       </div>
       <div className="engineering-note">
-        <h2>What counts as elite?</h2>
+        <h2>Why I retired the WNBA predictions</h2>
         <p>
-          For this project, I needed a way to define what an elite WNBA career looks like.
-          I used career Win Shares, a statistic that estimates how much a player contributes to their team's wins.
+          Win Shares estimates how much a player contributes to team wins. I wanted to predict
+          career Win Shares in the WNBA. But the professional data in the training table only
+          had Win Shares per 48 minutes. The total in <code>adv_ws</code> came from college games.
         </p>
         <p>
-          I connected historical college basketball stats with WNBA careers. Of the 532 players
-          with recorded career Win Shares in the dataset, 133 reached 22.425 or more. That's the
-          top quarter of this group, and it's where I set the cutoff.
+          I retrained the model using that college total and reproduced the saved weights.
+          Among 532 records with NCAA career Win Shares, 133 reached the top quarter.
+          The cutoff was 22.425.
         </p>
-        <dl className="wnba-line wnba-quartiles" aria-label="Career Win Shares among the 532 recorded outcomes">
+        <dl className="wnba-line wnba-quartiles" aria-label="NCAA career Win Shares across 532 records">
           <div><dt>Lower quartile</dt><dd>12.575</dd></div>
           <div><dt>Median</dt><dd>17.5</dd></div>
           <div><dt>Upper quartile</dt><dd>22.425</dd></div>
         </dl>
         <p>
-          The saved model includes these quartiles in <code>feature_schema.json</code>.
-          I don't have individual outcomes here to place a player in that group.
-        </p>
-        <p>
-          The model estimates how likely a player is to reach that mark.
-          It can't tell you whether someone will be drafted, make a roster or have a successful career.
-        </p>
-        <h3>How much weight should you give the estimate?</h3>
-        <p>
-          There are plenty of things a box score can't tell you about a player. Injuries, opportunity,
-          development, coaching and team fit can all influence how a professional career turns out.
-          The game also changes from one era to the next.
-        </p>
-        <p>
-          I don't have reproducible holdout or calibration results for this version. That means I can't
-          verify how often it gets the answer right for new players, or whether one in five players
-          with a 20% estimate actually reaches the cutoff.
+          The same college games supplied both the inputs and the outcome. And the original
+          sample only included players with WNBA stats, so it can’t tell us who will make the league.
         </p>
         <details>
-          <summary>How the model uses college stats</summary>
+          <summary>How much data was missing?</summary>
           <p>
-            The model starts with 99 college inputs, fills in missing numbers with training medians
-            and puts the values on a common scale. It uses 20 of those inputs, including shooting,
-            minutes played and awards, in a logistic regression that estimates the probability of
-            reaching the cutoff. WNBA Win Shares are only used to define the outcome.
+            The logistic regression used 20 of 99 inputs after filling gaps with training medians
+            and putting the values on a common scale. The old examples supplied just two of the
+            20 inputs, points per game and two-point shooting. Both had negative weights.
+            The other 18 inputs took the same median values for every player.
+          </p>
+          <p>
+            Four profiles here come from the archived training tables. Two more use published
+            career totals. You can check each profile’s coverage and inspect the individual
+            inputs above.
           </p>
         </details>
         <a className="text-link" href="/api/v1/wnba/paper" download>
           Download the original study (PDF)
         </a>
         <p className="small-muted">
-          The paper covers an earlier version, so its results may differ from what you see here.
+          The earlier study examined WNBA Win Shares per 48 minutes. Its results apply to that separate question.
         </p>
       </div>
     </ModelPage>

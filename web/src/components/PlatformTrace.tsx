@@ -21,8 +21,8 @@ function stages(replay: boolean, missing: boolean): Stage[] {
   return [
     {
       label: 'Record',
-      title: 'Someone runs a WNBA prediction',
-      explanation: 'After a successful prediction, FastAPI can record a submission in the background. I’m showing a few fields from the first event. The prediction itself doesn’t need this pipeline.',
+      title: 'Someone explores a college career',
+      explanation: 'When the WNBA page loads a player’s stats, FastAPI can record a submission in the background. The event still uses the original form name, “predict”.',
       before: { form: 'predict', page: 'wnba_success' },
       after: run.event,
     },
@@ -112,14 +112,14 @@ export function PlatformTrace({ inspect }: { inspect: (model: Model) => void }) 
   const last = index === steps.length - 1;
   return <section className="platform-tour" aria-labelledby="platform-trace">
     <h2 id="platform-trace">Follow a submission</h2>
-    <p>Two records reach the same table. Should I count one prediction or two?</p>
+    <p>Two records reach the same table. Should I count one submission or two?</p>
     <div className="platform-trace">
       <div className="platform-scenario">
         <div className="stack-switch" role="group" aria-label="Synthetic example">
-          <button type="button" aria-pressed={replay} onClick={() => setReplay(true)}>One prediction, two copies</button>
-          <button type="button" aria-pressed={!replay} onClick={() => setReplay(false)}>Two predictions</button>
+          <button type="button" aria-pressed={replay} onClick={() => setReplay(true)}>One submission, two copies</button>
+          <button type="button" aria-pressed={!replay} onClick={() => setReplay(false)}>Two submissions</button>
         </div>
-        <span>Synthetic data · No predictions or events sent</span>
+        <span>Synthetic data · No requests or events sent</span>
       </div>
       <div className="platform-counts" aria-live="polite" aria-atomic="true">
         <span><b>{run.ids.length}</b> input rows</span><i aria-hidden="true">→</i>

@@ -14,10 +14,10 @@ export const projects = [
     slug: 'wnba-elite-impact',
     title: 'WNBA Elite Impact',
     discipline: 'Machine learning',
-    description: "How much can a player's college basketball career tell us about their future in the WNBA? I built a model using historical NCAA and WNBA statistics to find out.",
+    description: "I traced my WNBA predictions back to a mistake in the training data. Compare college careers and see why I retired the model.",
     href: '/work/wnba-elite-impact',
     kind: 'basketball',
-    action: 'Try the model',
+    action: 'Explore college stats',
   },
   {
     slug: 'landscape-intelligence',
