@@ -53,6 +53,18 @@ test('Cleaner restores an analysis, undoes version and merge decisions, and disc
   });
   try {
     await React.act(async () => root.render(React.createElement(ReferenceCleaner)));
+    const [autoMerge, review] = document.querySelectorAll('.cleaner-panel input[type=number]');
+    await change(autoMerge, '');
+    await change(review, '');
+    assert.equal(autoMerge.value, '');
+    assert.equal(review.value, '');
+    assert.equal(review.form.checkValidity(), false);
+    await click('Analyze references');
+    assert.equal(calls.length, 0);
+    await change(autoMerge, '100');
+    await change(review, '0');
+    assert.equal(review.form.checkValidity(), true);
+    assert.equal(review.value, '0');
     await click('Try the review sample');
     const { options } = calls[0];
     assert.deepEqual(readSettings(JSON.stringify(options)), options);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { submit } from '../api/client';
 import type { components } from '../api/openapi.generated';
 import { RequestStatus } from './ModelTools';
@@ -135,6 +135,23 @@ function CitationPair({ pair, number, choice, busy, change }: {
     </article>
   );
 }
+
+// A decision updates the review queue. The full mapping changes only on a new
+// analysis or export and can contain up to 1,500 citations.
+const ReferenceMapping = memo(function ReferenceMapping({ mapping }: { mapping: Result['mapping'] }) {
+  return (
+    <div className="cleaner-review" tabIndex={0} role="region" aria-label="Original and cleaned references">
+      {mapping.map(row => (
+        <div className="cleaner-pair" key={row.raw_reference}>
+          <span>
+            <strong>Group {row.cluster_id} · {reasons[row.reason] ?? row.reason} · Score {row.confidence}/100</strong>
+            <span>{row.raw_reference}</span><span>→ {row.canonical_reference}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+});
 
 export function CleanerReview({ result, submitted, files, busy, setBusy }: {
   result: Result;
@@ -330,16 +347,7 @@ export function CleanerReview({ result, submitted, files, busy, setBusy }: {
               ? ' This mapping includes your approved merges. Scores come from the original analysis.'
               : ' Prepare exports to see your decisions reflected here.'}
           </p>
-          <div className="cleaner-review" tabIndex={0} role="region" aria-label="Original and cleaned references">
-            {mapping.map(row => (
-              <div className="cleaner-pair" key={row.raw_reference}>
-                <span>
-                  <strong>Group {row.cluster_id} · {reasons[row.reason] ?? row.reason} · Score {row.confidence}/100</strong>
-                  <span>{row.raw_reference}</span><span>→ {row.canonical_reference}</span>
-                </span>
-              </div>
-            ))}
-          </div>
+          <ReferenceMapping mapping={mapping}/>
         </details>
       )}
       <button type="button" className="button button-primary" disabled={busy} onClick={() => void createExports()}>

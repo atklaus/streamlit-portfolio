@@ -21,6 +21,11 @@ const defaults: CleanerOptions = {
   verbose: false,
   deduplicate: false,
 };
+// Keep a cleared number field invalid until a value is entered. Zero is a valid
+// score with very different matching behavior from an unfinished edit.
+function numericDraft(value: number) {
+  return Number.isNaN(value) ? '' : value;
+}
 export function readSettings(text: string): CleanerOptions {
   const document = JSON.parse(text);
   const parsed = document.settings ?? document;
@@ -114,6 +119,8 @@ export function ReferenceCleaner() {
         throw new Error("Choose a Scopus CSV or Web of Science TXT export and check that it isn't empty.");
       if (files.reduce((sum, file) => sum + file.size, 0) > 2 * 1024 * 1024)
         throw new Error('The files exceed 2 MiB in total. Try a smaller export or fewer files.');
+      if (Object.values(settings).some(value => Number.isNaN(value)))
+        throw new Error('Fill in all matching scores, including the values in Advanced settings.');
       if (settings.review_threshold > settings.auto_merge_threshold)
         throw new Error('Set the review score at or below the auto-merge score.');
       const ignoredWords = settings.boilerplate_tokens;
@@ -182,7 +189,7 @@ export function ReferenceCleaner() {
                 if (mode === 'clean') return;
                 reset();
                 setMode('clean');
-                setOptions({ ...options, deduplicate: false });
+                setOptions({ ...options, doc_merge_threshold: defaults.doc_merge_threshold, deduplicate: false });
                 setSample('scopus');
                 setFiles([]);
               }}
@@ -294,8 +301,8 @@ export function ReferenceCleaner() {
                 min={0}
                 max={100}
                 required
-                value={options.auto_merge_threshold}
-                onChange={(event) => changeOption('auto_merge_threshold', Number(event.target.value))}
+                value={numericDraft(options.auto_merge_threshold)}
+                onChange={(event) => changeOption('auto_merge_threshold', event.target.valueAsNumber)}
               />
             </label>
             <label>
@@ -306,8 +313,8 @@ export function ReferenceCleaner() {
                 min={0}
                 max={100}
                 required
-                value={options.review_threshold}
-                onChange={(event) => changeOption('review_threshold', Number(event.target.value))}
+                value={numericDraft(options.review_threshold)}
+                onChange={(event) => changeOption('review_threshold', event.target.valueAsNumber)}
               />
             </label>
             {mode === 'merge' && (
@@ -319,20 +326,24 @@ export function ReferenceCleaner() {
                   min={50}
                   max={100}
                   required
-                  value={options.doc_merge_threshold}
-                  onChange={(event) => changeOption('doc_merge_threshold', Number(event.target.value))}
+                  value={numericDraft(options.doc_merge_threshold)}
+                  onChange={(event) => changeOption('doc_merge_threshold', event.target.valueAsNumber)}
                 />
               </label>
             )}
           </div>
           <p className="small-muted" id="reference-scores">
-            Similarity scores range from 0 to 100. The cleaner merges references that score{' '}
-            {autoMerge} or higher.
-            {review === autoMerge
-              ? " With equal scores, there's no manual review. Lower the review score to check possible matches yourself."
-              : review < autoMerge
-                ? ' You can review pairs that score at least ' + review + ' but less than ' + autoMerge + '.'
-                : ' Set the review score at or below the auto-merge score.'}
+            Similarity scores range from 0 to 100.{' '}
+            {Number.isNaN(autoMerge) || Number.isNaN(review)
+              ? 'Enter both scores to set the review range.'
+              : <>
+                The cleaner merges references that score {autoMerge} or higher.
+                {review === autoMerge
+                  ? " With equal scores, there's no manual review. Lower the review score to check possible matches yourself."
+                  : review < autoMerge
+                    ? ' You can review pairs that score at least ' + review + ' but less than ' + autoMerge + '.'
+                    : ' Set the review score at or below the auto-merge score.'}
+              </>}
           </p>
           {mode === 'merge' && (
             <p className="small-muted" id="document-score">
@@ -355,7 +366,7 @@ export function ReferenceCleaner() {
             </p>
             <p>
               The cleaner sorts each group by citation text and compares each entry with up to
-              {' '}{options.max_candidates_per_ref} entries that follow it. Identical DOIs score 100.
+              {' '}{numericDraft(options.max_candidates_per_ref) || 'the specified number of'} entries that follow it. Identical DOIs score 100.
               Otherwise, it compares the words after removing differences like punctuation and capitalization.
               A different year or first author costs ten points each. A recognized journal can add a bonus.
               If one citation contains every word of another, the word comparison alone can score 100.
@@ -381,8 +392,8 @@ export function ReferenceCleaner() {
                   required
                   min={5}
                   max={200}
-                  value={options.max_candidates_per_ref}
-                  onChange={(e) => changeOption('max_candidates_per_ref', Number(e.target.value))}
+                  value={numericDraft(options.max_candidates_per_ref)}
+                  onChange={(e) => changeOption('max_candidates_per_ref', e.target.valueAsNumber)}
                 />
               </label>
               <label>
@@ -392,8 +403,8 @@ export function ReferenceCleaner() {
                   required
                   min={0}
                   max={10}
-                  value={options.journal_match_bonus}
-                  onChange={(e) => changeOption('journal_match_bonus', Number(e.target.value))}
+                  value={numericDraft(options.journal_match_bonus)}
+                  onChange={(e) => changeOption('journal_match_bonus', e.target.valueAsNumber)}
                 />
               </label>
             </div>
