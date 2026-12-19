@@ -20,11 +20,21 @@ const defaults: CleanerOptions = {
   verbose: false,
   deduplicate: false,
 };
+const reasons: Record<string, string> = {
+  doi_exact: 'Same DOI',
+  fuzzy_high: 'Automatic match',
+  manual_merge: 'Merged after review',
+  manual_needed: 'Possible match',
+  unique: 'No match',
+};
+function count(value: number, noun: string) {
+  return value.toLocaleString('en-US') + ' ' + noun + (value === 1 ? '' : 's');
+}
 
 async function encoded(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read the selected file.'));
+    reader.onerror = () => reject(new Error("Couldn't read that file. Select it again or try another export."));
     reader.onload = () => resolve(String(reader.result).split(',')[1]);
     reader.readAsDataURL(file);
   });
@@ -48,6 +58,8 @@ export function ReferenceCleaner() {
   const [sample, setSample] = useState<Sample | null>('scopus');
   const [files, setFiles] = useState<File[]>([]);
   const [options, setOptions] = useState<CleanerOptions>(defaults);
+  const autoMerge = options.auto_merge_threshold ?? 90;
+  const review = options.review_threshold ?? 88;
   const [result, setResult] = useState<CleanerResult | null>(null);
   const [submitted, setSubmitted] = useState<CleanerRequest | null>(null);
   const [decisions, setDecisions] = useState<Record<string, string>>({});
@@ -57,7 +69,7 @@ export function ReferenceCleaner() {
   const [mapping, setMapping] = useState<CleanerResult['mapping']>([]);
   const ids = (action: string) => Object.keys(decisions).filter((id) => decisions[id] === action);
   const visible =
-    result?.pairs.filter(
+    result?.pairs.map((pair, index) => ({ ...pair, number: index + 1 })).filter(
       (pair) =>
         pair.confidence >= minimum &&
         [pair.raw_reference_a, pair.raw_reference_b].some((text) =>
@@ -82,23 +94,21 @@ export function ReferenceCleaner() {
     reset();
     setBusy(true);
     try {
-      if (!sample && !files.length) throw new Error('Select at least one file.');
-      if (files.length > 5 || files.some((file) => !/\.(csv|txt)$/i.test(file.name) || !file.size))
-        throw new Error('Select up to five nonempty CSV or TXT files.');
+      if (!sample && !files.length) throw new Error('Select at least one file or choose a sample.');
+      if (files.length > 5) throw new Error('Choose up to five files to merge.');
+      if (files.some((file) => !/\.(csv|txt)$/i.test(file.name) || !file.size))
+        throw new Error("Choose a Scopus CSV or Web of Science TXT export and check that it isn't empty.");
       if (files.reduce((sum, file) => sum + file.size, 0) > 2 * 1024 * 1024)
-        throw new Error('Combined file size must be at most 2 MiB.');
-      if ((options.review_threshold ?? 88) > (options.auto_merge_threshold ?? 90))
-        throw new Error('Review threshold must not exceed the auto-merge threshold.');
+        throw new Error('The files exceed 2 MiB in total. Try a smaller export or fewer files.');
+      if (review > autoMerge)
+        throw new Error('Set the review score at or below the auto-merge score.');
+      const ignoredWords = tokens.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+      if (ignoredWords.length > 40 || ignoredWords.some((word) => word.length > 40))
+        throw new Error('In Advanced settings, enter up to 40 words to ignore, each at most 40 characters long.');
       const body: CleanerRequest = {
         mode,
         sample,
-        options: {
-          ...options,
-          boilerplate_tokens: tokens
-            .split(',')
-            .map((t) => t.trim().toLowerCase())
-            .filter(Boolean),
-        },
+        options: { ...options, boilerplate_tokens: ignoredWords },
         files: await Promise.all(
           files.map(async (file) => {
             const suffix = file.name.toLowerCase().endsWith('.csv') ? '.csv' : '.txt';
@@ -112,7 +122,7 @@ export function ReferenceCleaner() {
       setResult(data);
       setMapping(data.mapping);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Analysis failed.');
+      setError(err instanceof Error ? err.message : 'Check the export format and try again.');
     } finally {
       setBusy(false);
     }
@@ -132,7 +142,7 @@ export function ReferenceCleaner() {
       setExports(data.exports);
       setMapping(data.mapping);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Export failed.');
+      setError(err instanceof Error ? err.message : "Couldn't prepare the files. Try again.");
     } finally {
       setBusy(false);
     }
@@ -142,8 +152,11 @@ export function ReferenceCleaner() {
     setOptions((previous) => ({ ...previous, [key]: value }));
   }
   return (
-    <section className="cleaner-section" aria-labelledby="cleaner-heading">
-      <h2 id="cleaner-heading">Clean and reconcile references.</h2>
+    <section className="cleaner-section" aria-label="Clean references">
+      <p>
+        Upload your Scopus or Web of Science exports below. You can also use the sample files if you'd
+        like to see how it works.
+      </p>
       <form
         className="cleaner-panel"
         onSubmit={(event) => {
@@ -152,7 +165,7 @@ export function ReferenceCleaner() {
         }}
       >
         <fieldset disabled={busy}>
-          <legend>Choose your task</legend>
+          <legend>What would you like to do?</legend>
           <div className="stack-switch">
             <button
               type="button"
@@ -181,9 +194,14 @@ export function ReferenceCleaner() {
               Merge exports
             </button>
           </div>
+          <p className="small-muted">
+            {mode === 'clean'
+              ? 'Standardize the cited references in one file and keep the original export format.'
+              : 'Combine up to five files into one CSV. The cleaner merges duplicate documents first, then checks their reference lists.'}
+          </p>
         </fieldset>
         <fieldset disabled={busy}>
-          <legend>Source files</legend>
+          <legend>{mode === 'clean' ? 'Choose a file' : 'Choose your files'}</legend>
           <div className="cleaner-samples">
             {(mode === 'merge' ? ['both'] : ['scopus', 'wos']).map((item) => (
               <button
@@ -198,7 +216,7 @@ export function ReferenceCleaner() {
                 }}
               >
                 {item === 'both'
-                  ? 'Scopus + WoS sample'
+                  ? 'Scopus and Web of Science samples'
                   : item === 'scopus'
                     ? 'Scopus sample'
                     : 'Web of Science sample'}
@@ -225,6 +243,7 @@ export function ReferenceCleaner() {
               <input
                 type="file"
                 id="cleaner-files"
+                aria-describedby="cleaner-limits cleaner-privacy"
                 accept=".csv,.txt"
                 multiple={mode === 'merge'}
                 onChange={(event) => {
@@ -232,20 +251,29 @@ export function ReferenceCleaner() {
                   setFiles(Array.from(event.target.files ?? []));
                 }}
               />
-              <p>{files.map((file) => file.name).join(', ')}</p>
+              {!!files.length && <p>{files.map((file) => file.name).join(', ')}</p>}
+              <p className="small-muted" id="cleaner-limits">
+                Include the References column in Scopus or the cited references in Web of Science plain text.
+                The combined limit is 2 MiB, 1,000 documents and 5,000 references, with up to 1,500 distinct entries.
+              </p>
             </div>
           )}
-          <p className="small-muted">
-            Use up to five files in Merge. The combined limit is 2 MiB, 1,000 documents and 5,000 references
-            with at most 1,500 distinct entries. Temporary files are removed after processing.
+          <p className="small-muted" id="cleaner-privacy">
+            The server processes uploads when you analyze references and again when you prepare exports.
+            It removes temporary files after each request. Filenames stay in your browser.
           </p>
         </fieldset>
         <fieldset disabled={busy}>
-          <legend>Matching thresholds</legend>
+          <legend>Matching settings</legend>
+          <p>
+            The default settings are a good place to start. If you're working with a particularly messy
+            dataset, you can adjust how closely records need to match.
+          </p>
           <div className="cleaner-options">
             <label>
-              Auto-merge confidence
+              Auto-merge score
               <input
+                aria-describedby="reference-scores"
                 type="number"
                 min={0}
                 max={100}
@@ -255,8 +283,9 @@ export function ReferenceCleaner() {
               />
             </label>
             <label>
-              Review confidence
+              Review score
               <input
+                aria-describedby="reference-scores"
                 type="number"
                 min={0}
                 max={100}
@@ -267,8 +296,9 @@ export function ReferenceCleaner() {
             </label>
             {mode === 'merge' && (
               <label>
-                Document merge confidence
+                Document merge score
                 <input
+                  aria-describedby="document-score"
                   type="number"
                   min={50}
                   max={100}
@@ -279,18 +309,53 @@ export function ReferenceCleaner() {
               </label>
             )}
           </div>
-          <p className="small-muted">
-            Higher auto-merge thresholds reduce automatic matches. Pairs between the review and auto-merge
-            thresholds are presented for explicit approval.
+          <p className="small-muted" id="reference-scores">
+            Similarity scores range from 0 to 100. The cleaner merges references that score{' '}
+            {autoMerge} or higher.
+            {review === autoMerge
+              ? " With equal scores, there's no manual review. Lower the review score to check possible matches yourself."
+              : review < autoMerge
+                ? ' You can review pairs that score at least ' + review + ' but less than ' + autoMerge + '.'
+                : ' Set the review score at or below the auto-merge score.'}
           </p>
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>Matching options</legend>
+          {mode === 'merge' && (
+            <p className="small-muted" id="document-score">
+              Documents with the same DOI merge automatically. If a DOI is missing, the titles must meet
+              the document merge score (50–100) and the year and first author must match.
+            </p>
+          )}
+          <details>
+            <summary>How matching works</summary>
+            <p>
+              The same publication can appear a little differently depending on where it came from.
+              A title might be formatted differently, an author's name might be abbreviated or one
+              record might be missing a DOI.
+            </p>
+            <p>
+              A DOI is a digital object identifier. The cleaner groups cited references by DOI when
+              available. References without one go into separate groups based on year and first author
+              or, if those are missing, the citation text. A missing DOI can keep two versions apart.
+            </p>
+            <p>
+              Within each group the cleaner compares likely matches. Identical DOIs score 100.
+              Otherwise, it compares the words after removing differences like punctuation and capitalization.
+              A high score can still pair two different publications.
+            </p>
+            <p>
+              Linked references form a cluster. The cleaner uses one version throughout the cluster,
+              preferring entries with a DOI, then the longest citation. You can trace each change in
+              the reference mapping file.
+            </p>
+            <p>
+              You can review up to 500 pairs per run. If you get more, raise the review score
+              or try a smaller file.
+            </p>
+          </details>
           <details>
             <summary>Advanced settings</summary>
             <div className="cleaner-options">
               <label>
-                Max candidates per reference
+                Candidates per reference (5–200)
                 <input
                   type="number"
                   required
@@ -301,7 +366,7 @@ export function ReferenceCleaner() {
                 />
               </label>
               <label>
-                Journal match bonus
+                Journal match bonus (0–10 points)
                 <input
                   type="number"
                   required
@@ -312,8 +377,12 @@ export function ReferenceCleaner() {
                 />
               </label>
             </div>
+            <p className="small-muted">
+              A higher candidate limit lets the cleaner check more pairs in each group, which can take
+              longer. The bonus adds points when both citations name the same recognized journal.
+            </p>
             <label className="cleaner-upload">
-              Boilerplate tokens (comma-separated)
+              Words to ignore when comparing records (separate with commas)
               <input
                 maxLength={400}
                 value={tokens}
@@ -325,10 +394,10 @@ export function ReferenceCleaner() {
             </label>
             {(
               [
-                ['enable_structured_override', 'Boost matching year, volume and page to at least 98%'],
-                ['enable_initials_normalization', 'Join separated author initials'],
-                ['deduplicate', 'Remove repeated canonical references within each document'],
-                ['verbose', 'Show full reference mapping'],
+                ['enable_structured_override', 'Raise the score to at least 98 if year, volume and page all match'],
+                ['enable_initials_normalization', 'Treat initials like A. B. and AB as equivalent'],
+                ['deduplicate', 'Remove repeated references from each document after matching'],
+                ['verbose', 'Show the full reference mapping on this page'],
               ] as const
             ).map(([field, label]) => (
               <label key={field} className="cleaner-toggle">
@@ -342,47 +411,53 @@ export function ReferenceCleaner() {
             ))}
           </details>
         </fieldset>
+        {result && <p>Changing the files or settings clears your review, as does running the analysis again.</p>}
         <button className="button button-primary" type="submit" disabled={busy}>
-          {busy ? 'Processing…' : 'Analyze references'}
+          {busy && !result ? 'Processing…' : 'Analyze references'}
         </button>
       </form>
-      <RequestStatus error={error} busy={busy ? 'Processing references…' : ''} />
+      {!result && <RequestStatus error={error} busy={busy ? 'Processing references…' : ''} />}
       {result && (
         <section className="cleaner-panel" aria-labelledby="review-heading">
-          <h3 id="review-heading">Review results</h3>
+          <h2 id="review-heading">Review results</h2>
           <p role="status">
-            {result.summary.references} references across {result.summary.documents} documents.{' '}
-            {result.summary.canonical_documents} documents remain after processing.
+            Found {count(result.summary.references, 'reference')} across {count(result.summary.documents, 'document')}.
+            {mode === 'merge' && ' The combined file contains ' + count(result.summary.canonical_documents, 'document') + '.'}
           </p>
           {result.sources.map((item, i) => (
             <p className="small-muted" key={i}>
               {files[i]?.name ?? 'Sample'} · {item.format === 'scopus_csv' ? 'Scopus' : 'Web of Science'} ·{' '}
-              {item.documents} documents · {item.references} references
+              {count(item.documents, 'document')} · {count(item.references, 'reference')}
             </p>
           ))}
           <dl className="cleaner-stats">
             <div>
-              <dt>Documents</dt>
+              <dt>Original documents</dt>
               <dd>{result.summary.documents}</dd>
             </div>
             <div>
-              <dt>Unique references</dt>
+              <dt>Distinct citations</dt>
               <dd>{result.summary.unique_references}</dd>
             </div>
             <div>
-              <dt>Merged clusters</dt>
+              <dt>Auto-merged groups</dt>
               <dd>{result.summary.merged_clusters}</dd>
             </div>
             <div>
-              <dt>Review pairs</dt>
+              <dt>Pairs to review</dt>
               <dd>{result.summary.review_pairs}</dd>
             </div>
           </dl>
           {result.pairs.length ? (
             <>
-              <p className="small-muted">
-                Only approved pairs merge manually. “Keep separate” flags conflicts with automatic or indirect
-                merges. Uncertain pairs remain undecided in the review export.
+              <p>
+                Some matches are less straightforward than others. Compare each pair and decide whether
+                the references point to the same publication.
+              </p>
+              <p>
+                Choose <strong>Merge</strong> to combine a pair when you prepare exports.
+                {' '}<strong>Keep separate</strong> blocks the export if other matches link the pair.
+                {' '}<strong>Not sure</strong> records an undecided pair without changing other matches.
               </p>
               <div className="cleaner-options">
                 <label>
@@ -390,7 +465,7 @@ export function ReferenceCleaner() {
                   <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
                 </label>
                 <label>
-                  Minimum confidence
+                  Minimum similarity score
                   <input
                     type="number"
                     min={0}
@@ -404,18 +479,19 @@ export function ReferenceCleaner() {
                 {visible.length} visible · {ids('merge').length} approved · {ids('keep').length} kept separate
               </p>
               {visible.length === 0 && (
-                <p>No pairs match these filters. Clear the search or lower the minimum confidence.</p>
+                <p>No pairs match these filters. Clear the search or lower the minimum score.</p>
               )}
               <div className="cleaner-review">
-                {visible.map((pair, index) => (
+                {visible.map((pair) => (
                   <label key={pair.id} className="cleaner-pair">
-                    <span>
-                      <strong>{pair.confidence}% similarity</strong>
+                    <span className="comparison" id={'comparison-' + pair.number}>
+                      <strong>Pair {pair.number} · Similarity {pair.confidence}/100</strong>
                       <span>{pair.raw_reference_a}</span>
                       <span>{pair.raw_reference_b}</span>
                     </span>
                     <select
-                      aria-label={'Decision for pair ' + (index + 1)}
+                      aria-label={'Decision for pair ' + pair.number}
+                      aria-describedby={'comparison-' + pair.number}
                       disabled={busy}
                       value={decisions[pair.id] ?? 'unsure'}
                       onChange={(e) => {
@@ -435,19 +511,27 @@ export function ReferenceCleaner() {
             </>
           ) : (
             <p>
-              No pairs require manual review at these thresholds. To review more candidates, lower the review
-              confidence below the auto-merge confidence.
+              {result.summary.references === 0
+                ? 'No references found. Check that your export includes cited references.'
+                : 'No pairs to review at these scores. You can prepare exports now.'}
+              {sample === 'scopus' && ' To try manual review with this sample, set auto-merge to 100 and review to 90.'}
             </p>
           )}
           {!!mapping.length && (
             <details>
-              <summary>Reference mapping · {mapping.length} entries</summary>
-              <div className="cleaner-review" tabIndex={0}>
+              <summary>Reference mapping · {count(mapping.length, 'reference')}</summary>
+              <p>
+                Each original citation points to the version used for its group.
+                {exports.length
+                  ? ' This mapping includes your approved merges. Scores come from the original analysis.'
+                  : ' Prepare exports to see your decisions reflected here.'}
+              </p>
+              <div className="cleaner-review" tabIndex={0} role="region" aria-label="Original and cleaned references">
                 {mapping.map((row) => (
                   <div className="cleaner-pair" key={row.raw_reference}>
                     <span>
                       <strong>
-                        Cluster {row.cluster_id} · {row.reason} · {row.confidence}%
+                        Group {row.cluster_id} · {reasons[row.reason] ?? row.reason} · Score {row.confidence}/100
                       </strong>
                       <span>{row.raw_reference}</span>
                       <span>→ {row.canonical_reference}</span>
@@ -463,11 +547,19 @@ export function ReferenceCleaner() {
             disabled={busy}
             onClick={() => void createExports()}
           >
-            Prepare exports
+            {busy ? 'Preparing exports…' : 'Prepare exports'}
           </button>
+          <RequestStatus error={error} busy={busy ? 'Applying review decisions…' : ''} />
           {!!exports.length && (
             <div className="cleaner-downloads">
               <h3>Download results</h3>
+              <p role="status">
+                {mode === 'merge'
+                  ? 'The merged CSV includes one row per document after matching. The document mapping shows which records were combined.'
+                  : 'The cleaned file keeps your original export format.'}
+                {' '}The reference mapping shows each replacement. The review file lists your decisions,
+                and the JSON summary includes settings and counts.
+              </p>
               {exports.map((artifact) => (
                 <button
                   type="button"
@@ -482,10 +574,6 @@ export function ReferenceCleaner() {
           )}
         </section>
       )}
-      <p className="figure-note">
-        Document matching checks DOI first, then title similarity within year and author groups. For manual
-        reference review, set the review threshold lower than the automatic threshold.
-      </p>
     </section>
   );
 }

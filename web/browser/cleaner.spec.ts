@@ -4,8 +4,10 @@ import { resolve } from 'node:path';
 
 test('cleaner sample, upload, and export use the real FastAPI service', async ({ page }) => {
   await page.goto('/work/reference-cleaner/');
+  await expect(page.getByText(/With equal scores, there's no manual review/)).toBeVisible();
   await page.getByRole('button', { name: 'Analyze references' }).click();
   await expect(page.getByRole('heading', { name: 'Review results' })).toBeVisible();
+  await expect(page.getByText(/set auto-merge to 100 and review to 90/)).toBeVisible();
   await page.getByRole('button', { name: 'Prepare exports' }).click();
   await expect(page.getByRole('button', { name: 'references_cleaned.csv' })).toBeVisible();
   const sample = page.waitForEvent('download');
@@ -13,6 +15,7 @@ test('cleaner sample, upload, and export use the real FastAPI service', async ({
   const sampleBytes = await readFile((await (await sample).path())!);
   expect(sampleBytes.length).toBeGreaterThan(100);
   await page.getByRole('button', { name: 'Upload my files' }).click();
+  await expect(page.getByText(/The server processes uploads/)).toBeVisible();
   await page.getByLabel('Scopus CSV or Web of Science TXT').setInputFiles(resolve('../projects/bibclean/fixtures/scopus_sample.csv'));
   await page.getByRole('button', { name: 'Analyze references' }).click();
   await expect(page.getByRole('heading', { name: 'Review results' })).toBeVisible();
@@ -24,15 +27,37 @@ test('cleaner sample, upload, and export use the real FastAPI service', async ({
 test('review selections and combined sample export are operational', async ({ page }) => {
   await page.setViewportSize({width:375,height:820});
   await page.goto('/work/reference-cleaner/');
-  await page.getByLabel('Auto-merge confidence').fill('100');
-  await page.getByLabel('Review confidence').fill('0');
+  await page.getByLabel('Review score').fill('90');
   await page.getByRole('button', { name: 'Analyze references' }).click();
+  await expect(page.getByRole('alert')).toContainText('Set the review score at or below the auto-merge score');
+  await page.getByLabel('Auto-merge score').fill('100');
+  await expect(page.getByText(/at least 90 but less than 100/)).toBeVisible();
+  await page.getByLabel('Review score').fill('0');
+  await page.getByText('Advanced settings', { exact: true }).click();
+  await page.getByLabel('Show the full reference mapping').check();
+  await page.getByRole('button', { name: 'Analyze references' }).click();
+  await expect(page.getByRole('combobox')).toHaveCount(2);
   await page.getByRole('combobox').first().selectOption('merge');
+  await page.getByLabel('Search references').fill('Waltman');
+  await expect(page.getByRole('combobox')).toHaveCount(1);
+  await page.getByLabel('Decision for pair 2').selectOption('keep');
+  await page.getByLabel('Search references').clear();
+  await expect(page.getByText(/2 visible · 1 approved · 1 kept separate/)).toBeVisible();
   await page.getByRole('button', { name: 'Prepare exports' }).click();
   await expect(page.getByRole('button', { name: 'summary.json' })).toBeVisible();
+  const review = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'review_pairs.csv' }).click();
+  const decisions = await readFile((await (await review).path())!, 'utf8');
+  expect(decisions).toMatch(/,merge$/m);
+  expect(decisions).toMatch(/,keep$/m);
+  await page.getByText(/Reference mapping · 19 references/).click();
+  await expect(page.getByText(/Merged after review/).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   await page.getByRole('button', { name: 'Merge exports' }).click();
+  await expect(page.getByLabel('Document merge score')).toHaveValue('90');
   await page.getByRole('button', { name: 'Analyze references' }).click();
   await expect(page.getByRole('heading', { name: 'Review results' })).toBeVisible();
+  await expect(page.getByText(/combined file contains 6 documents/)).toBeVisible();
   await page.getByRole('button', { name: 'Prepare exports' }).click();
   await expect(page.getByRole('button', { name: 'merged_cleaned.csv' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
