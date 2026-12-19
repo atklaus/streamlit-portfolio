@@ -1,5 +1,6 @@
 import { tracking } from '../api/telemetry';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Comparison, SampleLine, Scenarios, sameSelection, type Score } from './WnbaComparison';
 import { submit } from '../api/client';
 import type { components } from '../api/openapi.generated';
 import { ModelPage, percent, RequestStatus } from './ModelTools';
@@ -31,18 +32,102 @@ const statNames: Record<string, string> = {
   award_count: 'Total awards',
 };
 
+function Contributions({ score: { prediction: result, selection } }: { score: Score }) {
+  const [bySize, setBySize] = useState(true);
+  const features = [...result.features];
+  if (bySize) features.sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+  const largest = Math.max(0, ...features.map(f => Math.abs(f.contribution)));
+  return (
+    <details className="wnba-section">
+      <summary>How did each stat affect the estimate?</summary>
+      <p>
+        For {selection.player}, a positive contribution pushes the estimate up. A negative one pulls it down.
+        These are patterns the model learned, so they can't tell us what caused a player's success.
+        Several stats describe the same shots. Holding the others fixed can give a stat a surprising sign.
+      </p>
+      <p>
+        Each bar shows a standardized value multiplied by its model weight.
+        Add the contributions to the intercept ({result.intercept?.toFixed(3)}) to get the total log odds.
+        Shooting inputs are fractions, so 0.56 means 56%. A missing input shows the median the model used.
+      </p>
+      <label className="cleaner-toggle">
+        <input type="checkbox" checked={bySize} onChange={e => setBySize(e.target.checked)} />
+        Show the largest contributions first
+      </label>
+      <table aria-label="College stats and their contributions to the estimate">
+        <thead>
+          <tr>
+            <th scope="col">College stat</th>
+            <th scope="col">Input</th>
+            <th scope="col">Log odds</th>
+          </tr>
+        </thead>
+        <tbody>
+          {features.map(f => (
+            <tr key={f.name}>
+              <th scope="row">
+                {statNames[f.name] && <>{statNames[f.name]}<br/></>}
+                <small><code>{f.name}</code></small>
+              </th>
+              <td>{f.raw === null && <><small>Median</small><br/></>}{f.used}</td>
+              <td>
+                {f.contribution > 0 ? '+' : ''}{f.contribution.toFixed(3)}
+                <span className="wnba-effect" aria-hidden="true">
+                  <i data-negative={f.contribution < 0} style={{
+                    width: largest ? Math.abs(f.contribution) / largest * 50 + '%' : 0,
+                  }} />
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
 export function Wnba() {
   const [source, setSource] = useState<Query['source']>('sample');
   const [roster, setRoster] = useState<Models['Roster']>();
   const [player, setPlayer] = useState('');
-  const [result, setResult] = useState<Models['Prediction']>();
+  const [search, setSearch] = useState('');
+  const [score, setScore] = useState<Score>();
+  const [recent, setRecent] = useState<Score[]>([]);
   const [busy, setBusy] = useState('Loading roster…');
   const [error, setError] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const playerSelect = useRef<HTMLSelectElement>(null);
+  const result = score?.prediction;
+  const examples = roster?.examples ?? [];
+  const example = examples.find(entry => entry.college === roster?.college && entry.player === player);
+  const candidates = examples.length ? examples : roster?.players.map(name => ({
+    college: roster.college, player: name,
+  })) ?? [];
+  const matches = candidates.filter(entry => entry.player.toLowerCase().includes(search.trim().toLowerCase()));
+
+  function choose(college: string, name: string) {
+    if (!roster) return;
+    if (college !== roster.college) {
+      const players = examples.filter(entry => entry.college === college).map(entry => entry.player);
+      setRoster({ ...roster, college, players });
+    }
+    setSearch('');
+    setPlayer(name);
+    setScore(undefined);
+    setError('');
+    if (search) playerSelect.current?.focus();
+  }
+
+  useEffect(() => {
+    if (score) heading.current?.focus();
+  }, [score]);
 
   async function load(query: Query) {
+    if (source !== query.source) setRoster(undefined);
     setSource(query.source);
     setError('');
-    setResult(undefined);
+    setScore(undefined);
+    setSearch('');
     setBusy('Loading roster…');
     try {
       const data = await submit('/api/v1/wnba/roster', query);
@@ -63,13 +148,16 @@ export function Wnba() {
   async function predict() {
     if (!roster || !player || busy) return;
     setError('');
-    setResult(undefined);
+    setScore(undefined);
+    setSearch('');
     setBusy('Running the model…');
     try {
       const { college, season } = roster;
-      setResult(
-        await submit('/api/v1/wnba/predict', { source, college, season, player, tracking: tracking() }),
-      );
+      const selection = { source, college, season, player };
+      const prediction = await submit('/api/v1/wnba/predict', { ...selection, tracking: tracking() });
+      const next = { selection, prediction };
+      setScore(next);
+      setRecent(previous => [next, ...previous.filter(r => !sameSelection(r.selection, selection))].slice(0, 6));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't run the model. Try again in a moment.");
     } finally {
@@ -87,10 +175,10 @@ export function Wnba() {
       ]}
     >
       <form
-        className="cleaner-panel"
-        onSubmit={(e) => {
+        className="cleaner-panel wnba-form"
+        onSubmit={e => {
           e.preventDefault();
-          void predict();
+          if (!search.trim()) void predict();
         }}
       >
         <fieldset disabled={!!busy}>
@@ -132,7 +220,7 @@ export function Wnba() {
           </label>
         )}
         {roster && (
-          <fieldset className="cleaner-options" disabled={!!busy}>
+          <fieldset className="cleaner-options wnba-picker" disabled={!!busy}>
             <label>
               Season
               <select
@@ -148,7 +236,12 @@ export function Wnba() {
               College
               <select
                 value={roster.college}
-                onChange={(e) => void load({ source, season: roster.season, college: e.target.value })}
+                onChange={e => {
+                  const college = e.target.value;
+                  const sample = examples.find(entry => entry.college === college);
+                  if (sample) choose(college, sample.player);
+                  else void load({ source, season: roster.season, college });
+                }}
               >
                 {roster.colleges.map((name) => (
                   <option key={name}>{name}</option>
@@ -158,35 +251,54 @@ export function Wnba() {
             <label>
               Player
               <select
+                ref={playerSelect}
                 disabled={!player}
                 value={player}
-                onChange={(e) => {
-                  setPlayer(e.target.value);
-                  setResult(undefined);
-                  setError('');
-                }}
+                onChange={e => choose(roster.college, e.target.value)}
               >
                 {roster.players.map((name) => (
                   <option key={name}>{name}</option>
                 ))}
               </select>
             </label>
+            <label>
+              {source === 'sample' ? 'Search all examples' : 'Search this team'}
+              <input type="search" value={search} placeholder="Name" onChange={e => setSearch(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && search.trim() && matches.length === 1) {
+                    e.preventDefault();
+                    choose(matches[0].college, matches[0].player);
+                  }
+                }} />
+            </label>
+            {search.trim() && (
+              <div className="cleaner-samples wnba-matches">
+                <span role="status">{matches.length ? matches.length + ' found' : 'No matches. Try a shorter name.'}</span>
+                {matches.map(entry => (
+                  <button type="button" className="button" key={entry.college + entry.player}
+                    onClick={() => choose(entry.college, entry.player)}>{entry.player} · {entry.college}</button>
+                ))}
+              </div>
+            )}
           </fieldset>
         )}
         {roster && (
-          <button className="button button-primary" disabled={!!busy || !player}>
-            Estimate elite impact
-          </button>
+          <div className="wnba-title">
+            {example && <SampleLine stats={example.stats} />}
+            <button className="button button-primary" disabled={!!busy || !player || !!search.trim()}>
+              Estimate elite impact
+            </button>
+          </div>
         )}
         <RequestStatus busy={busy} error={error} />
       </form>
-      <div aria-live="polite">
-        {result && (
-          <section className="cleaner-panel">
+      <div>
+        {result && score && roster && (
+          <section className="cleaner-panel wnba-result">
             <p className="kicker">
-              {player} · {roster?.college} · {source === 'sample' ? 'Sample roster' : 'Live lookup'}
+              {player} · {roster.college} · {roster.season} · {source === 'sample' ? 'Sample roster' : 'Live lookup'}
             </p>
-            <h2>
+            <h2 ref={heading} tabIndex={-1}>
               {result.probability === null
                 ? 'Probability unavailable'
                 : percent(result.probability) + ' estimated chance'}
@@ -200,7 +312,7 @@ export function Wnba() {
               <p>
                 {missing} of the {result.features.length} stats {missing === 1 ? 'was' : 'were'} missing.
                 For each one, the model used the median (middle value) from the training data.
-                That can change the estimate quite a bit.
+                That can change the estimate quite a bit. I haven't verified how well these probabilities match real outcomes.
               </p>
             )}
             {source === 'live' && (
@@ -209,39 +321,9 @@ export function Wnba() {
                 so it uses the median even when the player has awards listed.
               </p>
             )}
-            <details>
-              <summary>How did each stat affect the estimate?</summary>
-              <p>
-                A positive contribution pushes the estimate up. A negative one pulls it down.
-                These are patterns the model learned, so they can't tell us what caused a player's success.
-              </p>
-              <p>
-                Contributions are in log odds. Each one is the standardized value of a stat multiplied
-                by its weight in the model. The input column shows the original value (for example, 0.56
-                means 56% shooting) or “Median” for a missing stat.
-              </p>
-              <table aria-label="College stats and their contributions to the estimate">
-                <thead>
-                  <tr>
-                    <th scope="col">College stat</th>
-                    <th scope="col">Input</th>
-                    <th scope="col">Log odds</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.features.map((f) => (
-                    <tr key={f.name}>
-                      <th scope="row">
-                        {statNames[f.name] && <>{statNames[f.name]}<br/></>}
-                        <small><code>{f.name}</code></small>
-                      </th>
-                      <td>{f.raw ?? 'Median'}</td>
-                      <td>{f.contribution.toFixed(3)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </details>
+            <Comparison primary={score} roster={roster} recent={recent} />
+            {source === 'sample' && <Scenarios score={score} />}
+            <Contributions score={score} />
           </section>
         )}
       </div>
@@ -255,6 +337,15 @@ export function Wnba() {
           I connected historical college basketball stats with WNBA careers. Of the 532 players
           with recorded career Win Shares in the dataset, 133 reached 22.425 or more. That's the
           top quarter of this group, and it's where I set the cutoff.
+        </p>
+        <dl className="wnba-line wnba-quartiles" aria-label="Career Win Shares among the 532 recorded outcomes">
+          <div><dt>Lower quartile</dt><dd>12.575</dd></div>
+          <div><dt>Median</dt><dd>17.5</dd></div>
+          <div><dt>Upper quartile</dt><dd>22.425</dd></div>
+        </dl>
+        <p>
+          The saved model includes these quartiles in <code>feature_schema.json</code>.
+          I don't have individual outcomes here to place a player in that group.
         </p>
         <p>
           The model estimates how likely a player is to reach that mark.

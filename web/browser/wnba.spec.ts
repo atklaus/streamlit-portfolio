@@ -18,3 +18,37 @@ test('WNBA sample selection, real model and stale result clearing', async ({ pag
   await expect(page.locator('tbody')).toHaveCount(0);
   await expect(page.getByText(/estimated chance/)).toHaveCount(0);
 });
+
+test('search across schools, compare scores and change only the hypothetical inputs', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/work/wnba-elite-impact');
+  const search = page.getByLabel('Search all examples');
+  await search.fill('unlisted');
+  await expect(page.getByText(/No matches/)).toBeVisible();
+  await search.fill('stewart');
+  await search.press('Enter');
+  await expect(page.getByLabel('Player')).toHaveValue('Breanna Stewart');
+  await expect(page.getByLabel('College')).toHaveValue('UConn');
+  await expect(page.locator('.wnba-form')).toContainText('19.8');
+  await page.getByRole('button', { name: 'Estimate elite impact' }).click();
+  const baseline = page.getByRole('heading', { name: '1.61% estimated chance' });
+  await expect(baseline).toBeFocused({ timeout: 60_000 });
+  await page.getByLabel('Compare with').selectOption({ label: 'Aaliyah Boston · South Carolina · 2023' });
+  const comparison = page.locator('.wnba-rows');
+  await expect(comparison).toContainText('2.66%');
+  await expect(comparison).toContainText('14.8');
+  await expect(comparison).toContainText('8.2%');
+  await expect(comparison).toContainText('18.7%');
+  await page.getByLabel('Career defensive rebounds').selectOption('800');
+  const awards = page.getByRole('button', { name: /^8 awards,/ });
+  await awards.press('Enter');
+  await expect(awards).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('output')).toContainText('41.8%');
+  await expect(page.locator('output')).toContainText('+40.18 percentage points');
+  await expect(baseline).toBeVisible();
+  await page.getByRole('button', { name: 'Reset scenario' }).click();
+  await expect(page.getByLabel('Career defensive rebounds')).toHaveValue('428');
+  await expect(page.locator('output')).toContainText('1.61%');
+  await expect(page.getByRole('button', { name: /^3 awards,/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+});
