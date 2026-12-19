@@ -1,0 +1,871 @@
+{
+  "date": "2026-12-19",
+  "os": "macOS 26.5.2",
+  "machine": "arm64",
+  "python": "3.11.18",
+  "psutil": "7.2.2",
+  "workers": 1,
+  "limit_concurrency": 24,
+  "lazy_revision": "cad21ca",
+  "cold_overlap_revision": "2604921",
+  "preload_revision": "2be2c20",
+  "lazy": [
+    {
+      "platform": "Darwin",
+      "machine": "arm64",
+      "python": "3.11.18",
+      "startup_ms": 1221.3,
+      "idle": {
+        "rss_mib": 113.9,
+        "peak_mib": 113.9,
+        "cpu_s": 0.952027
+      },
+      "settled": {
+        "rss_mib": 711.9,
+        "peak_mib": 786.8,
+        "cpu_s": 48.103665
+      },
+      "operations": {
+        "wnba_first": {
+          "wall_ms": 1590.1,
+          "cpu_ms": 1297.6,
+          "rss_mib": 185.2,
+          "peak_mib": 186.2
+        },
+        "wnba_warm": {
+          "wall_ms": 16.8,
+          "cpu_ms": 15.0,
+          "rss_mib": 185.2,
+          "peak_mib": 186.2
+        },
+        "image_first_1": {
+          "wall_ms": 5043.6,
+          "cpu_ms": 4602.8,
+          "rss_mib": 582.0,
+          "peak_mib": 582.0
+        },
+        "image_warm_1": {
+          "wall_ms": 46.7,
+          "cpu_ms": 87.2,
+          "rss_mib": 582.1,
+          "peak_mib": 582.1
+        },
+        "photo_70": {
+          "wall_ms": 4218.8,
+          "cpu_ms": 8241.4,
+          "rss_mib": 713.3,
+          "peak_mib": 727.0
+        },
+        "image_100": {
+          "wall_ms": 6361.3,
+          "cpu_ms": 12257.5,
+          "rss_mib": 729.9,
+          "peak_mib": 729.9
+        },
+        "image_16mp": {
+          "wall_ms": 6018.9,
+          "cpu_ms": 11818.3,
+          "rss_mib": 777.5,
+          "peak_mib": 782.0
+        },
+        "image_recovery": {
+          "wall_ms": 70.7,
+          "cpu_ms": 133.8,
+          "rss_mib": 712.0,
+          "peak_mib": 786.8
+        }
+      },
+      "baseline": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.1,
+          "max_ms": 1.4
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.7,
+          "max_ms": 6.3
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 14.1,
+          "max_ms": 15.5
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 6.8,
+          "max_ms": 9.2
+        }
+      },
+      "during_photo": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.2,
+          "max_ms": 1.7
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.8,
+          "max_ms": 2.4
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 14.7,
+          "max_ms": 24.2
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 7.7,
+          "max_ms": 13.4
+        }
+      },
+      "second_upload_503_ms": 1.4
+    },
+    {
+      "platform": "Darwin",
+      "machine": "arm64",
+      "python": "3.11.18",
+      "startup_ms": 1218.1,
+      "idle": {
+        "rss_mib": 113.9,
+        "peak_mib": 113.9,
+        "cpu_s": 0.914904
+      },
+      "settled": {
+        "rss_mib": 723.6,
+        "peak_mib": 789.4,
+        "cpu_s": 45.822668
+      },
+      "operations": {
+        "wnba_first": {
+          "wall_ms": 1142.1,
+          "cpu_ms": 1042.5,
+          "rss_mib": 185.3,
+          "peak_mib": 186.2
+        },
+        "wnba_warm": {
+          "wall_ms": 13.9,
+          "cpu_ms": 13.0,
+          "rss_mib": 185.3,
+          "peak_mib": 186.2
+        },
+        "image_first_1": {
+          "wall_ms": 4895.3,
+          "cpu_ms": 4506.3,
+          "rss_mib": 581.9,
+          "peak_mib": 581.9
+        },
+        "image_warm_1": {
+          "wall_ms": 46.6,
+          "cpu_ms": 87.6,
+          "rss_mib": 581.9,
+          "peak_mib": 581.9
+        },
+        "photo_70": {
+          "wall_ms": 3338.3,
+          "cpu_ms": 6660.5,
+          "rss_mib": 758.8,
+          "peak_mib": 758.8
+        },
+        "image_100": {
+          "wall_ms": 5417.2,
+          "cpu_ms": 10770.2,
+          "rss_mib": 743.2,
+          "peak_mib": 759.0
+        },
+        "image_16mp": {
+          "wall_ms": 6269.4,
+          "cpu_ms": 12227.4,
+          "rss_mib": 740.2,
+          "peak_mib": 789.4
+        },
+        "image_recovery": {
+          "wall_ms": 69.2,
+          "cpu_ms": 128.8,
+          "rss_mib": 724.0,
+          "peak_mib": 789.4
+        }
+      },
+      "baseline": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.5,
+          "max_ms": 2.2
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 2.2,
+          "max_ms": 8.5
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 19.0,
+          "max_ms": 25.5
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 8.1,
+          "max_ms": 10.8
+        }
+      },
+      "during_photo": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.9,
+          "max_ms": 2.2
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 2.4,
+          "max_ms": 4.1
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 21.7,
+          "max_ms": 34.1
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 11.3,
+          "max_ms": 17.1
+        }
+      },
+      "second_upload_503_ms": 1.5
+    },
+    {
+      "platform": "Darwin",
+      "machine": "arm64",
+      "python": "3.11.18",
+      "startup_ms": 1214.2,
+      "idle": {
+        "rss_mib": 113.6,
+        "peak_mib": 113.6,
+        "cpu_s": 0.928307
+      },
+      "settled": {
+        "rss_mib": 797.9,
+        "peak_mib": 798.0,
+        "cpu_s": 51.621722
+      },
+      "operations": {
+        "wnba_first": {
+          "wall_ms": 1167.9,
+          "cpu_ms": 1061.9,
+          "rss_mib": 184.9,
+          "peak_mib": 185.9
+        },
+        "wnba_warm": {
+          "wall_ms": 13.3,
+          "cpu_ms": 12.5,
+          "rss_mib": 185.0,
+          "peak_mib": 185.9
+        },
+        "image_first_1": {
+          "wall_ms": 5175.2,
+          "cpu_ms": 4898.6,
+          "rss_mib": 581.7,
+          "peak_mib": 581.7
+        },
+        "image_warm_1": {
+          "wall_ms": 113.4,
+          "cpu_ms": 206.4,
+          "rss_mib": 581.8,
+          "peak_mib": 581.8
+        },
+        "photo_70": {
+          "wall_ms": 7204.1,
+          "cpu_ms": 12343.9,
+          "rss_mib": 701.9,
+          "peak_mib": 743.6
+        },
+        "image_100": {
+          "wall_ms": 6675.8,
+          "cpu_ms": 12513.8,
+          "rss_mib": 774.6,
+          "peak_mib": 795.7
+        },
+        "image_16mp": {
+          "wall_ms": 5547.8,
+          "cpu_ms": 10991.6,
+          "rss_mib": 775.2,
+          "peak_mib": 795.7
+        },
+        "image_recovery": {
+          "wall_ms": 59.7,
+          "cpu_ms": 114.0,
+          "rss_mib": 798.0,
+          "peak_mib": 798.0
+        }
+      },
+      "baseline": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.1,
+          "max_ms": 1.6
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.6,
+          "max_ms": 7.2
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 13.8,
+          "max_ms": 18.6
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 6.4,
+          "max_ms": 10.2
+        }
+      },
+      "during_photo": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.2,
+          "max_ms": 1.5
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.8,
+          "max_ms": 2.1
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 14.3,
+          "max_ms": 18.0
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 6.9,
+          "max_ms": 8.3
+        }
+      },
+      "second_upload_503_ms": 1.8
+    }
+  ],
+  "cold_overlap": [
+    {
+      "startup_ms": 1561.1,
+      "photo_ms": 9706.3,
+      "prediction_ms": 3712.1,
+      "during_both_ms": {
+        "health": [
+          3.1,
+          4.9,
+          7.7,
+          8.2,
+          19.6,
+          2.5,
+          10.6,
+          3.7,
+          3.7,
+          6.4,
+          5.0,
+          15.1,
+          7.5,
+          14.6,
+          5.4,
+          3.8,
+          50.7,
+          8.0,
+          10.7,
+          7.1,
+          9.0,
+          43.1,
+          2.5,
+          14.3,
+          3.7,
+          18.7
+        ],
+        "cleaner": [
+          20.1,
+          8.8,
+          14.4,
+          17.2,
+          37.1,
+          1387.8,
+          18.1,
+          33.6,
+          8.6,
+          32.8,
+          26.0,
+          17.5,
+          36.7,
+          7.4,
+          39.2,
+          19.2,
+          49.8,
+          18.5,
+          8.8,
+          19.3,
+          11.6,
+          60.9,
+          19.8,
+          39.2,
+          15.7
+        ]
+      },
+      "after": {
+        "rss_mib": 717.8,
+        "peak_mib": 717.8,
+        "cpu_s": 13.674283
+      }
+    },
+    {
+      "startup_ms": 1202.8,
+      "photo_ms": 9428.8,
+      "prediction_ms": 3614.4,
+      "during_both_ms": {
+        "health": [
+          3.6,
+          1.7,
+          5.7,
+          17.6,
+          11.0,
+          2.1,
+          1310.7,
+          37.3,
+          6.7,
+          11.3,
+          14.7,
+          15.5,
+          11.7,
+          12.1,
+          24.3,
+          8.2,
+          2.7,
+          5.2,
+          11.6,
+          4.1,
+          25.0,
+          17.7
+        ],
+        "cleaner": [
+          27.0,
+          8.5,
+          38.8,
+          8.3,
+          9.5,
+          15.8,
+          45.9,
+          50.9,
+          9.6,
+          18.7,
+          36.9,
+          56.1,
+          35.9,
+          36.5,
+          127.4,
+          35.9,
+          11.8,
+          21.4,
+          110.5,
+          36.6,
+          45.2,
+          15.3
+        ]
+      },
+      "after": {
+        "rss_mib": 722.1,
+        "peak_mib": 722.1,
+        "cpu_s": 13.972642
+      }
+    },
+    {
+      "startup_ms": 1208.6,
+      "photo_ms": 9863.5,
+      "prediction_ms": 3706.6,
+      "during_both_ms": {
+        "health": [
+          10.5,
+          3.2,
+          13.4,
+          16.5,
+          1.9,
+          7.1,
+          1330.4,
+          4.7,
+          10.1,
+          6.7,
+          21.6,
+          7.2,
+          24.0,
+          8.4,
+          46.2,
+          5.4,
+          3.6,
+          4.2,
+          9.0,
+          6.3,
+          12.6,
+          28.1
+        ],
+        "cleaner": [
+          24.6,
+          8.1,
+          22.5,
+          14.8,
+          9.3,
+          8.6,
+          45.6,
+          81.0,
+          25.7,
+          33.9,
+          34.2,
+          39.2,
+          28.8,
+          36.7,
+          163.7,
+          35.8,
+          12.3,
+          22.3,
+          125.1,
+          25.8,
+          49.3,
+          19.3
+        ]
+      },
+      "after": {
+        "rss_mib": 720.6,
+        "peak_mib": 720.6,
+        "cpu_s": 14.578073
+      }
+    }
+  ],
+  "preload": [
+    {
+      "platform": "Darwin",
+      "machine": "arm64",
+      "python": "3.11.18",
+      "startup_ms": 6713.0,
+      "idle": {
+        "rss_mib": 585.9,
+        "peak_mib": 585.9,
+        "cpu_s": 6.567251
+      },
+      "settled": {
+        "rss_mib": 800.2,
+        "peak_mib": 815.9,
+        "cpu_s": 52.090265
+      },
+      "operations": {
+        "wnba_first": {
+          "wall_ms": 16.3,
+          "cpu_ms": 15.1,
+          "rss_mib": 586.2,
+          "peak_mib": 586.2
+        },
+        "wnba_warm": {
+          "wall_ms": 18.5,
+          "cpu_ms": 16.6,
+          "rss_mib": 586.2,
+          "peak_mib": 586.2
+        },
+        "image_first_1": {
+          "wall_ms": 84.1,
+          "cpu_ms": 117.4,
+          "rss_mib": 588.8,
+          "peak_mib": 591.8
+        },
+        "image_warm_1": {
+          "wall_ms": 57.5,
+          "cpu_ms": 93.8,
+          "rss_mib": 588.8,
+          "peak_mib": 591.8
+        },
+        "photo_70": {
+          "wall_ms": 5250.9,
+          "cpu_ms": 9730.7,
+          "rss_mib": 767.8,
+          "peak_mib": 767.8
+        },
+        "image_100": {
+          "wall_ms": 7175.0,
+          "cpu_ms": 13290.3,
+          "rss_mib": 769.2,
+          "peak_mib": 769.2
+        },
+        "image_16mp": {
+          "wall_ms": 7747.9,
+          "cpu_ms": 12841.9,
+          "rss_mib": 815.2,
+          "peak_mib": 815.2
+        },
+        "image_recovery": {
+          "wall_ms": 51.7,
+          "cpu_ms": 98.4,
+          "rss_mib": 800.2,
+          "peak_mib": 815.9
+        }
+      },
+      "baseline": {
+        "health": {
+          "n": 8,
+          "median_ms": 2.8,
+          "max_ms": 4.1
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 4.1,
+          "max_ms": 13.3
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 50.0,
+          "max_ms": 62.8
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 20.1,
+          "max_ms": 38.8
+        }
+      },
+      "during_photo": {
+        "health": {
+          "n": 8,
+          "median_ms": 2.5,
+          "max_ms": 4.1
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 4.2,
+          "max_ms": 9.7
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 33.3,
+          "max_ms": 68.9
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 12.7,
+          "max_ms": 28.7
+        }
+      },
+      "second_upload_503_ms": 13.4
+    },
+    {
+      "platform": "Darwin",
+      "machine": "arm64",
+      "python": "3.11.18",
+      "startup_ms": 7364.6,
+      "idle": {
+        "rss_mib": 585.4,
+        "peak_mib": 585.4,
+        "cpu_s": 6.667815
+      },
+      "settled": {
+        "rss_mib": 803.6,
+        "peak_mib": 813.8,
+        "cpu_s": 48.664639
+      },
+      "operations": {
+        "wnba_first": {
+          "wall_ms": 14.7,
+          "cpu_ms": 13.8,
+          "rss_mib": 585.7,
+          "peak_mib": 585.7
+        },
+        "wnba_warm": {
+          "wall_ms": 12.9,
+          "cpu_ms": 12.2,
+          "rss_mib": 585.7,
+          "peak_mib": 585.7
+        },
+        "image_first_1": {
+          "wall_ms": 64.8,
+          "cpu_ms": 105.8,
+          "rss_mib": 587.2,
+          "peak_mib": 591.2
+        },
+        "image_warm_1": {
+          "wall_ms": 45.6,
+          "cpu_ms": 86.6,
+          "rss_mib": 587.2,
+          "peak_mib": 591.2
+        },
+        "photo_70": {
+          "wall_ms": 4676.4,
+          "cpu_ms": 8885.5,
+          "rss_mib": 766.3,
+          "peak_mib": 766.3
+        },
+        "image_100": {
+          "wall_ms": 5946.3,
+          "cpu_ms": 11702.1,
+          "rss_mib": 767.9,
+          "peak_mib": 767.9
+        },
+        "image_16mp": {
+          "wall_ms": 6311.9,
+          "cpu_ms": 12082.6,
+          "rss_mib": 790.4,
+          "peak_mib": 813.8
+        },
+        "image_recovery": {
+          "wall_ms": 59.5,
+          "cpu_ms": 113.1,
+          "rss_mib": 803.7,
+          "peak_mib": 813.8
+        }
+      },
+      "baseline": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.2,
+          "max_ms": 1.3
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.7,
+          "max_ms": 4.8
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 13.8,
+          "max_ms": 15.0
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 6.7,
+          "max_ms": 8.1
+        }
+      },
+      "during_photo": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.1,
+          "max_ms": 1.3
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.6,
+          "max_ms": 1.8
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 14.6,
+          "max_ms": 18.8
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 7.0,
+          "max_ms": 9.2
+        }
+      },
+      "second_upload_503_ms": 1.7
+    },
+    {
+      "platform": "Darwin",
+      "machine": "arm64",
+      "python": "3.11.18",
+      "startup_ms": 6524.8,
+      "idle": {
+        "rss_mib": 585.4,
+        "peak_mib": 585.4,
+        "cpu_s": 6.526487
+      },
+      "settled": {
+        "rss_mib": 773.8,
+        "peak_mib": 813.8,
+        "cpu_s": 42.362425
+      },
+      "operations": {
+        "wnba_first": {
+          "wall_ms": 14.5,
+          "cpu_ms": 13.5,
+          "rss_mib": 585.7,
+          "peak_mib": 585.7
+        },
+        "wnba_warm": {
+          "wall_ms": 13.5,
+          "cpu_ms": 13.1,
+          "rss_mib": 585.7,
+          "peak_mib": 585.7
+        },
+        "image_first_1": {
+          "wall_ms": 65.0,
+          "cpu_ms": 106.1,
+          "rss_mib": 587.2,
+          "peak_mib": 591.2
+        },
+        "image_warm_1": {
+          "wall_ms": 45.6,
+          "cpu_ms": 86.7,
+          "rss_mib": 587.2,
+          "peak_mib": 591.2
+        },
+        "photo_70": {
+          "wall_ms": 3416.6,
+          "cpu_ms": 6810.3,
+          "rss_mib": 766.3,
+          "peak_mib": 766.3
+        },
+        "image_100": {
+          "wall_ms": 5390.8,
+          "cpu_ms": 10624.5,
+          "rss_mib": 767.8,
+          "peak_mib": 767.8
+        },
+        "image_16mp": {
+          "wall_ms": 5296.2,
+          "cpu_ms": 10484.9,
+          "rss_mib": 762.5,
+          "peak_mib": 813.8
+        },
+        "image_recovery": {
+          "wall_ms": 51.8,
+          "cpu_ms": 98.9,
+          "rss_mib": 773.8,
+          "peak_mib": 813.8
+        }
+      },
+      "baseline": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.2,
+          "max_ms": 1.3
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.7,
+          "max_ms": 5.8
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 13.9,
+          "max_ms": 17.1
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 6.6,
+          "max_ms": 8.9
+        }
+      },
+      "during_photo": {
+        "health": {
+          "n": 8,
+          "median_ms": 1.2,
+          "max_ms": 1.8
+        },
+        "home": {
+          "n": 8,
+          "median_ms": 1.9,
+          "max_ms": 2.3
+        },
+        "predict": {
+          "n": 8,
+          "median_ms": 14.7,
+          "max_ms": 22.8
+        },
+        "cleaner": {
+          "n": 8,
+          "median_ms": 7.5,
+          "max_ms": 11.9
+        }
+      },
+      "second_upload_503_ms": 1.4
+    }
+  ]
+}

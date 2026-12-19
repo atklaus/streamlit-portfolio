@@ -1,0 +1,374 @@
+{
+  "date": "2026-12-19",
+  "platform": "x86_64-manylinux_2_36",
+  "python": "3.11",
+  "source": "Wheel RECORD sizes from an isolated uv target. No Linux runtime or container image.",
+  "record_bytes": 1629838721,
+  "packages": [
+    {
+      "name": "tensorflow-cpu",
+      "version": "2.15.0",
+      "record_bytes": 892718876
+    },
+    {
+      "name": "opencv-python-headless",
+      "version": "4.11.0.86",
+      "record_bytes": 141986909
+    },
+    {
+      "name": "scipy",
+      "version": "1.15.3",
+      "record_bytes": 120388951
+    },
+    {
+      "name": "numpy",
+      "version": "1.26.4",
+      "record_bytes": 64583874
+    },
+    {
+      "name": "libclang",
+      "version": "18.1.1",
+      "record_bytes": 63858716
+    },
+    {
+      "name": "duckdb",
+      "version": "1.4.4",
+      "record_bytes": 58146756
+    },
+    {
+      "name": "pandas",
+      "version": "2.3.3",
+      "record_bytes": 43470264
+    },
+    {
+      "name": "scikit-learn",
+      "version": "1.7.2",
+      "record_bytes": 33624246
+    },
+    {
+      "name": "tensorboard-data-server",
+      "version": "0.7.2",
+      "record_bytes": 20824805
+    },
+    {
+      "name": "tensorflow-io-gcs-filesystem",
+      "version": "0.37.1",
+      "record_bytes": 20700605
+    },
+    {
+      "name": "lxml",
+      "version": "4.9.4",
+      "record_bytes": 19861564
+    },
+    {
+      "name": "pillow",
+      "version": "12.1.1",
+      "record_bytes": 19417879
+    },
+    {
+      "name": "botocore",
+      "version": "1.42.97",
+      "record_bytes": 19177685
+    },
+    {
+      "name": "grpcio",
+      "version": "1.86.1",
+      "record_bytes": 18414076
+    },
+    {
+      "name": "h5py",
+      "version": "3.16.0",
+      "record_bytes": 15717530
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "record_bytes": 15443711
+    },
+    {
+      "name": "RapidFuzz",
+      "version": "3.14.3",
+      "record_bytes": 12028703
+    },
+    {
+      "name": "tensorboard",
+      "version": "2.15.2",
+      "record_bytes": 8682708
+    },
+    {
+      "name": "keras",
+      "version": "2.15.0",
+      "record_bytes": 6341899
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.33.2",
+      "record_bytes": 4970017
+    },
+    {
+      "name": "ml-dtypes",
+      "version": "0.2.0",
+      "record_bytes": 4834552
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "record_bytes": 2968765
+    },
+    {
+      "name": "tensorflow-estimator",
+      "version": "2.15.0",
+      "record_bytes": 1826136
+    },
+    {
+      "name": "pydantic",
+      "version": "2.11.10",
+      "record_bytes": 1763368
+    },
+    {
+      "name": "protobuf",
+      "version": "4.25.9",
+      "record_bytes": 1069973
+    },
+    {
+      "name": "google-auth",
+      "version": "2.63.7",
+      "record_bytes": 1014330
+    },
+    {
+      "name": "boto3",
+      "version": "1.42.52",
+      "record_bytes": 988158
+    },
+    {
+      "name": "pytz",
+      "version": "2026.6",
+      "record_bytes": 950616
+    },
+    {
+      "name": "joblib",
+      "version": "1.5.3",
+      "record_bytes": 918835
+    },
+    {
+      "name": "Werkzeug",
+      "version": "3.1.9",
+      "record_bytes": 768752
+    },
+    {
+      "name": "fastapi",
+      "version": "0.119.0",
+      "record_bytes": 733827
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "record_bytes": 727712
+    },
+    {
+      "name": "pyasn1_modules",
+      "version": "0.4.2",
+      "record_bytes": 723448
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "record_bytes": 716766
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "record_bytes": 548787
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "record_bytes": 531309
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "record_bytes": 527741
+    },
+    {
+      "name": "oauthlib",
+      "version": "4.0.1",
+      "record_bytes": 521763
+    },
+    {
+      "name": "html5lib",
+      "version": "1.1",
+      "record_bytes": 502710
+    },
+    {
+      "name": "absl-py",
+      "version": "2.5.1",
+      "record_bytes": 480469
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.1",
+      "record_bytes": 452619
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "record_bytes": 448201
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "record_bytes": 439501
+    },
+    {
+      "name": "beautifulsoup4",
+      "version": "4.14.3",
+      "record_bytes": 396262
+    },
+    {
+      "name": "pyasn1",
+      "version": "0.6.5",
+      "record_bytes": 381782
+    },
+    {
+      "name": "Markdown",
+      "version": "3.11.4",
+      "record_bytes": 372029
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "record_bytes": 345372
+    },
+    {
+      "name": "s3transfer",
+      "version": "0.16.1",
+      "record_bytes": 320986
+    },
+    {
+      "name": "wrapt",
+      "version": "1.14.2",
+      "record_bytes": 265511
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "record_bytes": 261078
+    },
+    {
+      "name": "starlette",
+      "version": "0.48.0",
+      "record_bytes": 258458
+    },
+    {
+      "name": "opt_einsum",
+      "version": "3.4.0",
+      "record_bytes": 245103
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "record_bytes": 231460
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.37.0",
+      "record_bytes": 218512
+    },
+    {
+      "name": "requests",
+      "version": "2.32.5",
+      "record_bytes": 202504
+    },
+    {
+      "name": "google-pasta",
+      "version": "0.2.0",
+      "record_bytes": 189690
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "record_bytes": 182342
+    },
+    {
+      "name": "soupsieve",
+      "version": "2.10",
+      "record_bytes": 146559
+    },
+    {
+      "name": "threadpoolctl",
+      "version": "3.8.0",
+      "record_bytes": 113339
+    },
+    {
+      "name": "gast",
+      "version": "0.7.0",
+      "record_bytes": 107730
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "record_bytes": 102693
+    },
+    {
+      "name": "flatbuffers",
+      "version": "26.12.11",
+      "record_bytes": 98635
+    },
+    {
+      "name": "wheel",
+      "version": "0.48.0",
+      "record_bytes": 95748
+    },
+    {
+      "name": "jmespath",
+      "version": "1.1.0",
+      "record_bytes": 69218
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "record_bytes": 66236
+    },
+    {
+      "name": "requests-oauthlib",
+      "version": "2.0.0",
+      "record_bytes": 66061
+    },
+    {
+      "name": "google-auth-oauthlib",
+      "version": "1.6.0",
+      "record_bytes": 59991
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "record_bytes": 54484
+    },
+    {
+      "name": "astunparse",
+      "version": "1.6.3",
+      "record_bytes": 39120
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "record_bytes": 37542
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "record_bytes": 35764
+    },
+    {
+      "name": "termcolor",
+      "version": "3.4.0",
+      "record_bytes": 28673
+    },
+    {
+      "name": "webencodings",
+      "version": "0.6.1",
+      "record_bytes": 27727
+    }
+  ]
+}
