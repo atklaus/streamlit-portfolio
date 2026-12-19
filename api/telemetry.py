@@ -23,6 +23,7 @@ from lib.storage.s3_compat import StorageConfig, get_client
 
 router = APIRouter(prefix="/api/v1", tags=["telemetry"])
 logger = logging.getLogger(__name__)
+_init_lock = Lock()
 FORMS = {
     "landscape_img": "classify",
     "bibliometrix_reference_cleaner": "analyze",
@@ -81,6 +82,7 @@ class Session:
     pages: set[str] = field(default_factory=set)
     count: int = 0
     submissions: int = 0
+    recent_predictions: OrderedDict = field(default_factory=OrderedDict)
 
 
 class Recorder:
@@ -94,7 +96,7 @@ class Recorder:
     def record(self, context, slug, form=None, fields=None):
         sid, vid, action = (
             context.session_id.hex,
-            context.visitor_id.hex,
+            "v_" + context.visitor_id.hex,
             context.action_id.hex,
         )
         with self.lock:
@@ -110,6 +112,17 @@ class Recorder:
             session.seen[action] = True
             if len(session.seen) > 256:
                 session.seen.popitem(last=False)
+            if slug == "wnba_success" and form == "predict":
+                # Preserve the original two-second repeat window even when
+                # the user presses Predict twice with separate action IDs.
+                key = tuple(sorted((fields or {}).items()))
+                previous = session.recent_predictions.get(key)
+                if previous and (now - previous).total_seconds() <= 2:
+                    return
+                session.recent_predictions[key] = now
+                session.recent_predictions.move_to_end(key)
+                if len(session.recent_predictions) > 16:
+                    session.recent_predictions.popitem(last=False)
             page = slug if form else PAGES.get(slug, slug)
             events = []
 
@@ -223,7 +236,10 @@ def record(*args):
     ).lower() not in ("1", "true", "yes"):
         return
     try:
-        recorder().record(*args)
+        # lru_cache alone can construct two recorders during cold start.
+        with _init_lock:
+            sink = recorder()
+        sink.record(*args)
     except Exception:
         logger.warning("Telemetry write failed")
 

@@ -175,3 +175,30 @@ def test_actual_storage_formats_and_dbt_models(monkeypatch, tmp_path):
         assert db.sql(
             "select submission_number_in_session,fields->>'player' from telemetry_submissions"
         ).fetchone() == (1, "Breanna Stewart")
+
+
+def test_prediction_repeat_window_and_distinct_actions():
+    from datetime import timedelta
+
+    events = []
+    sink = telemetry.Recorder(lambda records, *_: events.extend(records))
+    fields = dict(player="Breanna Stewart", college="UConn", season=2023)
+    data = context()
+
+    def predict(player):
+        ctx = telemetry.EventContext(**dict(data, action_id=uuid4().hex))
+        sink.record(ctx, "wnba_success", "predict", dict(fields, player=player))
+
+    predict("Breanna Stewart")
+    predict("Breanna Stewart")
+    predict("Paige Bueckers")
+    assert [event["event_name"] for event in events] == [
+        "session_start",
+        "submission",
+        "submission",
+    ]
+    assert events[0]["visitor_id"] == "v_" + data["visitor_id"]
+    recent = sink.sessions[data["session_id"]].recent_predictions
+    recent[tuple(sorted(fields.items()))] -= timedelta(seconds=3)
+    predict("Breanna Stewart")
+    assert events[-1]["payload"]["submission_index"] == 3
