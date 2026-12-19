@@ -334,6 +334,52 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "LandscapeResult": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "resized_height": {
+            "title": "Resized Height",
+            "type": "integer"
+          },
+          "resized_width": {
+            "title": "Resized Width",
+            "type": "integer"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/SceneScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "tiles": {
+            "title": "Tiles",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "resized_width",
+          "resized_height",
+          "tiles",
+          "label",
+          "scores"
+        ],
+        "title": "LandscapeResult",
+        "type": "object"
+      },
       "Prediction": {
         "properties": {
           "features": {
@@ -494,6 +540,31 @@
         "title": "RosterQuery",
         "type": "object"
       },
+      "SceneScore": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "probability": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability",
+            "type": "number"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "probability",
+          "votes"
+        ],
+        "title": "SceneScore",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -636,6 +707,49 @@
         "summary": "Health",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/landscape/classify": {
+      "post": {
+        "operationId": "classify_landscape",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "title": "Image",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandscapeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Classify",
+        "tags": [
+          "landscape"
         ]
       }
     },

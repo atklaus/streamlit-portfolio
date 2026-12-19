@@ -58,6 +58,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/landscape/classify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Classify */
+        post: operations["classify_landscape"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wnba/paper": {
         parameters: {
             query?: never;
@@ -251,6 +268,23 @@ export interface components {
              */
             version: string;
         };
+        /** LandscapeResult */
+        LandscapeResult: {
+            /** Height */
+            height: number;
+            /** Label */
+            label: string;
+            /** Resized Height */
+            resized_height: number;
+            /** Resized Width */
+            resized_width: number;
+            /** Scores */
+            scores: components["schemas"]["SceneScore"][];
+            /** Tiles */
+            tiles: number;
+            /** Width */
+            width: number;
+        };
         /** Prediction */
         Prediction: {
             /** Features */
@@ -301,6 +335,15 @@ export interface components {
              * @enum {string}
              */
             source: "sample" | "live";
+        };
+        /** SceneScore */
+        SceneScore: {
+            /** Label */
+            label: string;
+            /** Probability */
+            probability: number;
+            /** Votes */
+            votes: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -402,6 +445,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    classify_landscape: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandscapeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -146,8 +146,9 @@ def prepare_model_batch(
     max_long_edge: int = DEFAULT_MAX_LONG_EDGE,
     min_short_edge: int = DEFAULT_MIN_SHORT_EDGE,
     strategy: str = "full_coverage",
+    as_uint8: bool = False,
 ) -> tuple[np.ndarray, PreprocessMetadata]:
-    """Build float32 model input batch plus metadata for instrumentation."""
+    """Keep uint8 tiles for chunked serving or return the original float32 batch."""
     original_height, original_width = image_rgb.shape[:2]
     if strategy == "legacy_sparse":
         # Keep legacy sparse tiling behavior, but still bound very large images
@@ -182,7 +183,7 @@ def prepare_model_batch(
         )
 
     # Keep the same numeric range used by the shipped model artifact.
-    batch = tiles.astype(np.float32, copy=False)
+    batch = tiles if as_uint8 else tiles.astype(np.float32, copy=False)
     metadata = PreprocessMetadata(
         original_height=original_height,
         original_width=original_width,

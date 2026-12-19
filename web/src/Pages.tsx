@@ -1,3 +1,4 @@
+import { Landscape } from './components/Landscape';
 import { Wnba } from './components/Wnba';
 import { Architecture, PlatformDrawing, ProjectDrawing } from './components/Architecture';
 import { Life, Ellipses, HappyPrime } from './components/LabExperiments';
@@ -11,7 +12,7 @@ function SelectedWork({ all = false }: { all?: boolean }) {
   return <section className="section" aria-labelledby={all ? "work-page-heading" : "work-heading"}>
     {!all && <div className="section-heading"><div><p className="eyebrow">Selected work</p><h2 id="work-heading">Built to be explored.</h2></div><p>Interactive projects and the engineering decisions behind them.</p></div>}
     <article className="featured-project"><div className="featured-copy"><p className="kicker">{platform.discipline}</p><h3>{platform.title}</h3><p>{platform.description}</p><a className="text-link" href="/work/platform">Explore the platform</a></div><div className="platform-preview"><div className="preview-heading"><span>Platform explorer</span><span className="mono">Illustrative lineage</span></div><PlatformDrawing/><dl className="platform-stack"><div><dt>Compute</dt><dd>DuckDB</dd></div><div><dt>Transform</dt><dd>dbt</dd></div><div><dt>Storage</dt><dd>Cloudflare R2</dd></div></dl></div></article>
-    <div className="project-grid">{projects.slice(1).map(project => <article key={project.slug} className="project"><div className="project-art"><ProjectDrawing kind={project.kind as 'basketball' | 'landscape' | 'references'}/></div><div className="project-copy"><p className="kicker">{project.discipline}</p><h3><a href={project.kind === "references" ? "/work/reference-cleaner" : project.href}>{project.title}</a></h3><p>{project.description}</p><a href={project.kind === "references" ? "/work/reference-cleaner" : project.href} className="text-link">{project.kind === "references" ? "Explore the cleaner" : "Explore the current demo"}</a></div></article>)}</div>
+    <div className="project-grid">{projects.slice(1).map(project => <article key={project.slug} className="project"><div className="project-art"><ProjectDrawing kind={project.kind as 'basketball' | 'landscape' | 'references'}/></div><div className="project-copy"><p className="kicker">{project.discipline}</p><h3><a href={project.kind === "references" ? "/work/reference-cleaner" : project.href}>{project.title}</a></h3><p>{project.description}</p><a href={project.kind === "references" ? "/work/reference-cleaner" : project.href} className="text-link">{project.kind === "references" ? "Explore the cleaner" : "Explore the model"}</a></div></article>)}</div>
     <p className="figure-note">Project previews are schematic illustrations, not live metrics.</p>
   </section>;
 }
@@ -48,4 +49,4 @@ export function About() { return <><div className="page-intro"><p className="eye
 
 export function NotFound() { return <div className="page-intro"><p className="eyebrow">Page not found</p><h1>A different path.</h1><p className="intro">This page doesn’t exist. You can explore the work or return to the homepage.</p><a className="button button-primary" href="/">Back to DataBuilds</a></div>; }
 
-export const pages = { "/": Home, "/work": Work, "/work/platform": Platform, "/work/reference-cleaner": Cleaner, "/work/wnba-elite-impact": Wnba, "/stack": Stack, "/notes": Notes, "/lab": Lab, "/about": About };
+export const pages = { "/": Home, "/work": Work, "/work/platform": Platform, "/work/reference-cleaner": Cleaner, "/work/wnba-elite-impact": Wnba, "/work/landscape-intelligence": Landscape, "/stack": Stack, "/notes": Notes, "/lab": Lab, "/about": About };

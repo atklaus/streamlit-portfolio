@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const routes = ['/', '/work/', '/work/platform/', '/work/reference-cleaner/', '/work/wnba-elite-impact/', '/stack/', '/notes/', '/lab/', '/about/'];
+const routes = ['/', '/work/', '/work/platform/', '/work/reference-cleaner/', '/work/wnba-elite-impact/', '/work/landscape-intelligence/', '/stack/', '/notes/', '/lab/', '/about/'];
 for (const width of [375, 768, 1440]) {
   test(`all editorial routes render and hydrate at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

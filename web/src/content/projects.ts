@@ -13,7 +13,7 @@ export const projects: Project[] = [
     href: '/work/wnba-elite-impact', kind: 'basketball' },
   { slug: 'landscape-intelligence', title: 'Landscape Intelligence', discipline: 'Computer vision',
     description: 'An image classification pipeline that connects full-frame preprocessing, tiled model inference and interpretable results.',
-    href: 'https://databuilds.dev/app/landscape_img', kind: 'landscape' },
+    href: '/work/landscape-intelligence', kind: 'landscape' },
   { slug: 'reference-cleaner', title: 'Reference Cleaner', discipline: 'Data quality',
     description: 'Parse, normalize and reconcile bibliographic references across Scopus and Web of Science exports.',
     href: 'https://databuilds.dev/app/bibliometrix_reference_cleaner', kind: 'references' },
@@ -32,7 +32,7 @@ export const navigation = [
 ] as const;
 
 export const routeTitles: Record<string, string> = {
-  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/work/reference-cleaner': 'Reference Cleaner', '/work/wnba-elite-impact': 'WNBA Elite Impact', '/stack': 'Stack',
+  '/': 'Better data. Better intelligence.', '/work': 'Work', '/work/platform': 'The DataBuilds platform', '/work/reference-cleaner': 'Reference Cleaner', '/work/wnba-elite-impact': 'WNBA Elite Impact', '/work/landscape-intelligence': 'Landscape Intelligence', '/stack': 'Stack',
   '/notes': 'Notes', '/lab': 'Lab', '/about': 'About',
 };
 

@@ -1,0 +1,41 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Body, HTTPException
+from pydantic import BaseModel, Field
+
+router = APIRouter(prefix="/api/v1/landscape", tags=["landscape"])
+
+
+class SceneScore(BaseModel):
+    label: str
+    probability: float = Field(ge=0, le=1)
+    votes: int
+
+
+class LandscapeResult(BaseModel):
+    width: int
+    height: int
+    resized_width: int
+    resized_height: int
+    tiles: int
+    label: str
+    scores: list[SceneScore]
+
+
+@router.post("/classify", operation_id="classify_landscape")
+def classify(
+    image: Annotated[bytes, Body(media_type="application/octet-stream")],
+) -> LandscapeResult:
+    try:
+        from projects.landscape_img import service
+
+        try:
+            return LandscapeResult(**service.classify(image))
+        except service.InvalidImage as exc:
+            raise HTTPException(422, str(exc)) from None
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            503, "Image classification is unavailable. Try again later."
+        ) from None
