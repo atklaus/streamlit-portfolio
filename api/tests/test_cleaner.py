@@ -285,3 +285,219 @@ def test_expanded_header_limit_and_no_references():
             EXPORT, json=dict(body, approved=[], operation_id=info["operation_id"])
         ).json()
         assert export["exports"][0]["text"] == "Title,References\nStudy,\n"
+
+
+def test_evidence_and_reversible_canonical_choices():
+    import json
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    body = {
+        "sample": "scopus",
+        "options": {
+            "auto_merge_threshold": 100,
+            "review_threshold": 90,
+            "verbose": True,
+        },
+    }
+    with TestClient(app) as client:
+        analysis = client.post(ANALYZE, json=body).json()
+        assert analysis["archive"] is None
+        summary = analysis["summary"]
+        assert (
+            summary["missing_doi"],
+            summary["doi_groups"],
+            summary["compared_pairs"],
+        ) == (17, 1, 5)
+        assert summary["clusters"] == summary["final_clusters"] == 16
+        pair = analysis["pairs"][0]
+        proof = pair["evidence"]
+        assert proof["group"] == "ya"
+        assert proof["a"]["year"] == proof["b"]["year"] == "1985"
+        assert proof["a"]["first_author"] == proof["b"]["first_author"] == "porter"
+        assert "superior" not in proof["a"]["normalized"]
+        assert "superior" in proof["b"]["normalized"]
+        assert (
+            round(proof["token_score"] + proof["adjustment"])
+            == pair["confidence"]
+            == 97
+        )
+        op = dict(body, operation_id=analysis["operation_id"])
+        original = client.post(EXPORT, json=dict(op, approved=[])).json()
+        for side in ("a", "b"):
+            preferred = {pair["id"]: side}
+            data = client.post(
+                EXPORT, json=dict(op, approved=[pair["id"]], preferred=preferred)
+            ).json()
+            assert data["summary"]["final_clusters"] == 15
+            mapping = {
+                r["raw_reference"]: r["canonical_reference"] for r in data["mapping"]
+            }
+            assert (
+                mapping[pair["raw_reference_a"]]
+                == mapping[pair["raw_reference_b"]]
+                == pair["raw_reference_" + side]
+            )
+            assert (
+                json.loads(data["exports"][-1]["text"])["preferred_versions"]
+                == preferred
+            )
+            with ZipFile(BytesIO(base64.b64decode(data["archive"]))) as package:
+                assert package.namelist() == [
+                    item["filename"] for item in data["exports"]
+                ]
+                for item in data["exports"]:
+                    assert package.read(item["filename"]) == item["text"].encode()
+            assert (
+                client.post(
+                    EXPORT, json=dict(op, approved=[], preferred=preferred)
+                ).status_code
+                == 422
+            )
+        assert client.post(EXPORT, json=dict(op, approved=[])).json() == original
+
+
+def test_transitive_canonical_conflict_and_structured_floor():
+    body = {
+        "files": [
+            upload(
+                ".csv",
+                "References\nSmith 2001 V12 P123 apple; Smith 2001 V12 P123 berry; Smith 2001 V12 P123 lemon\n",
+            )
+        ],
+        "options": {"auto_merge_threshold": 100, "review_threshold": 0},
+    }
+    with TestClient(app) as client:
+        data = client.post(ANALYZE, json=body).json()
+        assert all(
+            pair["evidence"]["structured_floor"] and pair["confidence"] == 98
+            for pair in data["pairs"]
+        )
+        a, b, _ = [pair["id"] for pair in data["pairs"]]
+        export = dict(body, operation_id=data["operation_id"], approved=[a, b])
+        bad = client.post(EXPORT, json=dict(export, preferred={a: "a", b: "b"}))
+        assert bad.status_code == 422 and "Pairs 1 and 2" in bad.text
+        correct = client.post(EXPORT, json=dict(export, preferred={a: "a", b: "a"}))
+        assert correct.json()["summary"]["final_clusters"] == 1
+
+
+def test_labeled_document_identifiers_ties_and_citation_suffixes():
+    # Labels specify distinct works independently of the similarity scorer.
+    rows = [
+        (
+            1,
+            [
+                "Article,2020,Kim,https://doi.org/10.1234/A",
+                "Title change,2021,Other,10.1234/a",
+            ],
+        ),
+        (2, ["First,2020,Kim,N/A", "Unrelated,1990,Lee,N/A"]),
+        (
+            3,
+            [
+                "Methods,2020,Kim,10.1234/a",
+                "Methods,2020,Kim,10.1234/b",
+                "Methods,2020,Kim,",
+            ],
+        ),
+    ]
+    with TestClient(app) as client:
+        for expected, docs in rows:
+            for order in [docs, docs[::-1]]:
+                data = "Title,Year,Authors,DOI,References\n" + "".join(
+                    doc + ",Smith 2020\n" for doc in order
+                )
+                body = {"mode": "merge", "files": [upload(".csv", data)]}
+                analysis = client.post(ANALYZE, json=body).json()
+                assert analysis["summary"]["canonical_documents"] == expected
+                assert analysis["summary"]["ambiguous_documents"] == int(expected == 3)
+        # Parentheses in a DOI may be followed by an essential suffix.
+        body = {
+            "files": [
+                upload(
+                    ".csv",
+                    "References\nKim 2020 DOI:10.1234/s(42)a; Kim 2020 DOI:10.1234/s(42)b; Kim (https://doi.org/10.1234/S(42)B).\n",
+                )
+            ]
+        }
+        analysis = client.post(ANALYZE, json=body).json()
+        assert (
+            analysis["summary"]["clusters"] == 2
+            and analysis["summary"]["doi_groups"] == 1
+        )
+
+
+def test_csv_cell_protection_and_private_temporary_file_cleanup(tmp_path, monkeypatch):
+    import csv
+    from functools import partial
+    from io import StringIO
+    from tempfile import TemporaryDirectory
+    from projects.bibclean import service
+
+    monkeypatch.setattr(
+        service, "TemporaryDirectory", partial(TemporaryDirectory, dir=tmp_path)
+    )
+    body = {
+        "files": [upload(".csv", "+Extra,Title,References\n@name, =1+1,-Smith 2001\n")]
+    }
+    with TestClient(app) as client:
+        analysis = client.post(ANALYZE, json=body).json()
+        assert not list(tmp_path.iterdir())
+        export = client.post(
+            EXPORT, json=dict(body, operation_id=analysis["operation_id"], approved=[])
+        ).json()
+        assert export["summary"]["protected_cells"] == 6
+        assert list(csv.reader(StringIO(export["exports"][0]["text"]))) == [
+            ["'+Extra", "Title", "References"],
+            ["'@name", "' =1+1", "'-Smith 2001"],
+        ]
+        assert not list(tmp_path.iterdir())
+        for bad in [
+            b"References\nPRIVATE\0\n",
+            b"Title,References\nPRIVATE,\xff",
+            b"PRIVATE\nwrong format",
+            b"References\n"
+            + b"; ".join(f"Smith 2001 work{i}".encode() for i in range(33))
+            + b"\n",
+        ]:
+            result = client.post(
+                ANALYZE,
+                json={
+                    "files": [
+                        {"suffix": ".csv", "content": base64.b64encode(bad).decode()}
+                    ],
+                    "options": {"auto_merge_threshold": 100, "review_threshold": 0},
+                },
+            )
+            assert result.status_code == 422 and "PRIVATE" not in result.text
+            assert not list(tmp_path.iterdir())
+
+
+def test_downloaded_data_round_trip_with_exported_settings():
+    import json
+
+    with TestClient(app) as client:
+        for sample in ("scopus", "wos", "both"):
+            payload = {
+                "sample": sample,
+                "mode": "merge" if sample == "both" else "clean",
+                "options": {"deduplicate": True},
+            }
+
+            def export_data(body):
+                analysis = client.post(ANALYZE, json=body).json()
+                return client.post(
+                    EXPORT,
+                    json=dict(body, operation_id=analysis["operation_id"], approved=[]),
+                ).json()["exports"]
+
+            files = export_data(payload)
+            again = export_data(
+                {
+                    "files": [
+                        upload(Path(files[0]["filename"]).suffix, files[0]["text"])
+                    ],
+                    "options": json.loads(files[-1]["text"])["settings"],
+                }
+            )
+            assert files[0]["text"] == again[0]["text"]

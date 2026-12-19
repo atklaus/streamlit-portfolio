@@ -84,6 +84,18 @@
           "options": {
             "$ref": "#/components/schemas/CleanerOptions"
           },
+          "preferred": {
+            "additionalProperties": {
+              "enum": [
+                "a",
+                "b"
+              ],
+              "type": "string"
+            },
+            "maxProperties": 500,
+            "title": "Preferred",
+            "type": "object"
+          },
           "sample": {
             "anyOf": [
               {
@@ -212,11 +224,14 @@
         "title": "CleanerOptions",
         "type": "object"
       },
-      "CleanerPair": {
+      "CleanerPair-Input": {
         "properties": {
           "confidence": {
             "title": "Confidence",
             "type": "integer"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/MatchEvidence"
           },
           "id": {
             "title": "Id",
@@ -235,7 +250,40 @@
           "id",
           "raw_reference_a",
           "raw_reference_b",
-          "confidence"
+          "confidence",
+          "evidence"
+        ],
+        "title": "CleanerPair",
+        "type": "object"
+      },
+      "CleanerPair-Output": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "integer"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/MatchEvidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "raw_reference_a": {
+            "title": "Raw Reference A",
+            "type": "string"
+          },
+          "raw_reference_b": {
+            "title": "Raw Reference B",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "raw_reference_a",
+          "raw_reference_b",
+          "confidence",
+          "evidence"
         ],
         "title": "CleanerPair",
         "type": "object"
@@ -285,6 +333,17 @@
       },
       "CleanerResult": {
         "properties": {
+          "archive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archive"
+          },
           "exports": {
             "items": {
               "$ref": "#/components/schemas/CleanerArtifact"
@@ -305,7 +364,7 @@
           },
           "pairs": {
             "items": {
-              "$ref": "#/components/schemas/CleanerPair"
+              "$ref": "#/components/schemas/CleanerPair-Output"
             },
             "title": "Pairs",
             "type": "array"
@@ -334,6 +393,10 @@
       },
       "CleanerSummary": {
         "properties": {
+          "ambiguous_documents": {
+            "title": "Ambiguous Documents",
+            "type": "integer"
+          },
           "canonical_documents": {
             "title": "Canonical Documents",
             "type": "integer"
@@ -342,12 +405,32 @@
             "title": "Clusters",
             "type": "integer"
           },
+          "compared_pairs": {
+            "title": "Compared Pairs",
+            "type": "integer"
+          },
           "documents": {
             "title": "Documents",
             "type": "integer"
           },
+          "doi_groups": {
+            "title": "Doi Groups",
+            "type": "integer"
+          },
+          "final_clusters": {
+            "title": "Final Clusters",
+            "type": "integer"
+          },
           "merged_clusters": {
             "title": "Merged Clusters",
+            "type": "integer"
+          },
+          "missing_doi": {
+            "title": "Missing Doi",
+            "type": "integer"
+          },
+          "protected_cells": {
+            "title": "Protected Cells",
             "type": "integer"
           },
           "references": {
@@ -370,7 +453,13 @@
           "merged_clusters",
           "unique_references",
           "clusters",
-          "review_pairs"
+          "review_pairs",
+          "missing_doi",
+          "doi_groups",
+          "compared_pairs",
+          "ambiguous_documents",
+          "final_clusters",
+          "protected_cells"
         ],
         "title": "CleanerSummary",
         "type": "object"
@@ -481,6 +570,11 @@
             "title": "Height",
             "type": "integer"
           },
+          "inference_ms": {
+            "minimum": 0.0,
+            "title": "Inference Ms",
+            "type": "number"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -509,6 +603,10 @@
             "title": "Scores",
             "type": "array"
           },
+          "stored_orientation": {
+            "title": "Stored Orientation",
+            "type": "boolean"
+          },
           "tile_height": {
             "title": "Tile Height",
             "type": "integer"
@@ -527,6 +625,8 @@
           }
         },
         "required": [
+          "inference_ms",
+          "stored_orientation",
           "tile_width",
           "tile_height",
           "regions",
@@ -572,6 +672,133 @@
           "reason"
         ],
         "title": "MappingRow",
+        "type": "object"
+      },
+      "MatchEvidence": {
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/ParsedCitation"
+          },
+          "adjustment": {
+            "title": "Adjustment",
+            "type": "integer"
+          },
+          "b": {
+            "$ref": "#/components/schemas/ParsedCitation"
+          },
+          "group": {
+            "enum": [
+              "doi",
+              "ya",
+              "tb",
+              "pref"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "structured_floor": {
+            "title": "Structured Floor",
+            "type": "boolean"
+          },
+          "token_score": {
+            "title": "Token Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "group",
+          "token_score",
+          "adjustment",
+          "structured_floor"
+        ],
+        "title": "MatchEvidence",
+        "type": "object"
+      },
+      "ParsedCitation": {
+        "properties": {
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "first_author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Author"
+          },
+          "journal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journal"
+          },
+          "normalized": {
+            "title": "Normalized",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "normalized",
+          "year",
+          "first_author",
+          "volume",
+          "page",
+          "doi",
+          "journal"
+        ],
+        "title": "ParsedCitation",
         "type": "object"
       },
       "Prediction": {

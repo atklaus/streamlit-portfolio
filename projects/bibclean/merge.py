@@ -96,6 +96,7 @@ def merge_documents(
 
         best_idx = None
         best_score = 0
+        tied_dois = set()
         doc_title_norm = normalize_text(doc.title, options)
 
         for idx in candidates:
@@ -106,8 +107,14 @@ def merge_documents(
             if score > best_score:
                 best_score = score
                 best_idx = idx
+                tied_dois.clear()
+            if score == best_score and cand.doi:
+                tied_dois.add(cand.doi)
 
-        if best_idx is not None and best_score >= doc_merge_threshold:
+        # Equally good matches to different identifiers cannot be resolved by
+        # input order. Leave the unlabelled document apart for inspection.
+        ambiguous = len(tied_dois) > 1 and best_score >= doc_merge_threshold
+        if best_idx is not None and best_score >= doc_merge_threshold and not ambiguous:
             _merge_into(canonical_docs[best_idx], doc)
             mappings.append(
                 DocumentMapping(
@@ -124,8 +131,8 @@ def merge_documents(
                 DocumentMapping(
                     raw_doc_id=doc.raw_doc_id,
                     canonical_index=canonical_idx,
-                    match_reason="new",
-                    confidence=100,
+                    match_reason="ambiguous_title" if ambiguous else "new",
+                    confidence=int(round(best_score)) if ambiguous else 100,
                 )
             )
             if block_key:

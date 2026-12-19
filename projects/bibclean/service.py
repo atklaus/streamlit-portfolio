@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
+from io import StringIO
+import re
 import json
 from dataclasses import dataclass, asdict
 from pathlib import Path
@@ -13,7 +16,7 @@ import pandas as pd
 from .apply.scopus_apply import apply_mapping_to_scopus
 from .apply.wos_apply import apply_mapping_to_wos_records
 from .config import MatchingOptions
-from .canonicalize import canonicalize_references
+from .canonicalize import canonicalize_references, ReviewLimitExceeded
 from .io.detect import detect_input_format
 from .io.scopus_csv import (
     load_scopus_csv,
@@ -68,11 +71,18 @@ def review_id(a: str, b: str) -> str:
 
 
 def _apply_reviews(
-    mapping: pd.DataFrame, pairs: list[dict], approved: set[str]
+    mapping: pd.DataFrame,
+    pairs: list[dict],
+    approved: set[str],
+    preferred: dict[str, str],
 ) -> pd.DataFrame:
     if not approved <= {pair["id"] for pair in pairs}:
         raise CleanerInputError(
             "A decision refers to a pair outside this analysis. Review the pairs again."
+        )
+    if not preferred.keys() <= approved or not set(preferred.values()) <= {"a", "b"}:
+        raise CleanerInputError(
+            "Choose a canonical reference only for an approved pair."
         )
     if not approved:
         return mapping
@@ -86,14 +96,30 @@ def _apply_reviews(
     for pair in pairs:
         if pair["id"] in approved:
             uf.union(indexes[pair["raw_reference_a"]], indexes[pair["raw_reference_b"]])
+    selections = {}
+    for number, pair in enumerate(pairs, 1):
+        side = preferred.get(pair["id"])
+        if side:
+            reference = pair["raw_reference_" + side]
+            root = uf.find(indexes[reference])
+            previous, other = selections.setdefault(root, (reference, number))
+            if previous != reference:
+                raise CleanerInputError(
+                    f"Pairs {other} and {number} select different versions for one group. "
+                    "Keep one choice and set the other to Automatic."
+                )
     groups: dict[int, list[int]] = {}
     for idx in range(len(rows)):
         groups.setdefault(uf.find(idx), []).append(idx)
     ordered = []
-    for indices in groups.values():
-        canonical = min(
-            (rows[i]["raw_reference"] for i in indices),
-            key=lambda ref: (not bool(extract_doi(ref)), -len(ref), ref),
+    for root, indices in groups.items():
+        canonical = (
+            selections[root][0]
+            if root in selections
+            else min(
+                (rows[i]["raw_reference"] for i in indices),
+                key=lambda ref: (not bool(extract_doi(ref)), -len(ref), ref),
+            )
         )
         ordered.append((canonical, indices))
     for cluster_id, (canonical, indices) in enumerate(sorted(ordered), 1):
@@ -111,6 +137,7 @@ def run(
     approved: set[str] | None = None,
     expected: str | None = None,
     kept: set[str] | None = None,
+    preferred: dict[str, str] | None = None,
 ) -> dict:
     if (
         mode not in {"clean", "merge"}
@@ -139,6 +166,16 @@ def run(
                 raise CleanerInputError(
                     "Supported formats are Scopus CSV and Web of Science TXT."
                 )
+            if not content or b"\0" in content:
+                raise CleanerInputError(
+                    "Choose a nonempty plain text or CSV file without null bytes."
+                )
+            try:
+                content.decode("utf-8")
+            except UnicodeDecodeError:
+                raise CleanerInputError(
+                    "Save the export as UTF-8 and try again."
+                ) from None
             path = Path(directory) / f"input-{i}{suffix}"
             path.write_bytes(content.removeprefix(b"\xef\xbb\xbf"))
             fmt = detect_input_format(str(path))
@@ -185,22 +222,25 @@ def run(
                 docs, options=options, doc_merge_threshold=options.doc_merge_threshold
             )
             references = [ref for doc in docs for ref in doc.references]
-        mapping, summary, _, review = canonicalize_references(
-            references,
-            options=options,
-            auto_merge_threshold=options.auto_merge_threshold,
-            review_threshold=options.review_threshold,
-            max_candidates_per_ref=options.max_candidates_per_ref,
-            return_review_pairs=True,
-        )
+        try:
+            mapping, summary, _, review = canonicalize_references(
+                references,
+                options=options,
+                auto_merge_threshold=options.auto_merge_threshold,
+                review_threshold=options.review_threshold,
+                max_candidates_per_ref=options.max_candidates_per_ref,
+                return_review_pairs=True,
+                max_review_pairs=MAX_REVIEW,
+                include_evidence=True,
+            )
+        except ReviewLimitExceeded:
+            raise CleanerInputError(
+                f"More than {MAX_REVIEW} pairs need review. Raise the review score or use fewer documents."
+            ) from None
         pairs = [
             {"id": review_id(row["raw_reference_a"], row["raw_reference_b"]), **row}
             for row in review.to_dict("records")
         ]
-        if len(pairs) > MAX_REVIEW:
-            raise CleanerInputError(
-                f"More than {MAX_REVIEW} pairs need review. Raise the review score or use fewer documents."
-            )
         stats = {
             "documents": count,
             "canonical_documents": len(docs) if mode == "merge" else count,
@@ -209,6 +249,14 @@ def run(
             "unique_references": summary["unique_reference_count"],
             "clusters": summary["clusters"],
             "review_pairs": len(pairs),
+            "missing_doi": summary["missing_doi"],
+            "doi_groups": summary["doi_groups"],
+            "compared_pairs": summary["compared_pairs"],
+            "ambiguous_documents": sum(
+                row.match_reason == "ambiguous_title" for row in (doc_map or [])
+            ),
+            "final_clusters": summary["clusters"],
+            "protected_cells": 0,
         }
         output = {
             "operation_id": id,
@@ -225,7 +273,9 @@ def run(
             raise CleanerInputError(
                 "Some decisions conflict or refer to a previous analysis. Review the pairs again."
             )
-        updated = _apply_reviews(mapping, pairs, approved)
+        preferred = preferred or {}
+        updated = _apply_reviews(mapping, pairs, approved, preferred)
+        stats["final_clusters"] = int(updated.cluster_id.nunique())
         output["mapping"] = updated.to_dict("records") if options.verbose else []
         replacements = dict(zip(updated.raw_reference, updated.canonical_reference))
         for pair in pairs:
@@ -239,40 +289,62 @@ def run(
                     "Change those decisions or raise the auto-merge score and analyze again."
                 )
 
+        # Spreadsheet readers can interpret untrusted CSV cells as formulas.
+        # Prefix such fields (including column names), leaving plain text intact.
+        special = re.compile(r"^[\t\r\n]|^[\s\ufeff]*[=+@\-＝＋－＠]")
+
+        def protected(value):
+            if isinstance(value, str) and special.match(value):
+                stats["protected_cells"] += 1
+                return "'" + value
+            return value
+
+        def as_csv(frame):
+            target = StringIO(newline="")
+            writer = csv.writer(target)
+            writer.writerow(map(protected, frame.columns))
+            for row in frame.itertuples(index=False, name=None):
+                writer.writerow(map(protected, row))
+            return target.getvalue().replace("\r\n", "\n")
+
         def mapped_refs(doc):
             refs = [replacements.get(ref, ref) for ref in doc.references]
             return "; ".join(dict.fromkeys(refs) if options.deduplicate else refs)
 
         if mode == "merge":
-            cleaned = pd.DataFrame(
-                [
-                    {
-                        "Title": doc.title,
-                        "Year": doc.year or "",
-                        "DOI": doc.doi or "",
-                        "Authors": doc.authors,
-                        "References": mapped_refs(doc),
-                    }
-                    for doc in docs
-                ]
-            ).to_csv(index=False)
+            cleaned = as_csv(
+                pd.DataFrame(
+                    [
+                        {
+                            "Title": doc.title,
+                            "Year": doc.year or "",
+                            "DOI": doc.doi or "",
+                            "Authors": doc.authors,
+                            "References": mapped_refs(doc),
+                        }
+                        for doc in docs
+                    ]
+                )
+            )
             output["exports"].append(("merged_cleaned.csv", cleaned))
             output["exports"].append(
                 (
                     "document_mapping.csv",
-                    pd.DataFrame(
-                        [
-                            {
-                                "raw_doc_id": row.raw_doc_id,
-                                "canonical_doc_id": compute_canonical_doc_id(
-                                    docs[row.canonical_index]
-                                ),
-                                "match_reason": row.match_reason,
-                                "confidence": row.confidence,
-                            }
-                            for row in doc_map
-                        ]
-                    ).to_csv(index=False),
+                    as_csv(
+                        pd.DataFrame(
+                            [
+                                {
+                                    "raw_doc_id": row.raw_doc_id,
+                                    "canonical_doc_id": compute_canonical_doc_id(
+                                        docs[row.canonical_index]
+                                    ),
+                                    "match_reason": row.match_reason,
+                                    "confidence": row.confidence,
+                                }
+                                for row in doc_map
+                            ]
+                        )
+                    ),
                 )
             )
         else:
@@ -281,9 +353,11 @@ def run(
                 output["exports"].append(
                     (
                         "references_cleaned.csv",
-                        apply_mapping_to_scopus(
-                            data, col, replacements, deduplicate=options.deduplicate
-                        ).to_csv(index=False),
+                        as_csv(
+                            apply_mapping_to_scopus(
+                                data, col, replacements, deduplicate=options.deduplicate
+                            )
+                        ),
                     )
                 )
             else:
@@ -293,30 +367,32 @@ def run(
                 out = Path(directory) / "references_cleaned.txt"
                 write_wos_plaintext(str(out), data)
                 output["exports"].append(("references_cleaned.txt", out.read_text()))
-        output["exports"].append(("reference_mapping.csv", updated.to_csv(index=False)))
+        output["exports"].append(("reference_mapping.csv", as_csv(updated)))
         output["exports"].append(
             (
                 "review_pairs.csv",
-                pd.DataFrame(
-                    [
-                        {
-                            **pair,
-                            "decision": "merge"
-                            if pair["id"] in approved
-                            else "keep"
-                            if pair["id"] in kept
-                            else "unsure",
-                        }
-                        for pair in pairs
-                    ],
-                    columns=[
-                        "id",
-                        "raw_reference_a",
-                        "raw_reference_b",
-                        "confidence",
-                        "decision",
-                    ],
-                ).to_csv(index=False),
+                as_csv(
+                    pd.DataFrame(
+                        [
+                            {
+                                **pair,
+                                "decision": "merge"
+                                if pair["id"] in approved
+                                else "keep"
+                                if pair["id"] in kept
+                                else "unsure",
+                            }
+                            for pair in pairs
+                        ],
+                        columns=[
+                            "id",
+                            "raw_reference_a",
+                            "raw_reference_b",
+                            "confidence",
+                            "decision",
+                        ],
+                    )
+                ),
             )
         )
         output["exports"].append(
@@ -329,7 +405,7 @@ def run(
                         "sources": sources,
                         "settings": asdict(options),
                         "kept_separate": len(kept),
-                        "final_clusters": int(updated.cluster_id.nunique()),
+                        "preferred_versions": preferred,
                         "approved_review_pairs": len(approved),
                     },
                     indent=2,

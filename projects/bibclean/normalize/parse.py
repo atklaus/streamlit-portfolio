@@ -5,7 +5,7 @@ from .text import normalize_doi
 
 
 _year_re = re.compile(r"\b(\d{4})\b")
-_doi_re = re.compile(r"10\.\d{4,9}/[^\s;,)]+", re.IGNORECASE)
+_doi_re = re.compile(r"10\.\d{4,9}/[^\s;,]+", re.IGNORECASE)
 _author_re = re.compile(r"[A-Za-z]+")
 
 
@@ -24,7 +24,7 @@ def extract_doi(text: str) -> Optional[str]:
     match = _doi_re.search(text)
     if not match:
         return None
-    return normalize_doi(match.group(0))
+    return normalize_doi(match.group(0)) or None
 
 
 def extract_first_author(text: str) -> Optional[str]:
@@ -49,7 +49,9 @@ def extract_volume(norm_text: str) -> Optional[str]:
     return None
 
 
-def extract_page_or_article(norm_text: str, year: Optional[str], volume: Optional[str]) -> Optional[str]:
+def extract_page_or_article(
+    norm_text: str, year: Optional[str], volume: Optional[str]
+) -> Optional[str]:
     if not norm_text:
         return None
     text = norm_text.lower()

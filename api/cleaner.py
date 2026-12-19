@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import base64
 import binascii
+from io import BytesIO
+from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -51,6 +53,9 @@ class CleanerExportRequest(CleanerRequest):
     operation_id: str = Field(pattern="^[a-f0-9]{64}$")
     approved: list[str] = Field(max_length=500)
     kept: list[str] = Field(default_factory=list, max_length=500)
+    preferred: dict[str, Literal["a", "b"]] = Field(
+        default_factory=dict, max_length=500
+    )
 
 
 class MappingRow(BaseModel):
@@ -67,11 +72,31 @@ class SourceSummary(BaseModel):
     references: int
 
 
+class ParsedCitation(BaseModel):
+    normalized: str
+    year: str | None
+    first_author: str | None
+    volume: str | None
+    page: str | None
+    doi: str | None
+    journal: str | None
+
+
+class MatchEvidence(BaseModel):
+    a: ParsedCitation
+    b: ParsedCitation
+    group: Literal["doi", "ya", "tb", "pref"]
+    token_score: float
+    adjustment: int
+    structured_floor: bool
+
+
 class CleanerPair(BaseModel):
     id: str
     raw_reference_a: str
     raw_reference_b: str
     confidence: int
+    evidence: MatchEvidence
 
 
 class CleanerSummary(BaseModel):
@@ -82,6 +107,12 @@ class CleanerSummary(BaseModel):
     unique_references: int
     clusters: int
     review_pairs: int
+    missing_doi: int
+    doi_groups: int
+    compared_pairs: int
+    ambiguous_documents: int
+    final_clusters: int
+    protected_cells: int
 
 
 class CleanerArtifact(BaseModel):
@@ -96,10 +127,11 @@ class CleanerResult(BaseModel):
     mapping: list[MappingRow]
     pairs: list[CleanerPair]
     exports: list[CleanerArtifact]
+    archive: str | None = None
 
 
 def _execute(
-    request: CleanerRequest, approved=None, expected=None, kept=None
+    request: CleanerRequest, approved=None, expected=None, kept=None, preferred=None
 ) -> CleanerResult:
     if request.sample and request.files:
         raise HTTPException(422, "Choose either a sample or uploaded files.")
@@ -120,7 +152,8 @@ def _execute(
             ]
     except (ValueError, binascii.Error):
         raise HTTPException(
-            422, "Could not read the upload. Choose the file again or try another export."
+            422,
+            "Could not read the upload. Choose the file again or try another export.",
         ) from None
     try:
         result = run(
@@ -130,7 +163,15 @@ def _execute(
             approved,
             expected,
             kept,
+            preferred,
         )
+        if result["exports"]:
+            # Only fixed service-generated filenames. Stable metadata for repeat downloads.
+            output = BytesIO()
+            with ZipFile(output, "w") as archive:
+                for name, content in result["exports"]:
+                    archive.writestr(ZipInfo(name), content, compress_type=ZIP_DEFLATED)
+            result["archive"] = base64.b64encode(output.getvalue()).decode("ascii")
         result["exports"] = [
             {"filename": name, "text": content} for name, content in result["exports"]
         ]
@@ -163,5 +204,9 @@ def analyze_references(request: CleanerRequest) -> CleanerResult:
 )
 def export_references(request: CleanerExportRequest) -> CleanerResult:
     return _execute(
-        request, set(request.approved), request.operation_id, set(request.kept)
+        request,
+        set(request.approved),
+        request.operation_id,
+        set(request.kept),
+        request.preferred,
     )

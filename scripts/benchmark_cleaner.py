@@ -19,10 +19,14 @@ def corpus():
     rows.writerow(["Authors", "Title", "Year", "DOI", "References"])
 
     def citation(i):
-        author = chr(65 + i % 26) + chr(97 + i // 26 % 26)
-        year = 1990 + i % 10
-        doi = f" doi:10.5555/fixture.{i}" if i % 3 == 0 else ""
-        return f"{author}, K. ({year}) Field study {i}, Journal of Methods, {i+1}, 101-105{doi}"
+        # Two spellings of each work. Exact identifiers in 300 pairs,
+        # author/year blocks and near-matching titles in the other 450.
+        work = i // 2
+        author = chr(65 + work % 26) + chr(97 + work // 26 % 26)
+        year = 1990 + work % 10
+        doi = f" doi:10.5555/fixture.{work}" if work < 300 else ""
+        title = "Field surveys" if i % 2 else "Field survey"
+        return f"{author}, K. ({year}) {title} {work}, Journal of Methods, {work + 1}, 101-105{doi}"
 
     refs = [citation(i) for i in range(1500)]
     for i in range(1000):
@@ -33,10 +37,19 @@ def corpus():
 
 if __name__ == "__main__":
     data = corpus()
-    args = ([(".csv", data)], "clean", RunOptions(auto_merge_threshold=85, review_threshold=85))
+    args = (
+        [(".csv", data)],
+        "clean",
+        RunOptions(auto_merge_threshold=100, review_threshold=85),
+    )
     analysis = run(*args)
     summary = analysis["summary"]
-    assert (summary["documents"], summary["references"], summary["unique_references"]) == (1000, 5000, 1500)
+    assert (
+        summary["documents"],
+        summary["references"],
+        summary["unique_references"],
+    ) == (1000, 5000, 1500)
+    assert (summary["merged_clusters"], summary["review_pairs"]) == (300, 450)
     timings = {}
     for stage in ("analysis", "export"):
         values = []

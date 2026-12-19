@@ -76,7 +76,12 @@ def normalize_text(
 def normalize_doi(doi: str) -> str:
     if doi is None:
         return ""
-    doi = doi.strip().lower()
-    doi = doi.replace("doi:", "").replace("doi ", "")
-    doi = doi.strip().strip(".;,)")
-    return doi
+    # Treat a URL and a bare identifier consistently across document sources.
+    # Missing markers such as "N/A" are not shared identifiers.
+    doi = re.sub(r"^doi(?:\s*:\s*|\s+)", "", doi.strip().lower())
+    doi = re.sub(r"^https?://(?:dx\.)?doi\.org/", "", doi).strip().rstrip(".;,")
+    # Parentheses can be part of the suffix. Remove only excess closing ones.
+    extra = doi.count(")") - doi.count("(")
+    if extra > 0:
+        doi = doi[: max(len(doi.rstrip(")")), len(doi) - extra)].rstrip(".;,")
+    return doi if re.fullmatch(r"10\.\d{4,9}/\S+", doi) else ""

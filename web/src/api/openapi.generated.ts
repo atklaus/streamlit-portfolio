@@ -178,6 +178,10 @@ export interface components {
             /** Operation Id */
             operation_id: string;
             options?: components["schemas"]["CleanerOptions"];
+            /** Preferred */
+            preferred?: {
+                [key: string]: "a" | "b";
+            };
             /** Sample */
             sample?: ("scopus" | "wos" | "both") | null;
         };
@@ -253,9 +257,22 @@ export interface components {
             verbose: boolean;
         };
         /** CleanerPair */
-        CleanerPair: {
+        "CleanerPair-Input": {
             /** Confidence */
             confidence: number;
+            evidence: components["schemas"]["MatchEvidence"];
+            /** Id */
+            id: string;
+            /** Raw Reference A */
+            raw_reference_a: string;
+            /** Raw Reference B */
+            raw_reference_b: string;
+        };
+        /** CleanerPair */
+        "CleanerPair-Output": {
+            /** Confidence */
+            confidence: number;
+            evidence: components["schemas"]["MatchEvidence"];
             /** Id */
             id: string;
             /** Raw Reference A */
@@ -279,6 +296,8 @@ export interface components {
         };
         /** CleanerResult */
         CleanerResult: {
+            /** Archive */
+            archive?: string | null;
             /** Exports */
             exports: components["schemas"]["CleanerArtifact"][];
             /** Mapping */
@@ -286,21 +305,33 @@ export interface components {
             /** Operation Id */
             operation_id: string;
             /** Pairs */
-            pairs: components["schemas"]["CleanerPair"][];
+            pairs: components["schemas"]["CleanerPair-Output"][];
             /** Sources */
             sources: components["schemas"]["SourceSummary"][];
             summary: components["schemas"]["CleanerSummary"];
         };
         /** CleanerSummary */
         CleanerSummary: {
+            /** Ambiguous Documents */
+            ambiguous_documents: number;
             /** Canonical Documents */
             canonical_documents: number;
             /** Clusters */
             clusters: number;
+            /** Compared Pairs */
+            compared_pairs: number;
             /** Documents */
             documents: number;
+            /** Doi Groups */
+            doi_groups: number;
+            /** Final Clusters */
+            final_clusters: number;
             /** Merged Clusters */
             merged_clusters: number;
+            /** Missing Doi */
+            missing_doi: number;
+            /** Protected Cells */
+            protected_cells: number;
             /** References */
             references: number;
             /** Review Pairs */
@@ -369,6 +400,8 @@ export interface components {
         LandscapeResult: {
             /** Height */
             height: number;
+            /** Inference Ms */
+            inference_ms: number;
             /** Label */
             label: string;
             /** Regions */
@@ -379,6 +412,8 @@ export interface components {
             resized_width: number;
             /** Scores */
             scores: components["schemas"]["SceneScore"][];
+            /** Stored Orientation */
+            stored_orientation: boolean;
             /** Tile Height */
             tile_height: number;
             /** Tile Width */
@@ -400,6 +435,39 @@ export interface components {
             raw_reference: string;
             /** Reason */
             reason: string;
+        };
+        /** MatchEvidence */
+        MatchEvidence: {
+            a: components["schemas"]["ParsedCitation"];
+            /** Adjustment */
+            adjustment: number;
+            b: components["schemas"]["ParsedCitation"];
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "doi" | "ya" | "tb" | "pref";
+            /** Structured Floor */
+            structured_floor: boolean;
+            /** Token Score */
+            token_score: number;
+        };
+        /** ParsedCitation */
+        ParsedCitation: {
+            /** Doi */
+            doi: string | null;
+            /** First Author */
+            first_author: string | null;
+            /** Journal */
+            journal: string | null;
+            /** Normalized */
+            normalized: string;
+            /** Page */
+            page: string | null;
+            /** Volume */
+            volume: string | null;
+            /** Year */
+            year: string | null;
         };
         /** Prediction */
         Prediction: {

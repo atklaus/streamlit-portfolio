@@ -19,6 +19,10 @@ from .normalize.parse import (
 from .normalize.text import normalize_text
 
 
+class ReviewLimitExceeded(ValueError):
+    """The bounded API cannot return a larger review queue."""
+
+
 def _build_reference(raw: str, options: config.MatchingOptions) -> Reference:
     norm = normalize_text(raw, options)
     doi = extract_doi(raw)
@@ -57,6 +61,8 @@ def canonicalize_references(
     review_threshold: int | None = None,
     return_review_pairs: bool = False,
     max_candidates_per_ref: int | None = None,
+    max_review_pairs: int | None = None,
+    include_evidence: bool = False,
 ) -> (
     Tuple[pd.DataFrame, Dict, Dict[str, str]]
     | Tuple[pd.DataFrame, Dict, Dict[str, str], pd.DataFrame]
@@ -91,6 +97,9 @@ def canonicalize_references(
             "clusters": 0,
             "auto_merged_clusters": 0,
             "manual_review_count": 0,
+            "compared_pairs": 0,
+            "missing_doi": 0,
+            "doi_groups": 0,
             "thresholds": {
                 "auto_merge_threshold": auto_merge_threshold,
                 "review_threshold": review_threshold,
@@ -110,7 +119,6 @@ def canonicalize_references(
     unique_raws = sorted(set(raw_list))
 
     refs: List[Reference] = [_build_reference(raw, options) for raw in unique_raws]
-    index_by_raw = {ref.raw: idx for idx, ref in enumerate(refs)}
 
     blocks: Dict[str, List[int]] = {}
     for idx, ref in enumerate(refs):
@@ -120,14 +128,26 @@ def canonicalize_references(
     best_score: Dict[int, int] = {idx: 0 for idx in range(len(refs))}
     doi_match: Dict[int, bool] = {idx: False for idx in range(len(refs))}
     edge_confidence: Dict[int, int] = {idx: 0 for idx in range(len(refs))}
-    review_pairs: List[Dict[str, str | int]] = []
+    review_pairs: list[dict] = []
+    review_scores = range(review_threshold, auto_merge_threshold)
 
+    compared_pairs = 0
     for indices in blocks.values():
         indices.sort(key=lambda i: refs[i].raw)
         for offset, i in enumerate(indices):
             compare_to = indices[offset + 1 : offset + 1 + max_candidates_per_ref]
+            compared_pairs += len(compare_to)
             for j in compare_to:
-                confidence, reason = score_pair(refs[i], refs[j], options)
+                # Explain only review candidates, while the parsed fields and
+                # score components are still available.
+                evidence = {} if include_evidence else None
+                confidence, reason = score_pair(
+                    refs[i],
+                    refs[j],
+                    options,
+                    evidence=evidence,
+                    evidence_range=review_scores,
+                )
                 if confidence > best_score[i]:
                     best_score[i] = confidence
                 if confidence > best_score[j]:
@@ -142,11 +162,17 @@ def canonicalize_references(
                     if confidence > edge_confidence[j]:
                         edge_confidence[j] = confidence
                 elif confidence >= review_threshold:
+                    if (
+                        max_review_pairs is not None
+                        and len(review_pairs) >= max_review_pairs
+                    ):
+                        raise ReviewLimitExceeded
                     review_pairs.append(
                         {
                             "raw_reference_a": refs[i].raw,
                             "raw_reference_b": refs[j].raw,
                             "confidence": confidence,
+                            **({"evidence": evidence} if include_evidence else {}),
                         }
                     )
 
@@ -215,6 +241,11 @@ def canonicalize_references(
         "clusters": len(clusters),
         "auto_merged_clusters": auto_merged_clusters,
         "manual_review_count": manual_needed_count,
+        "compared_pairs": compared_pairs,
+        "missing_doi": sum(not ref.doi for ref in refs),
+        "doi_groups": sum(
+            key.startswith("doi:") and len(block) > 1 for key, block in blocks.items()
+        ),
         "thresholds": {
             "auto_merge_threshold": auto_merge_threshold,
             "review_threshold": review_threshold,

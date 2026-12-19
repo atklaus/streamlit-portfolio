@@ -20,6 +20,9 @@ def score_pair(
     ref_a: Reference,
     ref_b: Reference,
     options: config.MatchingOptions = config.DEFAULT_MATCHING,
+    *,
+    evidence: dict | None = None,
+    evidence_range: range = range(101),
 ) -> Tuple[int, str]:
     if ref_a.doi and ref_b.doi and ref_a.doi == ref_b.doi:
         return 100, "doi_exact"
@@ -42,6 +45,7 @@ def score_pair(
 
     confidence = int(round(base_score + adjustments))
     confidence = max(0, min(100, confidence))
+    before_floor = confidence
     if options.enable_structured_override:
         if (
             ref_a.year
@@ -55,4 +59,25 @@ def score_pair(
             and ref_a.page == ref_b.page
         ):
             confidence = max(confidence, 98)
+    if evidence is not None and confidence in evidence_range:
+
+        def fields(ref, journal):
+            return dict(
+                normalized=ref.norm,
+                first_author=ref.first_author,
+                year=ref.year,
+                doi=ref.doi,
+                volume=ref.volume,
+                page=ref.page,
+                journal=journal or None,
+            )
+
+        evidence.update(
+            a=fields(ref_a, journal_a),
+            b=fields(ref_b, journal_b),
+            group=ref_a.block_key.partition(":")[0],
+            token_score=base_score,
+            adjustment=adjustments,
+            structured_floor=confidence > before_floor,
+        )
     return confidence, "fuzzy"
