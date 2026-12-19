@@ -26,13 +26,13 @@ test('legacy scenarios and custom focal points', async ({page})=>{
   await page.goto('/lab#life');
   await page.getByLabel('Starting pattern').selectOption('Glider gun');
   await expect(page.getByText(/36 live cells/)).toBeVisible();
-  await page.getByLabel('Experiment',{exact:true}).selectOption('text');
+  await page.getByRole('combobox', { name: 'Experiment', exact: true }).selectOption('text');
   await page.getByRole('button',{name:'Run simulation'}).click();
   await expect(page.getByText('3.11 square units')).toBeVisible();
   await expect(page.getByText(/486 of 2,500 points/)).toBeVisible();
   await page.getByLabel('Width', { exact: true }).first().fill('0');
   await page.getByRole('button',{name:'Run simulation'}).click();
   await expect(page.getByRole('alert')).toContainText('Each width must exceed');
-  await page.getByLabel('Experiment',{exact:true}).selectOption('quick');
+  await page.getByRole('combobox', { name: 'Experiment', exact: true }).selectOption('quick');
   await expect(page.getByRole('alert')).toHaveCount(0);
 });

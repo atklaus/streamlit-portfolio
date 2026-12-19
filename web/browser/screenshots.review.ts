@@ -25,6 +25,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
           });
           const name = route === '/' ? 'home' : route.slice(1).replaceAll('/', '-');
           const capture = async (suffix = '') => {
+            // Form actions scroll the viewport. Return to the document origin so
+            // fixed offscreen controls stay outside Chromium's full-page capture.
+            await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
             await page.screenshot({
               path: resolve('review-screenshots', variant, name + suffix + '.png'),
               fullPage: true,
