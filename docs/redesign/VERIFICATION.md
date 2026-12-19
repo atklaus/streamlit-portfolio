@@ -90,6 +90,20 @@ do
 done
 ```
 
+## Hosted results
+
+The migration and CI commits through [`2414532`](https://github.com/atklaus/streamlit-portfolio/commit/2414532d923552d81190f733b55517678e8ef08a) reached the redesign branch with their original IDs. These results apply to that revision. Subsequent local product edits and test corrections have not been verified by GitHub.
+
+| December 19, 2026 | Observed result |
+| --- | --- |
+| [Redesign checks](https://github.com/atklaus/streamlit-portfolio/actions/runs/50540687413) | All 93 tests passed on Linux. Downloaded JUnit files contained 28 legacy, 31 API, 30 web and 4 release cases with zero skips. |
+| [Chromium](https://github.com/atklaus/streamlit-portfolio/actions/runs/50540687403/job/155947615967) | **77 of 78 passed.** The job retained the failure trace and screenshot. All 60 review cases passed. A separate inspection verified 84 readable PNGs with the expected names and widths, 14 per theme and viewport. The workflow's final count step was skipped after the test failure. |
+| [Container](https://github.com/atklaus/streamlit-portfolio/actions/runs/50540687403/job/155947615764) | The isolated amd64 image passed the ten-route, asset, isolation, real model and Cleaner checks. The image was 1,935,439,773 bytes. First health took 3.13 s with 657.6 MiB worker RSS. Peak RSS was 811.3 MiB. The four predictions took 8.9–10.8 ms each. The 70-tile photo took 575.6 ms and 1.10 worker CPU seconds. See [both Linux runs](evidence/linux-amd64.json). |
+
+The first run at `98becd6` failed during test discovery because Node 22 required an import attribute for JSON. Explicit manifest reading fixed discovery. The next run reached all 78 cases. The Lab test timed out looking for the exact text of a label containing a select. Its accessibility snapshot identified a combobox named “Experiment”. Local commit `918b2c5` targets that exact role and name and retains the 3.11 square unit check. It also resets scrolling to the document origin before full-page captures because a fixed offscreen skip link overlapped one mobile result in the screenshot. TypeScript passed locally. **A new browser run is still required to confirm both changes.** No test was skipped or retried to change the result.
+
+GitHub separately flagged the [existing inactive analytics file](https://github.com/atklaus/streamlit-portfolio/actions/runs/50540685960) because its trigger block is commented out. That validation failure created zero jobs. All four pre-existing workflow files were preserved. No deployment or analytics publishing ran from the verification pushes.
+
 ## Continuous verification on Linux
 
 Two independent workflows use Ubuntu 24.04, Python 3.11 and Node 22. They run on pushes to `redesign/application-foundation` and relevant pull requests into that branch or `master`. The pull request filters cover application code, fixtures, analytics definitions, dependencies, tests and workflow files. Documentation-only pull requests skip these workflows. A newer commit cancels older runs for the same workflow and branch or pull request.

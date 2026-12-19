@@ -6,7 +6,7 @@ Updated December 19, 2026 on `redesign/application-foundation`. The local React 
 
 The [product vision](PRODUCT_VISION.md) and [roadmap](ROADMAP.md) establish the direction and review process for product development. The [original verification record](#verification-record) covers the migration checkpoint.
 
-**December 19, 2026 · Engineering checkpoint.** The [current verification record](VERIFICATION.md) documents 93 passing non-browser tests, the combined HTTP workflows, one shared WNBA model load and the proposed preloaded release worker. The release worker trades longer startup and higher idle memory for responsive endpoints during first use. Browser screenshots, Linux execution, exact GitHub publication and isolated hosting checks remain open. Product development can continue locally.
+**December 19, 2026 · Engineering checkpoint.** The [current verification record](VERIFICATION.md) documents 93 passing non-browser tests, the combined HTTP workflows, one shared WNBA model load and the proposed preloaded release worker. The release worker trades longer startup and higher idle memory for responsive endpoints during first use. At that checkpoint, browser screenshots, Linux execution, exact GitHub publication and isolated hosting checks remained open. See [subsequent CI evidence](VERIFICATION.md#hosted-results) for the published branch and current checks.
 
 For each subsequent phase, add a short dated entry with the user outcome, the decision and its tradeoff, the checks performed and any remaining limitation. Link related backlog items and evidence. Leave earlier results tied to the revision that produced them.
 

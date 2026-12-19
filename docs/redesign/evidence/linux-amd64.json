@@ -1,0 +1,188 @@
+[
+  {
+    "revision": "98becd6",
+    "job_id": 155946857922,
+    "image": {
+      "id": "sha256:5e40ed8b83d8169e256083e4af5ba65c33e2aaaa61ac6d403341a6d5ba7b0322",
+      "size_bytes": 1936259951,
+      "arch": "amd64"
+    },
+    "report": {
+      "routes": [
+        "/",
+        "/work",
+        "/work/platform",
+        "/work/reference-cleaner",
+        "/work/wnba-elite-impact",
+        "/work/landscape-intelligence",
+        "/stack",
+        "/notes",
+        "/lab",
+        "/about"
+      ],
+      "operations": {
+        "prediction_1": {
+          "wall_ms": 13.5,
+          "uptime_s": 3.18,
+          "cpu_s": 3.08,
+          "rss_mib": 652.8,
+          "peak_rss_mib": 652.8,
+          "worker_cpu_ms": 20.0
+        },
+        "prediction_2": {
+          "wall_ms": 11.8,
+          "uptime_s": 3.19,
+          "cpu_s": 3.09,
+          "rss_mib": 652.8,
+          "peak_rss_mib": 652.8,
+          "worker_cpu_ms": 10.0
+        },
+        "prediction_3": {
+          "wall_ms": 11.2,
+          "uptime_s": 3.2,
+          "cpu_s": 3.1,
+          "rss_mib": 652.8,
+          "peak_rss_mib": 652.8,
+          "worker_cpu_ms": 10.0
+        },
+        "prediction_4": {
+          "wall_ms": 11.5,
+          "uptime_s": 3.22,
+          "cpu_s": 3.11,
+          "rss_mib": 652.8,
+          "peak_rss_mib": 652.8,
+          "worker_cpu_ms": 10.0
+        },
+        "photograph": {
+          "wall_ms": 665.0,
+          "uptime_s": 3.88,
+          "cpu_s": 4.38,
+          "rss_mib": 801.2,
+          "peak_rss_mib": 805.3,
+          "worker_cpu_ms": 1270.0
+        },
+        "cleaner": {
+          "wall_ms": 6.9,
+          "uptime_s": 3.89,
+          "cpu_s": 4.38,
+          "rss_mib": 802.4,
+          "peak_rss_mib": 805.3,
+          "worker_cpu_ms": 0.0
+        },
+        "export": {
+          "wall_ms": 7.0,
+          "uptime_s": 3.89,
+          "cpu_s": 4.39,
+          "rss_mib": 802.7,
+          "peak_rss_mib": 805.3,
+          "worker_cpu_ms": 10.0
+        }
+      },
+      "at_health": {
+        "uptime_s": 3.15,
+        "cpu_s": 3.04,
+        "rss_mib": 652.2,
+        "peak_rss_mib": 652.2
+      },
+      "final": {
+        "uptime_s": 3.9,
+        "cpu_s": 4.39,
+        "rss_mib": 802.7,
+        "peak_rss_mib": 805.3
+      }
+    }
+  },
+  {
+    "revision": "2414532",
+    "job_id": 155947615764,
+    "image": {
+      "id": "sha256:d0847ce9647b88a64fd4428b3ad60853422b8081d09b315b9c3afd8346cbb702",
+      "size_bytes": 1935439773,
+      "arch": "amd64"
+    },
+    "report": {
+      "routes": [
+        "/",
+        "/work",
+        "/work/platform",
+        "/work/reference-cleaner",
+        "/work/wnba-elite-impact",
+        "/work/landscape-intelligence",
+        "/stack",
+        "/notes",
+        "/lab",
+        "/about"
+      ],
+      "operations": {
+        "prediction_1": {
+          "wall_ms": 10.8,
+          "uptime_s": 3.17,
+          "cpu_s": 3.16,
+          "rss_mib": 658.1,
+          "peak_rss_mib": 658.1,
+          "worker_cpu_ms": 10.0
+        },
+        "prediction_2": {
+          "wall_ms": 9.0,
+          "uptime_s": 3.17,
+          "cpu_s": 3.16,
+          "rss_mib": 658.1,
+          "peak_rss_mib": 658.1,
+          "worker_cpu_ms": 0.0
+        },
+        "prediction_3": {
+          "wall_ms": 8.9,
+          "uptime_s": 3.18,
+          "cpu_s": 3.17,
+          "rss_mib": 658.1,
+          "peak_rss_mib": 658.1,
+          "worker_cpu_ms": 10.0
+        },
+        "prediction_4": {
+          "wall_ms": 9.6,
+          "uptime_s": 3.19,
+          "cpu_s": 3.18,
+          "rss_mib": 658.1,
+          "peak_rss_mib": 658.1,
+          "worker_cpu_ms": 10.0
+        },
+        "photograph": {
+          "wall_ms": 575.6,
+          "uptime_s": 3.77,
+          "cpu_s": 4.28,
+          "rss_mib": 807.1,
+          "peak_rss_mib": 811.3,
+          "worker_cpu_ms": 1100.0
+        },
+        "cleaner": {
+          "wall_ms": 6.0,
+          "uptime_s": 3.78,
+          "cpu_s": 4.28,
+          "rss_mib": 808.1,
+          "peak_rss_mib": 811.3,
+          "worker_cpu_ms": 0.0
+        },
+        "export": {
+          "wall_ms": 6.0,
+          "uptime_s": 3.78,
+          "cpu_s": 4.29,
+          "rss_mib": 808.4,
+          "peak_rss_mib": 811.3,
+          "worker_cpu_ms": 10.0
+        }
+      },
+      "at_health": {
+        "uptime_s": 3.13,
+        "cpu_s": 3.12,
+        "rss_mib": 657.6,
+        "peak_rss_mib": 657.6
+      },
+      "final": {
+        "uptime_s": 3.78,
+        "cpu_s": 4.29,
+        "rss_mib": 808.4,
+        "peak_rss_mib": 811.3
+      }
+    }
+  }
+]

@@ -15,7 +15,7 @@ The [page audit](IMPLEMENTATION.md#page-audit) and [verification record](IMPLEME
 | Lab | Game of Life, custom and seeded ellipse simulations and Happy Prime run in the browser. |
 | Engineering | FastAPI and generated TypeScript contracts, bounded requests, opt-in telemetry, local DuckDB checks against dbt SQL, finite legacy redirects, SEO output and a proposed rollback path. |
 
-The [December engineering checkpoint](VERIFICATION.md) repeated the original 88 tests and expanded coverage to 93 passing non-browser checks. It measured concurrent inference and moved model initialization before traffic in the proposed release worker. Continue local product work while the release gates are pending. Rendered browser verification, Linux image testing, credentialed analytics integration and hosted rollback rehearsal remain open. See the [backlog](BACKLOG.md#remaining-gates) for the precise scope.
+The [December engineering checkpoint](VERIFICATION.md) repeated the original 88 tests and expanded coverage to 93 passing non-browser checks. It measured concurrent inference and moved model initialization before traffic in the proposed release worker. Continue local product work while the release gates are pending. [Hosted verification](VERIFICATION.md#hosted-results) exercised Chromium and the Linux release image. The browser rerun, visual acceptance, credentialed analytics integration and hosted rollback rehearsal remain open. See the [backlog](BACKLOG.md#remaining-gates) for the precise scope.
 
 ## Phase 2 · Improve one user outcome at a time
 

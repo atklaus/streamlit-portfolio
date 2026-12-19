@@ -2,7 +2,7 @@
 
 The release candidate lives on `redesign/application-foundation`. The review preview is local. No Fly app, Worker variable, route, bucket, schedule or production secret has changed. A future cutover requires explicit production approval. The existing push to `master` can deploy the legacy Fly app and run analytics. Review those triggers before any merge.
 
-The [December engineering checkpoint](VERIFICATION.md) records 93 passing non-browser checks and local resource measurements. Browser acceptance, the Linux container, isolated telemetry and hosted rollback still need evidence before cutover. Local product work can continue independently.
+The [December engineering checkpoint](VERIFICATION.md) records 93 passing non-browser checks and local resource measurements. The [Linux CI results](VERIFICATION.md#hosted-results) include image startup and inference measurements. Require a clean browser rerun, visual acceptance, sustained container tests, isolated telemetry and hosted rollback before cutover. Local product work can continue independently.
 
 ## Release unit and ownership
 
