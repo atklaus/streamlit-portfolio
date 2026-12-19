@@ -1,8 +1,12 @@
 # Engineering checkpoint · December 19, 2026
 
-The [current local preview](http://127.0.0.1:4175/) is ready for product review. **Production approval remains open.** The outstanding [release checks](RELEASE.md#verify-without-publishing) do not block local development. The Streamlit rollback path, production configuration and analytics remain intact. See [continuous verification](#continuous-verification-on-linux) for the subsequent CI phase.
+The [integrated local preview](http://127.0.0.1:4176/) is ready for product review. **Production approval remains open.** The outstanding [release checks](RELEASE.md#verify-without-publishing) do not block local development. The Streamlit rollback path, production configuration and analytics remain intact. See [continuous verification](#continuous-verification-on-linux) for the subsequent CI phase.
 
 ## Phase 2 verification
+
+**Integrated follow-up at `053265e`** · The additional WNBA and browser changes passed 139 local checks (32 legacy and Cleaner, 50 API, 52 web and Worker, 5 built release). The review configuration lists 91 Playwright cases. The [matching preview](http://127.0.0.1:4176/) served ten routes, all six NCAA profiles, real 70-tile inference and the nine-to-six Cleaner export. Stewart’s 2016 profile has all 20 selected statistics. The API returns `retired_ncaa_target` with null probability and label. Historical fixture replay remains covered separately. No fitted model or schema changed. The earlier worker on 4175 had the previous API at review time.
+
+The [branch checks](https://github.com/atklaus/streamlit-portfolio/actions/workflows/redesign-checks.yml?query=branch%3Aredesign%2Fapplication-foundation) and [Linux verification](https://github.com/atklaus/streamlit-portfolio/actions/workflows/redesign-linux.yml?query=branch%3Aredesign%2Fapplication-foundation) identify hosted results by pushed commit. Each downloaded evidence folder uses the short revision in `DataBuilds-CI/Phase-2-<revision>/`. Open `index.html` there for the original images, JUnit files, digest manifest and measurements.
 
 **[Hosted checkpoint at `ce291fb`](#hosted-phase-2-checkpoint-at-ce291fb)** · 130 regression checks, 91 Playwright cases, 126 reviewed screenshots and the isolated Docker probe passed. See the [rendered review](#rendered-review-and-corrections) and [model investigation](WNBA_INVESTIGATION.md).
 
