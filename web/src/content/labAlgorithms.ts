@@ -38,3 +38,31 @@ export function ellipseEstimate(a: number, b: number, offset: number, n: number,
   }
   return {points,hits,estimate:area*hits/n, left,right, bottom:-b,top:b,n};
 }
+
+export type Focus = [number,number];
+export function focalEllipse(first:Focus, second:Focus, width:number) {
+  const dx=second[0]-first[0], dy=second[1]-first[1], distance=Math.hypot(dx,dy);
+  if (![...first,...second,width].every(v=>Number.isFinite(v)&&Math.abs(v)<=10000) || width<=distance)
+    throw new Error('Each width must exceed the distance between its two foci. Use values within ±10,000.');
+  return { first, second, width, cx:(first[0]+second[0])/2, cy:(first[1]+second[1])/2,
+    a:width/2, b:Math.sqrt(width**2-distance**2)/2, angle:Math.atan2(dy,dx)*180/Math.PI };
+}
+
+export function focalEstimate(ellipses:ReturnType<typeof focalEllipse>[], iterations:number, stream:DataView) {
+  if (!Number.isInteger(iterations) || iterations<2 || iterations>10000 || iterations%2 || stream.byteLength<iterations*2)
+    throw new Error('Choose an even number of random draws from 2 to 10,000.');
+  const foci=ellipses.flatMap(e=>[e.first,e.second]);
+  const xs=foci.map(([x])=>x), ys=foci.map(([,y])=>y), w=Math.max(...ellipses.map(e=>e.width));
+  const left=Math.min(...xs)-w,right=Math.max(...xs)+w,bottom=Math.min(...ys)-w,top=Math.max(...ys)+w;
+  const points:{x:number;y:number;inside:boolean}[]=[];
+  const n=iterations/2;
+  let hits=0;
+  for(let i=0;i<n;i++){
+    const x=left+stream.getUint16(i*4,true)/1000*(right-left);
+    const y=bottom+stream.getUint16(i*4+2,true)/1000*(top-bottom);
+    const inside=ellipses.every(e=>Math.hypot(x-e.first[0],y-e.first[1])+Math.hypot(x-e.second[0],y-e.second[1])<=e.width);
+    if(inside) hits++;
+    if(i<800) points.push({x,y,inside});
+  }
+  return {points,hits,n,estimate:hits/n*(right-left)*(top-bottom),left,right,bottom,top};
+}

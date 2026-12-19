@@ -213,3 +213,9 @@ svg text { fill: var(--color-text); font-family: var(--font-sans); font-size: 12
 .cleaner-pair { justify-content:space-between; }
 .cleaner-pair select { flex-shrink:0; }
 @media(max-width:580px) { .cleaner-pair { flex-direction:column; } .cleaner-pair select { width:100%; } }
+.life-large { display:block; width:100%; max-width:440px; padding:0; border:1px solid var(--color-line); background:var(--color-diagram); }
+.life-large svg { display:block; width:100%; }
+.lab-experiment>div,.lab-experiment fieldset { min-width:0; }
+.lab-experiment summary { cursor:pointer; color:var(--color-accent); margin:12px 0; }
+.lab-experiment fieldset { border:1px solid var(--color-line); margin:10px 0; }
+.lab-experiment fieldset label { flex-basis:75px; }

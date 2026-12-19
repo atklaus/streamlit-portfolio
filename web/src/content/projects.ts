@@ -3,11 +3,10 @@ export type Project = {
   href: string; kind: 'platform' | 'basketball' | 'landscape' | 'references';
 };
 
-// During coexistence, explicit absolute URLs keep demos on the existing app origin.
 export const projects: Project[] = [
   { slug: 'databuilds-platform', title: 'The DataBuilds platform', discipline: 'Data infrastructure',
     description: 'The infrastructure behind this site. From ingestion and dbt models to object storage, lineage and application serving.',
-    href: 'https://databuilds.dev/app/data_platform', kind: 'platform' },
+    href: '/work/platform', kind: 'platform' },
   { slug: 'wnba-elite-impact', title: 'WNBA Elite Impact', discipline: 'Applied machine learning',
     description: 'A structured feature and inference pipeline exploring the relationship between college performance and elite professional career impact.',
     href: '/work/wnba-elite-impact', kind: 'basketball' },
@@ -20,9 +19,9 @@ export const projects: Project[] = [
 ];
 
 export const experiments = [
-  { title: 'Conway’s Game of Life', detail: 'Cellular automata and emergent behavior', href: 'https://databuilds.dev/app/game_of_life' },
-  { title: 'Monte Carlo Ellipses', detail: 'Numerical methods and geometry', href: 'https://databuilds.dev/app/ellipses' },
-  { title: 'Happy Prime', detail: 'Number theory and algorithms', href: 'https://databuilds.dev/app/happy_prime' },
+  { title: 'Conway’s Game of Life', detail: 'Cellular automata and emergent behavior', href: '/lab#life' },
+  { title: 'Monte Carlo Ellipses', detail: 'Numerical methods and geometry', href: '/lab#ellipses' },
+  { title: 'Happy Prime', detail: 'Number theory and algorithms', href: '/lab#happy-prime' },
 ];
 
 export const navigation = [
