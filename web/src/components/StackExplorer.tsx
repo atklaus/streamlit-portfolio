@@ -1,5 +1,16 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { layers, profiles, parseStackSelection, type Profile } from '../content/stack';
+
+export function Stack() {
+  return <>
+    <div className="page-intro">
+      <h1>The open-source <span>data stack.</span></h1>
+      <p className="intro">I've always been interested in how much you can build with open-source software and a relatively small budget.</p>
+      <p className="intro">With so many great tools available today, I wanted to put together an interactive reference for how I'd approach building different data and AI platforms, what I'd use and when I'd consider something else.</p>
+    </div>
+    <StackExplorer/>
+  </>;
+}
 
 export function StackExplorer() {
   const [selection, setSelection] = useState(() => parseStackSelection(''));
@@ -25,28 +36,44 @@ export function StackExplorer() {
     <span className="stack-node-title">{item.title}</span>
     <span className="stack-node-tools">{item[selection.profile].tools.map(tool => tool.name).join(' · ')}</span>
   </button>;
-  return <section className="stack-section" aria-labelledby="stack-heading">
-    <div className="section-heading"><div><h2 id="stack-heading">Open Data &amp; AI Stack</h2><p className="small-muted">Reference architecture, not a tested deployment recipe.</p></div></div>
+
+  return <section className="stack-section" id="stack-heading" aria-label="Compare setups">
+    <p className="small-muted">These are examples of how I'd approach each setup. To see where I use DuckDB and dbt on DataBuilds, take a look at <a className="text-link" href="/work/platform">how this site works</a>.</p>
     <div className="stack-profile">
-      <div role="group" aria-label="Deployment profile" className="stack-switch">
-        {Object.entries(profiles).map(([id, item]) => <button type="button" key={id} aria-pressed={selection.profile === id} onClick={() => select(id as Profile, layer.id)}>{item.name}</button>)}
+      <div role="group" aria-label="Choose a setup" className="stack-switch">
+        {Object.entries(profiles).map(([id, item]) => <button type="button" key={id}
+          aria-pressed={selection.profile === id} onClick={() => select(id as Profile, layer.id)}>
+          {item.name}
+        </button>)}
       </div>
       <p>{profile.summary}</p>
     </div>
     <div className="stack-explorer">
       <div className="stack-map">
-        <div className="stack-map-heading"><strong>Data to product</strong><span>Select a layer to inspect</span></div>
+        <div className="stack-map-heading"><strong>From data to an app</strong><span>Select a step for details</span></div>
         <div className="stack-flow">{layers.slice(0, 6).map(card)}</div>
-        <div className="stack-operations"><span>Across every layer</span>{card(layers[6])}</div>
+        <div className="stack-operations"><span>Across all the steps</span>{card(layers[6])}</div>
       </div>
       <section className="stack-inspector" id="stack-inspector" aria-labelledby="stack-layer-heading" aria-live="polite">
-        <p className="kicker">{profile.name}</p><h3 id="stack-layer-heading">{layer.title}</h3><p className="stack-purpose">{layer.purpose}</p>
-        <div className="stack-tools">{detail.tools.map(tool => <div key={tool.name}><a href={tool.url} className="text-link">{tool.name}</a><small>{tool.license}</small></div>)}</div>
-        <h4>How it works</h4><p>{detail.description}</p><h4>Tradeoffs</h4><p>{detail.tradeoff}</p><h4>When to choose differently</h4><p>{detail.alternative}</p>
+        <p className="kicker">{profile.name}</p>
+        <h2 id="stack-layer-heading">{layer.title}</h2>
+        <p className="stack-purpose">{layer.purpose}</p>
+        <div className="stack-tools">{detail.tools.map(tool => <div key={tool.name}>
+          <a href={tool.url} className="text-link">{tool.name}</a>
+          <small>{tool.license}</small>
+        </div>)}</div>
+        <p>{detail.description}</p>
+        {detail.notes.map(([heading, body]) => <Fragment key={heading}>
+          <h3>{heading}</h3>
+          <p>{body}</p>
+        </Fragment>)}
       </section>
     </div>
-    <div className="stack-costs"><div><h3>Cost and control</h3><p>{profile.cost}</p></div><div><h3>Operating responsibility</h3><p>{profile.operations}</p></div></div>
-    <p className="figure-note">Open-source licenses apply to the named software, not automatically to hosted services or model weights. Official project and pricing links are provided in each inspector. Some applications do not need retrieval or generative inference at all.</p>
-    <a className="text-link" href="/work">See how these ideas show up in my projects</a>
+    <div className="stack-costs">
+      <div><h2>What I'd budget for</h2><p>{profile.cost}</p></div>
+      <div><h2>What I'd need to maintain</h2><p>{profile.operations}</p></div>
+    </div>
+    <p className="figure-note">The licenses above cover the software. Open-weight models have their own terms, and commercial services like R2 and GitHub Actions can charge for usage beyond any free allowance.</p>
+    <a className="text-link" href="/work">See my projects</a>
   </section>;
 }
