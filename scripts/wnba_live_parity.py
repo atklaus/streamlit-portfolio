@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 import numpy as np
 import requests
+import pandas as pd
+from sklearn.pipeline import Pipeline
 from streamlit.testing.v1 import AppTest
 
 from projects.wnba_success import service, source
@@ -29,7 +31,9 @@ def main():
     team = source.teams(year)[college]
     players = source.roster(team)
     player, path = next(iter(players.items()))
-    prediction = service.estimate(source.career(path), college)
+    frame = source.career(path)
+    prediction = service.estimate(frame, college)
+    inputs = service.build_model_input(frame, college)
     responses = {key: source.fetch(key) for key in (season, team, path)}
 
     def replay(self, url, **kwargs):
@@ -44,11 +48,29 @@ def main():
     page = AppTest.from_file("pages/2_wnba_success.py", default_timeout=120)
     page.session_state["wnba_college"] = college
     page.session_state["wnba_player"] = player
-    with patch("requests.Session.get", replay):
+    captured = []
+    predict = Pipeline.predict
+
+    def capture(model, features, *args, **kwargs):
+        captured.append(features.copy())
+        return predict(model, features, *args, **kwargs)
+
+    with (
+        patch("requests.Session.get", replay),
+        patch.object(Pipeline, "predict", capture),
+    ):
         page.run()
         assert not page.exception, page.exception
         page.button(key="wnba_predict").click().run()
         assert not page.exception, page.exception
+    assert len(captured) == 1
+    pd.testing.assert_frame_equal(
+        inputs.reset_index(drop=True),
+        captured[0].reset_index(drop=True),
+        check_dtype=False,
+        rtol=0,
+        atol=1e-12,
+    )
     legacy = page.session_state["wnba_prediction_result"]
     assert legacy["player_name"] == player
     assert legacy["predicted_value"] == prediction["label"]
@@ -63,7 +85,7 @@ def main():
         equal_nan=True,
     )
     print(
-        f"Matched selected inputs, label and probability for {year} {college} / {player}"
+        f"Matched {len(inputs.columns)} inputs, selected features, label and probability for {year} {college} / {player}"
     )
 
 
