@@ -23,11 +23,13 @@ The [candidate Dockerfile](../../deploy/Dockerfile) runs `api.site:warmed_site -
 
 Use the [local setup](IMPLEMENTATION.md#local-run) and a clean checkout. Run the browser suite on a host with Chromium permission and port 4173 free. The verifier starts the combined server with lazy loading. Also smoke-test the preloaded worker before release.
 
-Check keyboard navigation, visible focus, zoom, result tables, file selection, downloads, screen reader announcements and reduced motion at 375, 768 and 1440 CSS pixels in both themes. Check direct addresses, in-app links, hydration, horizontal overflow, browser errors and empty, loading, error, retry and success states. Use the actual sample prediction and paper, the repository JPEG and both Cleaner file formats including manual review. Confirm the downloaded files match the results. Capture screenshots of Home, Work, Platform, Stack, WNBA, Landscape, Cleaner review and exports, all three Lab experiments, Notes and About. Record viewport, theme, revision and browser with each capture. Use public fixtures only. Review the results with the owner.
+Check keyboard navigation, visible focus, zoom, result tables, file selection, downloads, screen reader announcements and reduced motion at 375, 768 and 1440 CSS pixels in both themes. Check direct addresses, in-app links, hydration, horizontal overflow, browser errors and empty, loading, error, retry and success states. Use the actual sample prediction and paper, the repository JPEG and both Cleaner file formats including manual review. Confirm the downloaded files match the results. Capture screenshots of Home, Work, Platform, Stack, WNBA, Landscape, Cleaner review and exports, all three Lab experiments, Notes and About. The Phase 2 matrix requires 21 captures per theme and width, including the trace, architecture comparison, model results, last tile, review decisions, exports, all Lab tabs and the open Notes example. Record viewport, theme, revision and browser with each capture. Use public fixtures only. Review the results with the owner.
 
 ```sh
 (cd web && npx playwright install chromium)
 poetry run python scripts/verify.py --browser
+# Include the full screenshot matrix for a release review.
+npm --prefix web run test:browser -- --config=playwright.review.config.ts
 DATABUILDS_RELEASE=production DATABUILDS_EVENTS=enabled npm --prefix web run build
 DATABUILDS_RELEASE=production DATABUILDS_EVENTS=enabled api/.venv/bin/python -m pytest -q api/release_checks.py
 npm --prefix web run build

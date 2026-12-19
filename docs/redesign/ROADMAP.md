@@ -1,8 +1,8 @@
 # DataBuilds implementation roadmap
 
-**The Phase 1 editorial and UX changes are implemented locally.** The [product vision](PRODUCT_VISION.md) and [editorial guide](EDITORIAL_GUIDE.md) set the direction for Adam's personal site. Future briefs can build on the existing projects and migration work.
+**Phase 2 is implemented locally.** See the [application handoff](IMPLEMENTATION.md#phase-2-applications) and [current verification](VERIFICATION.md#phase-2-verification). The [product vision](PRODUCT_VISION.md) and [editorial guide](EDITORIAL_GUIDE.md) set the direction for Adam's personal site. Future briefs can build on the existing projects and migration work.
 
-Updated December 19, 2026 · `atklaus/streamlit-portfolio` · Branch `redesign/application-foundation` · Migration checkpoint `1c98321` · [Phase 1 preview](http://127.0.0.1:4174/)
+Updated December 19, 2026 · `atklaus/streamlit-portfolio` · Branch `redesign/application-foundation` · Migration checkpoint `1c98321` · [Phase 2 preview](http://127.0.0.1:4175/)
 
 ## Migration baseline
 
@@ -23,20 +23,11 @@ The [implementation handoff](IMPLEMENTATION.md#editorial-and-ux-refinement) reco
 
 Keep the visual identity and the existing routes. The shared introduction is shorter on application pages. The diagram reserves space across selections, the project links align across a row, and researchers can compare citations side by side on wider screens. Complete the rendered review on the new revision under F02, F04 and F06. Earlier screenshots cover the migration baseline.
 
-## Phase 2 · Improve one user outcome at a time
+## Phase 2 · Product development
 
-For each brief, follow a visitor’s task from input to outcome. Compare the change with the existing behavior, then use the findings to improve the project explanation. The next brief determines which of these opportunities to pursue, or introduces a different one.
+The [application record](IMPLEMENTATION.md#phase-2-applications) covers the seven product areas and shared controls. Next, review the integrated browser matrix in both themes. Follow a disputed citation through export, compare two players, inspect the final tile of a mixed scene, and try all three experiments by touch. Check the event replay against its SQL, restore a Stack configuration from a link and follow the essay example to its source passages.
 
-| Area | Candidate improvement | How to judge it |
-| --- | --- | --- |
-| Reference Cleaner | Evaluate how easily a researcher can trace a disputed match through the new comparison view and the exported mappings. | Follow a known ambiguous Scopus/WoS pair through merge, keep separate and undecided cases. Check the resulting records, decisions and mappings. Check conflicting decisions and simultaneous requests. |
-| WNBA Elite Impact | Help readers judge the effect of incomplete career data. Keep changes to the AP award input or trained model separate from presentation work. | Compare sample and live inputs, verify missing-data disclosure and preserve parity for UI changes. Accuracy or calibration claims require a versioned cohort, labels and reproducible split under N02. |
-| Landscape Image Classifier | Make mixed scenes easier to interpret and identify any remaining upload or inference bottleneck. | Test real photos and extreme dimensions. Compare full-frame coverage and class scores. Measure cold and warm latency and peak memory on the same workload before changing the runtime. |
-| Platform and Stack | Make one transformation and its architecture tradeoffs easy to follow, from raw events to a daily session count. | Reconcile the count with a controlled fixture and link the SQL and tests. Distinguish reference profiles, parsed lineage and dated execution evidence. Use A01 for pipeline evidence and A02 for quality checks. |
-| Home, Projects, About and Notes | Check that visitors can get from the personal introduction to the example they want. Add new Notes when there is a specific question worth exploring. | Follow that path on desktop and mobile. Check source links and remove unsupported claims or repeated copy. Use C01 and C02 for longer case studies. |
-| Lab and shared interactions | Refine controls, feedback and recovery where actual use reveals friction. Carry a shared fix to other affected tools. | Exercise invalid input, reset, repeat runs, keyboard navigation and narrow layouts. Compare deterministic experiments with the existing fixtures. |
-
-The identifiers refer to [evidence and follow-up](BACKLOG.md#evidence-and-follow-up). Preserve the shared design, typed contracts and privacy boundaries across all phases.
+Use the [backlog](BACKLOG.md#evidence-and-follow-up) for work that needs new evidence. Priorities include a labeled citation corpus, a versioned WNBA outcome cohort, confirmed operational data and representative device measurements.
 
 ## Working process for each implementation phase
 

@@ -8,8 +8,8 @@ The [engineering checkpoint](VERIFICATION.md) separates local evidence from rele
 
 | ID | Priority | Status | Acceptance |
 | --- | --- | --- | --- |
-| F02, F04, F06 | P0 | 77 of 78 passed on the migration baseline. Phase 1 needs rendered review. | Rerun the existing browser workflow on the integrated editorial revision, including the Lab locator and capture fixes. Confirm all 78 checks and the [screenshot set](RELEASE.md#verify-without-publishing). Review 375, 768 and 1440 pixel layouts in both themes, reduced motion, keyboard order, visible focus, zoom, screen reader output, errors and file downloads. Confirm clean CI. |
-| F05 | P1 | Linux image and inference verified on GitHub | Measure sustained concurrency, slow uploads and recovery under the proposed limits. Exercise a separate access-controlled review origin after authorization. Use no production credentials or routes. |
+| F02, F04, F06 | P0 | Phase 2 needs rendered review | Run 91 Playwright cases and review [126 captures](RELEASE.md#verify-without-publishing) at 375, 768 and 1440 pixels in both themes. Check zoom, keyboard order, visible focus, screen reader output, reduced motion, touch drawing, tile selection and downloads. Older CI results predate this work. |
+| F05 | P1 | Earlier image verified on GitHub | Repeat the two CPU and 2 GiB Linux image probe. Measure sustained concurrency, slow uploads and recovery. Exercise a separate access-controlled review origin after authorization. Use no production credentials or routes. |
 | D03, T02 | P0 | Local formats and SQL pass | Use an isolated R2 bucket and Iceberg catalog to test actual ingestion, bounded writer throughput, failure handling, rollover and session reconciliation. Check retry IDs and the visitor identity change. Keep one worker and one machine until shared deduplication and session recovery have been proven. |
 | R02 | Release gate | Local routing and SEO pass | Verify the origin selection through a real isolated Worker. Check cold/warm model responses, memory and timeout limits, cache behavior, five root assets together, old URLs, 404s and independence of public documentation. Validate direct-origin and ingress controls. |
 | R03 | Release gate | [Plan written](RELEASE.md) | Rehearse prior-image and legacy-origin rollback, including health, WebSocket and upload paths. Review existing default-branch deployment triggers. Require explicit production approval. |
@@ -20,6 +20,8 @@ The [engineering checkpoint](VERIFICATION.md) separates local evidence from rele
 | ID | Priority | Acceptance |
 | --- | --- | --- |
 | CI | P2 | Decide separately how to archive the dormant analytics workflow. Its commented trigger causes a GitHub validation failure without executing any job. Keep production analytics inactive during redesign verification. |
+| B04 | P1 | Label a representative set of disputed Scopus and WoS pairs. Measure missed candidates and false merges before changing thresholds or crossing DOI blocks. |
+| S04 | P2 | Recheck dated licenses and pricing links as terms change. Test specific versions together before turning any hypothetical profile into a deployment guide. |
 | N02 | P2 | Obtain a versioned outcome dataset, cohort definition and reproducible validation split before reporting accuracy, discrimination or calibration. Evaluate any correction to the live AP field casing as a separate model behavior change. |
 | A01 | P1 | Confirm the actual raw-to-transform-to-publication path, schedule owners and consumers before reporting pipeline health. Keep current schedules unchanged. |
 | A02 | P2 | Review dbt test coverage and the placeholder Great Expectations checkpoint. Only publish quality results from actual runs. |
@@ -28,7 +30,7 @@ The [engineering checkpoint](VERIFICATION.md) separates local evidence from rele
 
 ## Locally implemented
 
-The [Phase 1 handoff](IMPLEMENTATION.md#editorial-and-ux-refinement) records the site-wide rewrite and the integrated local checks. Use the [editorial guide](EDITORIAL_GUIDE.md) for new work.
+The [Phase 2 handoff](IMPLEMENTATION.md#phase-2-applications) covers the new workflows. The table below records the migration baseline. The [Phase 1 handoff](IMPLEMENTATION.md#editorial-and-ux-refinement) records the site-wide rewrite and the integrated local checks. Use the [editorial guide](EDITORIAL_GUIDE.md) for new work.
 
 | IDs | Result |
 | --- | --- |

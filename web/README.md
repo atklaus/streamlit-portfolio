@@ -6,7 +6,7 @@ For a complete preview, follow the [combined server instructions](../docs/redesi
 
 ## Conventions
 
-Keep the accepted tokens in `src/styles/tokens.css`, the shared layout and the existing light, dark and system appearance behavior. Reuse the form, feedback and result components. Keep state local to each tool. `src/content/routes.json` defines route metadata. Client contracts come from the FastAPI schema and `openapi-typescript`. Never hand-edit generated files.
+Keep the accepted tokens in `src/styles/tokens.css`, the shared layout and the existing light, dark and system appearance behavior. Reuse the form, feedback and result components. Keep state local to each tool. `src/content/routes.json` defines route metadata. The loaders in `src/Pages.tsx` select the page before hydration. Keep each split entry in `scripts/prerender.mjs` aligned with its module so Vite can preload it directly. Release checks verify all linked assets and fragment targets. Client contracts come from the FastAPI schema and `openapi-typescript`. Never hand-edit generated files.
 
 ## Checks
 
@@ -15,6 +15,8 @@ Keep the accepted tokens in `src/styles/tokens.css`, the shared layout and the e
 ```sh
 npx playwright install chromium
 npm run test:browser
+# Add the six theme and viewport combinations for screenshot review.
+npm run test:browser -- --config=playwright.review.config.ts
 ```
 
 Run after a preview build with port 4173 free. Playwright starts the combined server using `api/.venv/bin/python` relative to the repository root or the interpreter in `DATABUILDS_API_PYTHON`. The default preview disallows indexing and does not emit events. See [release and rollback](../docs/redesign/RELEASE.md) for the production build flags and approvals.

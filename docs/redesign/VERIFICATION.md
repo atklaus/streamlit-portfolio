@@ -1,6 +1,38 @@
 # Engineering checkpoint · December 19, 2026
 
-The [local preview](http://127.0.0.1:4173/) is ready for product work and design review. **Production approval remains open.** The outstanding [release checks](RELEASE.md#verify-without-publishing) do not block local development. The Streamlit rollback path, production configuration and analytics remain intact. See [continuous verification](#continuous-verification-on-linux) for the subsequent CI phase.
+The [current local preview](http://127.0.0.1:4175/) is ready for product review. **Production approval remains open.** The outstanding [release checks](RELEASE.md#verify-without-publishing) do not block local development. The Streamlit rollback path, production configuration and analytics remain intact. See [continuous verification](#continuous-verification-on-linux) for the subsequent CI phase.
+
+## Phase 2 verification
+
+**December 19, 2026 · `b149866` → `7e1fd6a`** on `redesign/application-foundation`. See the [application handoff](IMPLEMENTATION.md#phase-2-applications), [local preview](http://127.0.0.1:4175/) and [raw measurements](evidence/phase2-macos-arm64.json). Earlier results below belong to their stated revisions.
+
+The clean baseline passed 96 checks. After independent review and fixes, `.venv/bin/python scripts/verify.py` passed **130** on macOS arm64 with Python 3.11.18 and Node 25.9.0. The totals were 28 legacy and Cleaner core, 45 FastAPI, 52 web and Worker, and five built release checks. Python compilation, TypeScript, generated contract drift checks, Vite client and server builds, ten prerenders and the 404 passed. A separate local production-mode build with event markers passed all five release checks with writes disabled. The final build restores preview robots and event collection off. All six recorded model and schema sizes and SHA-256 checksums matched. No application dependencies were added. The existing profiler used a temporary copy of psutil.
+
+The independent reviewer reproduced all four WNBA probabilities from the intercept and contributions, checked coverage, means and votes on both credited images and counted 486 hits in the 2,500-point book example. I addressed all six findings. Repeated document IDs now get row suffixes and both references in a reviewed merge carry its reason. Blank scores stay invalid. A memoized mapping avoids rendering 1,500 rows on every decision. The Stack guide saves the previous setup. Skipping to main content preserves the current Lab experiment. Follow-up checks cover these workflows.
+
+The final offline preloaded HTTP probe used public fixtures. It checked all routes and linked assets, redirects, denied admin paths, offline roster behavior, the paper, four baseline predictions to 1e-12, the 70-tile photograph and the nine-to-six combined Cleaner export. In a separate request, a verbose 450-pair analysis took 106 ms and the export with a merge and a keep took 178 ms. All four ZIP entries matched their individual files. The response bodies were 686,118 and 1,600,897 bytes.
+
+### Local performance
+
+| Workload | Baseline | Phase 2 |
+| --- | ---: | ---: |
+| Initial JavaScript, gzip kB | 83.06 all pages | 62.64 Home, 65.41–75.01 for individual apps |
+| Shared CSS, gzip kB | 6.63 | 12.34 |
+| Preloaded worker startup | 7.51 s | 6.52 s |
+| Idle / peak RSS | 581.8 / 811.2 MiB | 581.9 / 811.5 MiB |
+| Homepage HTTP median, eight requests | 1.5 ms | 1.5 ms |
+| Sample prediction median, eight requests | 12.4 ms | 16.5 ms including the scenario grid |
+| 70-tile photo / 16 MP input | 4.08 / 5.20 s | 4.19 / 5.16 s |
+| Cleaner analysis / export, five-run medians | 70.6 / 91.4 ms | 76.8 / 107.7 ms |
+| Life step at 100 × 100 / 50,000 ellipse samples / large prime | 0.954 / 2.487 / 0.097 ms | 1.087 / 2.892 / 0.069 ms |
+
+The [runtime profiler](../../scripts/profile_runtime.py) used `--preload` once at each endpoint, two TensorFlow compute threads, one inter-op thread and one worker. During classification the final median health response was 1.1 ms. A simultaneous second upload returned 503 in 1.3 ms. Startup, inference and memory vary between processes. These are local observations without container limits. JavaScript sizes sum entry scripts and module preloads with each asset compressed separately. HTML and images are separate. The two sample JPEGs add 522 kB on Landscape only. An HTTP response does not measure time to first paint.
+
+The [Cleaner benchmark](../../scripts/benchmark_cleaner.py) uses the same generated 1,000-document, 5,000-reference input on both revisions, including 300 exact DOI groups and 450 reviews. It excludes HTTP and archive packing. Building evidence in the original scoring pass eliminated a second parse. With that response and 1,500 mappings mounted in jsdom, alternating the first decision 21 times after warm-up dropped from a median 29.5 ms at `013dbe4` to 1.2 ms after memoization. The [Lab benchmark](../../web/scripts/benchmark-lab.mjs) reports 51-run CPU medians after the web tests compile the algorithms. Neither benchmark measures browser paint.
+
+### Remaining verification
+
+Playwright listed 91 cases across nine files. The [workflow](../../.github/workflows/redesign-linux.yml) requires 21 full-page images per combination of 375, 768 and 1440 pixels in light and dark mode. **No browser results or screenshots were obtained for Phase 2.** macOS denied Chromium Mach port registration, the other engines aborted on startup and the in-app browser denied loopback access. Source, prerender, jsdom, axe and token review leave real layout, touch, native downloads, zoom and assistive technology checks open. Docker was unavailable. No new Linux CI, live upstream, R2, Iceberg, deployment or rollback run was performed.
 
 ## Source and reproducibility at `6174f90`
 
@@ -129,7 +161,7 @@ gh workflow run redesign-linux.yml --repo atklaus/streamlit-portfolio --ref rede
 | Artifact | Review |
 | --- | --- |
 | `application-reports`, `legacy-report` | JUnit XML for web, API, built release and legacy tests. The job log also records the contract, compilation and build steps. |
-| `review-screenshots` | Six folders named by theme and viewport width. Each contains 14 full-page PNGs including all ten routes, the WNBA estimate, landscape scores, Cleaner review and exports. Compare 375 × 812, 768 × 1024 and 1440 × 900 in light and dark. The Lab page covers all three experiments. The job checks that all 84 captures exist. |
+| `review-screenshots` | The Phase 2 job expects 126 PNGs. Each of six folders includes ten initial routes and eleven further states. Inspect the trace, Stack comparison, WNBA estimate and comparison, landscape scores and final tile, Cleaner review and exports, both additional Lab tabs and Notes passages. Compare 375 × 812, 768 × 1024 and 1440 × 900 in light and dark. |
 | `chromium-report` | Extract the archive and use the installed Playwright CLI from `web` with `npx playwright show-report /path/to/playwright-report`. Inspect the JUnit report, error context, failure screenshots and retained traces. Use `npx playwright show-trace /path/to/trace.zip` locally. No retries are configured. |
 | `container-report` | Check the build and server logs, image ID and byte size in `image.json`, `measurements.json`, Docker's final `stats.json` snapshot and exit or OOM information in `state.json`. |
 
