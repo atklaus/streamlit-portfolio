@@ -2,6 +2,22 @@
 
 Updated December 19, 2026 on `redesign/application-foundation`. The local React and FastAPI migration spans `bcd7980` through `1c98321`. Production still uses Streamlit. See the [release and rollback plan](RELEASE.md) and [remaining work](BACKLOG.md). The [original discovery report](README.md) and its inventories remain historical records.
 
+## Editorial and UX refinement
+
+**December 19, 2026 · Phase 1.** The integrated application through `39bb71d` is ready for local review. The [fresh combined preview](http://127.0.0.1:4174/) uses port 4174 because an existing process holds 4173. The [normal local run](#local-run) still defaults to 4173. Both model artifacts, the Streamlit rollback path, the generated API contract and the original analytics identifiers are unchanged.
+
+- Home and Projects share [project descriptions and actions](../../web/src/content/projects.ts). Projects still uses `/work`. Landscape Image Classifier keeps `/work/landscape-intelligence`. The old section anchors, Lab fragments and Stack query parameters still work.
+- The interactive diagram keeps all three explanations in one grid cell and exposes the selected one. Application introductions use smaller headings and tighter spacing than Home. Field borders use the existing muted token. Notes has a narrower reading column and keeps links to the tour and Stack after the essay. About uses the supplied public background and contact links.
+- Platform and Stack distinguish the implementation from the two example setups. All 11 public lineage descriptions were revised without changing the parse timestamp, source digest, allowlist or dependencies. The date describes the existing source snapshot.
+- WNBA names the basketball stats alongside the original codes. The 22.425 cutoff, historical cohort, missing values, live AP field caveat and missing holdout and calibration evidence remain visible. The classifier explains full coverage, the six labels, average scores and tile votes.
+- Cleaner explains uploads, document and reference matching and the effect of each review decision. It keeps pair numbers stable across filters. At the original 85/85 settings there is no review interval. With the Scopus sample, auto-merge 100 and review 90 yield two pairs. A zero score can mean there was no candidate. The mapping doesn't claim a possible match on that basis. Lab retains the same calculations and identifies the sequence behind an estimate.
+
+**Checks at `39bb71d`.** The unified check passed 96 tests on Python 3.11.18 and Node 25.9.0. The totals were 28 legacy and Cleaner core, 31 FastAPI, 33 web and Worker and 4 release. Python compilation, TypeScript, generated OpenAPI and TypeScript drift checks, both Vite builds, ten prerendered routes plus the 404, and the six artifact sizes and checksums passed. A separate local production-mode build with event markers passed all four release checks with runtime writes disabled. Preview retains noindex and event collection off. Added coverage includes the diagram selection, project actions, legacy tracking identifiers, fragment targets, zero-score mapping, five theme surfaces and social metadata.
+
+The preloaded offline HTTP probe passed. Against the review server, all ten page titles, navigation, links, accessibility references and SEO fields checked out. Four WNBA sample results matched the saved classes, inputs and probabilities within 1e-12. The research PDF matched byte for byte. The photograph yielded 70 votes across six labels. Scopus and Web of Science fixture uploads produced four files each. Merging nine documents into six produced five files, and the review export recorded one merge and one keep decision in a separate run.
+
+**Remaining review.** A separate reviewer checked the integrated source and prerenders. The 78 Playwright cases were discovered. macOS denied Chromium's Mach port registration, Firefox aborted at startup and the in-app browser denied loopback access. There are no new rendered screenshots for this revision. The [hosted results](VERIFICATION.md#hosted-results) and prior screenshots belong to `2414532`. Review the updated matrix at 375, 768 and 1440 pixels in both themes, real keyboard and download behavior, zoom and screen reader announcements under [F02, F04 and F06](BACKLOG.md#remaining-gates). The jsdom and token checks cannot establish layout or overflow. Live upstream, storage, deployment and rollback checks remain separate.
+
 ## Phase 2 handoff
 
 The [product vision](PRODUCT_VISION.md) and [roadmap](ROADMAP.md) establish the direction and review process for product development. The [original verification record](#verification-record) covers the migration checkpoint.
@@ -39,7 +55,7 @@ Each public legacy slug below works both at the root and under `/app/`. The rele
 
 | Original page | Public destination | Behavior and deliberate changes |
 | --- | --- | --- |
-| `0_home.py` | `/`, Work, Stack, Notes and About | Keep the accepted shell, typography, theme controls, system preference, responsive navigation, interactive diagram, work cards, contact links and experiment links. Public links now go directly to React. |
+| `0_home.py` | `/`, Projects, Stack, Notes and About | Keep the accepted shell, typography, theme controls, system preference, responsive navigation, interactive diagram, project cards, contact links and experiment links. Public links now go directly to React. |
 | `1_landscape_img.py` | `/work/landscape-intelligence` | Preview, replace, remove, upload on demand, classify and compare six scores and tile votes. Retain full coverage. Sparse tiling and device diagnostics stay out of the public controls. |
 | `2_wnba_success.py` | `/work/wnba-elite-impact` | Select season, college and player, score with the saved model, inspect raw inputs and signed contributions, read target and limitations and download the paper. Omit unsupported confidence bands and evaluation claims. |
 | `3_data_platform.py` | `/work/platform` | Search and inspect reviewed dbt sources, dependencies and selected columns. Show the source date, fingerprint, quality definitions and project links. Raw manifests, invocation IDs, embedded reports and unverified run health stay out of the public release. |

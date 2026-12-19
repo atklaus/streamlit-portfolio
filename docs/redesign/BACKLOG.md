@@ -8,7 +8,7 @@ The [engineering checkpoint](VERIFICATION.md) separates local evidence from rele
 
 | ID | Priority | Status | Acceptance |
 | --- | --- | --- | --- |
-| F02, F04, F06 | P0 | 77 of 78 Chromium checks passed on GitHub | Rerun after the local Lab locator and capture fixes. Confirm all 78 checks and the [screenshot set](RELEASE.md#verify-without-publishing). Review 375, 768 and 1440 pixel layouts in both themes, reduced motion, keyboard order, visible focus, zoom, screen reader output, errors and file downloads. Confirm clean CI. |
+| F02, F04, F06 | P0 | 77 of 78 passed on the migration baseline. Phase 1 needs rendered review. | Rerun the existing browser workflow on the integrated editorial revision, including the Lab locator and capture fixes. Confirm all 78 checks and the [screenshot set](RELEASE.md#verify-without-publishing). Review 375, 768 and 1440 pixel layouts in both themes, reduced motion, keyboard order, visible focus, zoom, screen reader output, errors and file downloads. Confirm clean CI. |
 | F05 | P1 | Linux image and inference verified on GitHub | Measure sustained concurrency, slow uploads and recovery under the proposed limits. Exercise a separate access-controlled review origin after authorization. Use no production credentials or routes. |
 | D03, T02 | P0 | Local formats and SQL pass | Use an isolated R2 bucket and Iceberg catalog to test actual ingestion, bounded writer throughput, failure handling, rollover and session reconciliation. Check retry IDs and the visitor identity change. Keep one worker and one machine until shared deduplication and session recovery have been proven. |
 | R02 | Release gate | Local routing and SEO pass | Verify the origin selection through a real isolated Worker. Check cold/warm model responses, memory and timeout limits, cache behavior, five root assets together, old URLs, 404s and independence of public documentation. Validate direct-origin and ingress controls. |
@@ -27,6 +27,8 @@ The [engineering checkpoint](VERIFICATION.md) separates local evidence from rele
 | Design | Owner review | Review the selected task on desktop and mobile in both themes. Record specific friction and owner feedback before revising the accepted visual identity. |
 
 ## Locally implemented
+
+The [Phase 1 handoff](IMPLEMENTATION.md#editorial-and-ux-refinement) records the site-wide rewrite and the integrated local checks. Use the [editorial guide](EDITORIAL_GUIDE.md) for new work.
 
 | IDs | Result |
 | --- | --- |

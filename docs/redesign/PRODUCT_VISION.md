@@ -1,17 +1,17 @@
 # DataBuilds.dev product vision
 
-**Better data. Better intelligence.**
+DataBuilds is first and foremost Adam Klaus's personal website, an evolving collection of projects, experiments and writing. A visitor should meet a data engineer from Chicago who enjoys figuring out how things work and sharing what he learns. Some projects solve a practical problem. Others are there because an idea sounded interesting to try.
 
-DataBuilds.dev is Adam Klaus’s independent engineering studio. Visitors should be able to solve a real problem with the software and inspect the decisions behind the result. The work should demonstrate how thoughtfully engineered data, relevant context, appropriate evaluation and sound software engineering make AI more reliable, useful and efficient.
+Keep the site technically sophisticated, visually polished, approachable and personal. Professional credibility comes from the quality of the work, the clarity of the explanations and the honesty of the evaluation. A reader should be able to try a project, follow a decision back to its evidence and understand its limits.
 
-Show the scope of a hands-on senior or staff-level data and AI engineer through the work itself. Make it clear where Adam designed a platform, built a production application, developed an applied AI system or took responsibility for a technical outcome. Explain what he built, how it works, why he made a particular choice, how he evaluated it and where it falls short.
+“Better data. Better intelligence.” is an underlying engineering philosophy and the title of Adam's first Note. Let the essay and the work explain it. Open with “Hi, I'm Adam.” and use the [editorial guide](EDITORIAL_GUIDE.md) for future introductions, articles and interface copy.
 
 ## Two reasons to visit
 
 - **Use the software.** Help someone recognize the right tool, understand the required inputs, try it safely and leave with a useful result. Let them recover from invalid input, missing data or a failed request without losing their place.
 - **Inspect the engineering.** Let a reader follow a result back to its inputs and implementation. Show the constraint, an alternative considered and the evidence behind the decision. Link directly to relevant code, tests and documentation.
 
-Keep the brand link to Home. **Work** holds products and case studies. **Stack** explains architecture choices in context. **Notes** develops engineering arguments. **Lab** gives smaller experiments room to stand alone. **About** connects the work to Adam’s experience and contact information.
+Keep the brand link to Home. **Projects** at `/work` leads to the applications and the tour of the site. **Stack** compares ways Adam would put a platform together. **Notes** is his blog. **Lab** is for smaller experiments. **About** introduces Adam, his background and interests, and ways to get in touch.
 
 ## Let the project determine the experience
 
