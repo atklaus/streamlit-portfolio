@@ -4,11 +4,14 @@
 
 ## Reproduce the evidence
 
-From this repository, use the API Python environment (scikit-learn 1.7.2) with openpyxl 3.1.5 and a full local clone of [the training repository](https://github.com/atklaus/ncaaw-to-wnba-success).
+From the portfolio root use the separate research environment described in the sibling [training checkout](https://github.com/atklaus/ncaaw-to-wnba-success). It needs full Git history and the pinned study dependencies including scikit-learn 1.7.2 and openpyxl 3.1.5.
 
 ```sh
-.venv/bin/python -m pip install openpyxl==3.1.5  # only if missing
-.venv/bin/python scripts/wnba_lineage.py ../ncaaw-to-wnba-success
+# For a new research environment, run the first two lines once.
+python3.11 -m venv ../ncaaw-to-wnba-success/.venv
+../ncaaw-to-wnba-success/.venv/bin/python -m pip install -r ../ncaaw-to-wnba-success/requirements-sustained.txt
+../ncaaw-to-wnba-success/.venv/bin/python scripts/wnba_lineage.py ../ncaaw-to-wnba-success
+../ncaaw-to-wnba-success/.venv/bin/python scripts/wnba_lineage.py ../ncaaw-to-wnba-success --research
 ```
 
 The check reads Git objects without changing branches or making network requests. It verifies the shipped joblib SHA-256 before loading, reconciles the named and numeric tables, reproduces the historical split and fits a fresh logistic regression. Mismatches fail the run. The frozen model stays in [the model directory](../projects/wnba_success/model/). Its SHA-256 is `f51213f1c0845ebd1061ec2913baef587f117fe274ea2a3378fdf639623aa604`.
@@ -43,6 +46,8 @@ In [the 2026 trainer](https://github.com/atklaus/ncaaw-to-wnba-success/tree/df47
 * Dropping the four college WS fields and the pro rate reproduces the ordered 99 predictors. A stratified 80/20 random split with seed 42 gives 425 training rows and 107 test rows. All 99 fitted medians, means and scales matched exactly locally.
 * Using the published 20-feature mask, L2 logistic regression with C = 100 and the college labels reproduced every coefficient to within 6.3 × 10⁻¹⁴ and every test logit to within 1.9 × 10⁻¹³ locally. The script allows for numerical library differences. This forensic refit holds the mask fixed. It does not repeat model search or validate predictive performance. The cutoff itself used the entire labeled population.
 
+The default script also masks all but the two formerly observed inputs on the same 107 historical test rows. The [sparse replay](redesign/WNBA_INVESTIGATION.md) reverses much of the college ranking. ROC-AUC drops from .945 to .190, and Brier rises from .073 to .240 versus .189 for training prevalence. This experiment describes the NCAA classifier only.
+
 The precise training command remains unknown. `c767055` defaults to positive professional WS/48. `df47b96` introduces the career WS heuristic and matches the schema structure, but computes the median by default despite a top-quartile comment. Its default selection cap is 40 versus 20 in the export. An explicit override or a different working copy could explain these differences. No original run manifest, raw per-player snapshots or export log proves the exact invocation.
 
 ## Identity and selection risks
@@ -58,3 +63,9 @@ The Career filter survives regardless of the nominal year cutoffs. Debuts span 1
 The [paper](../projects/wnba_success/assets/Predicting_WNBA_Success.pdf) on pages 2–3 and 10–12 and the training repository’s `reports/slides/Capstone_Update.pptx` slides 8–13 describe the earlier professional WS/48 question. The paper lists 564 initial records and a 2002–2022 window. The archived workbooks differ. Figure 8 lists the same eight fields later bundled in the offline catalog. Reported random forest metrics belong to that historical experiment alone. The paper describes full-data feature ranking, and historical code fits preprocessing before splitting.
 
 To inspect that experiment, run `git show bce9301:gpt_modeling.py` in the training checkout and `git show 0f533a9:pages/2_wnba_success.py` here. The research label is strictly `ws_48_pro > 0`, with 386 positives among 562 and one exact zero counted negative. For a reconstruction use the archived numeric workbook, the paper’s eight inputs and its 200-tree forest specification, keeping the original unstratified seed-42 split separate from any new evaluation. Historical scripts contain exploratory changes, including column removal inconsistent with the exported workbook and differing feature-selection steps. Exact reproduction of published metrics is unverified.
+
+### Historical research replay
+
+The optional `--research` run is a separate reconstruction, never an export. It deliberately repeats the archived full-table median imputation, .95 pairwise correlation screen and unstratified seed-42 split for comparison. The historical ranking code maps reduced column positions back to the original column array. Removing correlated columns breaks that correspondence. The script therefore reports both the actual training-column selection and the eight names printed in the paper. Both forests use 200 trees, maximum depth 10, minimum leaf size 4, minimum split 2 and bootstrap sampling.
+
+On scikit-learn 1.7.2 the 113-row test partition gave .717 accuracy for the reconstructed ranking and .743 using the printed inputs. Both differ from the paper’s .726. The original code passes hard classes to ROC-AUC, yielding .615 and .642 in the replays. With probability rankings the corresponding values are .724 and .722. The older forest at portfolio revision `0f533a9`, path `wnba_model/wnba_success.pkl`, contains a scikit-learn 1.3.0 version marker. Repeating these two fits with 1.3.0 gave the same class confusion matrices and probability AUCs of .726 and .723. We did not load the old pickle or select a variant based on closeness to the paper. The replay is evidence of specification uncertainty. Neither random split is an independent temporal evaluation.

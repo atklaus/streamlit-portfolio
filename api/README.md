@@ -13,7 +13,7 @@ For the actual combined site, build the web project and use [the preview command
 | API under `/api/v1` | Purpose |
 | --- | --- |
 | GET `/health` | Process liveness only |
-| POST `/wnba/roster`, `/wnba/predict` | Server-resolved sample or live NCAA data and the stored classifier |
+| POST `/wnba/roster`, `/wnba/predict` | [College profiles, coverage and retired-model diagnostics](../docs/wnba-review.md). Both professional label and probability are null |
 | GET `/wnba/paper` | Original study PDF |
 | POST `/landscape/classify` | Raw `application/octet-stream` image bytes and six class scores |
 | POST `/cleaner/analyze`, `/cleaner/export` | Fixtures or base64 file contents and suffixes, options and operation-specific review decisions |

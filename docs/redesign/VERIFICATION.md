@@ -2,6 +2,8 @@
 
 The [integrated local preview](http://127.0.0.1:4176/) is ready for product review. **Production approval remains open.** The outstanding [release checks](RELEASE.md#verify-without-publishing) do not block local development. The Streamlit rollback path, production configuration and analytics remain intact. See [continuous verification](#continuous-verification-on-linux) for the subsequent CI phase.
 
+The separate [career preview](http://127.0.0.1:4177/work/wnba-elite-impact) passed the offline HTTP probe. Managed browser origin approval was denied. The [browser runner](BROWSER.md) verified loopback traffic before macOS denied Chromium startup. The [research decision](../wnba-review.md) links the independent training evidence. Hosted results below apply only to their recorded revisions.
+
 ## Phase 2 verification
 
 **Integrated follow-up at `053265e`** · The additional WNBA and browser changes passed 139 local checks (32 legacy and Cleaner, 50 API, 52 web and Worker, 5 built release). The review configuration lists 91 Playwright cases. The [matching preview](http://127.0.0.1:4176/) served ten routes, all six NCAA profiles, real 70-tile inference and the nine-to-six Cleaner export. Stewart’s 2016 profile has all 20 selected statistics. The API returns `retired_ncaa_target` with null probability and label. Historical fixture replay remains covered separately. No fitted model or schema changed. The earlier worker on 4175 had the previous API at review time.

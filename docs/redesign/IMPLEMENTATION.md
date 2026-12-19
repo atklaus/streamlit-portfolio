@@ -2,6 +2,10 @@
 
 Updated December 19, 2026 on `redesign/application-foundation`. The local React and FastAPI migration spans `bcd7980` through `1c98321`. Production still uses Streamlit. See the [release and rollback plan](RELEASE.md) and [remaining work](BACKLOG.md). The [original discovery report](README.md) and its inventories remain historical records.
 
+## WNBA correction and browser verification
+
+The [WNBA investigation](../wnba-review.md) supersedes earlier prediction descriptions. The React page and Streamlit route now withhold all professional forecasts. The classifier, schema and four original example outputs remain available for historical replay. The [browser guide](BROWSER.md) covers isolated verification in a regular Terminal and the macOS launch failure in this session.
+
 ## Phase 2 applications
 
 **December 19, 2026.** Work started from the clean `b149866` checkpoint. The [combined review build](http://127.0.0.1:4175/) uses a single preloaded worker on 4175. Other previews were already using 4173 and 4174. The [verification record](VERIFICATION.md#phase-2-verification) covers the comparison, engineering review and outstanding checks. The earlier entries below describe their own revisions.
@@ -72,7 +76,7 @@ This migration-era audit records the original behavior. See [Phase 2](#phase-2-a
 | --- | --- | --- |
 | `0_home.py` | `/`, Projects, Stack, Notes and About | Keep the accepted shell, typography, theme controls, system preference, responsive navigation, interactive diagram, project cards, contact links and experiment links. Public links now go directly to React. |
 | `1_landscape_img.py` | `/work/landscape-intelligence` | Preview, replace, remove, upload on demand, classify and compare six scores and tile votes. Retain full coverage. Sparse tiling and device diagnostics stay out of the public controls. |
-| `2_wnba_success.py` | `/work/wnba-elite-impact` | Select season, college and player, score with the saved model, inspect raw inputs and signed contributions, read target and limitations and download the paper. Omit unsupported confidence bands and evaluation claims. |
+| `2_wnba_success.py` | `/work/wnba-elite-impact` | Compare college records, check coverage, inspect historical contributions and download the study. Professional forecasts are unavailable. |
 | `3_data_platform.py` | `/work/platform` | Search and inspect reviewed dbt sources, dependencies and selected columns. Show the source date, fingerprint, quality definitions and project links. Raw manifests, invocation IDs, embedded reports and unverified run health stay out of the public release. |
 | `4_game_of_life.py` | `/lab#life` | Six original presets plus Glider, start probability, random size 5–100, 1–100 generations per run, pause, step, reset and cell editing. The board wraps. Large boards use one keyboard-operable SVG control. |
 | `5_ellipses.py` | `/lab#ellipses` | Two independent focal pairs, widths, rotated rendering and the original seed-20 War and Peace sequence. Retain the quick numeric-seed experiment. Invalid geometry gives a specific error. |
@@ -82,13 +86,9 @@ This migration-era audit records the original behavior. See [Phase 2](#phase-2-a
 
 ## Prediction evidence
 
-The serialized scikit-learn pipeline, schema, offline catalog and original PDF remain in `projects/wnba_success`. The target is reaching 22.425 WNBA career Win Shares, the 75th percentile among 532 players with a recorded outcome. Of those, 133 met the threshold. This target cannot answer whether a player will be drafted. The 99-column input includes derived shooting efficiency, PER, team and conference aliases, counts and missing values. The fitted pipeline imputes, scales and selects 20 features for logistic regression. The API exposes the class-1 probability only when the classifier supplies a finite valid value. An unavailable probability stays null.
+The saved 22.425 cutoff and 133 of 532 positive labels refer to NCAA Win Shares. The [forensic refit](../wnba-lineage.md) reproduced the model and [the feature audit](../wnba-features.md) reproduced all four archived outputs. The sample API now expects the career's actual final season. It rejects misleading forecasts by construction and preserves the signed contributions to the former college calculation.
 
-The default sample roster makes the example reproducible and avoids an upstream call on page load. Samples are sparse illustrations and can require imputation for 18 of 20 selected inputs. Live season selection identifies the roster. The statistics come from Career rows and may include later games. The server resolves links from the roster, limits concurrent lookups to two, bounds source reads and caches up to 32 responses by hour. A failed lookup never silently substitutes sample data.
-
-- All four [recorded predictions](../../api/tests/wnba_streamlit.json) came from the original Streamlit page. The API comparison checks feature names and raw values, classes and probabilities within an absolute tolerance of 1e-12.
-- A replay of identical public season, team and player responses for 2026 South Carolina / Joyce Edwards matched all 99 raw inputs, 20 selected values, label and probability through Streamlit and the new service. A separate request through FastAPI matched the same result. This exposed a legacy case mismatch. Live `prep_df` lowercases `AP_count` to `ap_count`, so the stored schema imputes that field. The adapter preserves this and the UI discloses it. The aggregate award count remains available.
-- `poetry run python scripts/wnba_parity.py` regenerates the offline fixtures. Inspect any diff before accepting it. `poetry run python -m scripts.wnba_live_parity` is an optional network comparison using a current roster. Network availability and roster contents can change. Neither check measures accuracy or calibration. No reproducible holdout accompanies the shipped artifact.
+Use `poetry run python scripts/wnba_parity.py` for the original offline fixture capture and `poetry run python -m scripts.wnba_live_parity` for the optional network replay of the old adapter. Both compare archived behavior. Live profiles now respect the recorded AP field and leave missing award lists unknown. A live roster can include later career games. This is unsuitable for an as-of forecast.
 
 ## Landscape measurements
 

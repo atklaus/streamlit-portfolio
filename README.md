@@ -4,6 +4,8 @@
 
 [Run the complete preview](docs/redesign/IMPLEMENTATION.md#local-run) · [Page audit](docs/redesign/IMPLEMENTATION.md#page-audit) · [Engineering checkpoint](docs/redesign/VERIFICATION.md) · [Proposed deployment and rollback](docs/redesign/RELEASE.md)
 
+[WNBA investigation and release decision](docs/wnba-review.md) · [Local browser verification](docs/redesign/BROWSER.md)
+
 The following sections describe the existing Streamlit production deployment and data platform.
 
 Interactive data engineering + ML experiments powered by Streamlit, DuckDB, dbt, and object storage.
