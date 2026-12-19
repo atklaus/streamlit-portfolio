@@ -25,6 +25,8 @@ class TilePrediction(BaseModel):
 
 
 class LandscapeResult(BaseModel):
+    inference_ms: float = Field(ge=0)
+    stored_orientation: bool
     tile_width: int
     tile_height: int
     regions: list[TilePrediction] = Field(min_length=1, max_length=100)

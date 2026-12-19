@@ -25,7 +25,7 @@ export function pickRegion(tiles: Tile[], x: number, y: number) {
   return nearest;
 }
 
-export function TileExplorer({ frame, preview, webp }: { frame: Frame; preview: string; webp: boolean }) {
+export function TileExplorer({ frame, preview }: { frame: Frame; preview: string }) {
   const { resized_width: w, resized_height: h, regions } = frame;
   const [index, setIndex] = useState(0);
   const [opacity, setOpacity] = useState(48);
@@ -48,15 +48,21 @@ export function TileExplorer({ frame, preview, webp }: { frame: Frame; preview: 
     setIndex(i);
     setOriginal(false);
   }
-  return <section className={'tile-explorer' + (webp ? ' raw-webp' : '')} aria-labelledby="map-title">
+  return <section className={'tile-explorer' + (frame.stored_orientation ? ' raw-webp' : '')} aria-labelledby="map-title">
     <div className="tile-title">
-      <h2 id="map-title">What did each tile see?</h2>
+      <div>
+        <p className="kicker">Whole photo · {frame.tiles} {frame.tiles === 1 ? 'tile' : 'tiles'}</p>
+        <h2 id="map-title">{frame.label} · {percent(frame.scores[0].probability)} average score</h2>
+      </div>
       <button className="button" aria-pressed={original} onClick={() => setOriginal(!original)}>Original photo</button>
     </div>
     <p className="small-muted" id="tile-help">
       Select a spot or use the arrow keys. Tiles overlap. The outline shows the exact area for the selected vote.
-      Colors show the model’s top choices for tiles, not the outlines of objects.
+      Each color represents a whole tile’s top choice. Where tiles overlap, one color covers the other.
+      {frame.stored_orientation && ' The classifier reads WebP in its stored orientation.'}
     </p>
+    {frame.scores[0].votes < Math.max(...frame.scores.map(s => s.votes)) &&
+      <p>More tiles picked {frame.scores.reduce((a, b) => a.votes >= b.votes ? a : b).label}, but {frame.label} had the highest score when I averaged all six scores separately across the photo.</p>}
     <div className="tile-workspace">
       <div>
         <div className="tile-stage">

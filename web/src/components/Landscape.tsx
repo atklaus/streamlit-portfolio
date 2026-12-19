@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { submit } from '../api/client';
 import type { components } from '../api/openapi.generated';
 import { ModelPage, percent, RequestStatus } from './ModelTools';
-
 import { TileExplorer } from './TileExplorer';
 
 const samples = [
@@ -85,8 +84,8 @@ export function Landscape() {
         "Try one of these photos or upload your own. You can see what the model picked for each part of the picture.",
       ]}
     >
-      <div ref={output} tabIndex={-1}>
-        {result && <TileExplorer frame={result} preview={preview} webp={file?.type === 'image/webp'}/>}
+      <div ref={output} tabIndex={-1} className="scene-output">
+        {result && <TileExplorer frame={result} preview={preview}/>}
       </div>
       <div className={result ? 'scene-layout has-photo' : 'scene-layout'}>
         <section className="cleaner-panel">
@@ -198,7 +197,9 @@ export function Landscape() {
                 own top choice, so the category with the most votes can be different.
               </p>
               <p className="small-muted">
-                The request took {(elapsed / 1000).toFixed(2)} seconds, including upload and processing.
+                The model took {(result.inference_ms / 1000).toFixed(2)} seconds.
+                The whole request took {(elapsed / 1000).toFixed(2)} seconds, including upload and processing.
+                The first run may include loading the model.
               </p>
             </>
           ) : (

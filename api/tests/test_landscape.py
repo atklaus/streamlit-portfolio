@@ -35,6 +35,8 @@ def test_real_model_and_edge_shapes(size, fmt):
     assert response.status_code == 200
     out = response.json()
     assert_coverage(out)
+    assert out["inference_ms"] > 0
+    assert len(response.content) < 40_000
     assert (out["width"], out["height"]) == size
     assert max(out["resized_width"], out["resized_height"]) <= 1200
     assert 1 <= out["tiles"] <= 100
@@ -127,3 +129,18 @@ def test_exif_rotation_and_clipped_origins_match_decoded_pixels(monkeypatch):
     for region, tile in zip(result["regions"], inputs, strict=True):
         x, y = region["x"], region["y"]
         np.testing.assert_array_equal(tile, frame[y:y+150, x:x+150])
+
+
+@pytest.mark.parametrize("fmt,stored", [("WEBP", True), ("PNG", False), ("JPEG", False)])
+def test_overlay_orientation_agrees_with_decoder(fmt, stored, monkeypatch):
+    exif = Image.Exif()
+    exif[274] = 6
+    data = BytesIO()
+    Image.new("RGB", (150, 165)).save(data, format=fmt, exif=exif)
+    monkeypatch.setattr(
+        service, "predict_tiles", lambda batch: np.full((len(batch), 6), 1 / 6)
+    )
+    result = client.post(url, content=data.getvalue(), headers=headers).json()
+    assert result["stored_orientation"] is stored
+    assert (result["width"], result["height"]) == ((150, 165) if stored else (165, 150))
+    assert_coverage(result)

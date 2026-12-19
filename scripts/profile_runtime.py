@@ -153,6 +153,10 @@ def profile(client, pipe, startup_ms, *, cold_overlap=False):
         )
         result = response.raise_for_status().json()
         assert len(result["scores"]) == 6 and result["tiles"] == count
+        # Compare all predictions and geometry across requests independently
+        # of elapsed time, which varies even for identical inputs.
+        duration = result.pop("inference_ms")
+        assert 0 < duration < 120_000
         return result
 
     def png(size):

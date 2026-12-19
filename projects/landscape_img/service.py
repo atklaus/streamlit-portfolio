@@ -3,6 +3,7 @@
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 from PIL import Image
@@ -90,7 +91,9 @@ def predict_tiles(batch):
 
 def classify(data: bytes):
     batch, meta = prepare_model_batch(decode(data), as_uint8=True)
+    start = perf_counter()
     probs = predict_tiles(batch)
+    inference_ms = 1000 * (perf_counter() - start)
     winner, _, means, _ = aggregate_predictions(probs)
     votes = np.bincount(probs.argmax(axis=1), minlength=len(CLASS_NAMES))
     origins = tile_origins(
@@ -98,6 +101,10 @@ def classify(data: bytes):
     )
     tile_h, tile_w = meta.tile_size
     return dict(
+        inference_ms=round(inference_ms, 2),
+        # The pinned decoder applies EXIF orientation on JPEG and PNG but
+        # uses the stored raster on WebP. Do not rely on the upload MIME type.
+        stored_orientation=data[:4] == b"RIFF" and data[8:12] == b"WEBP",
         tile_width=tile_w,
         tile_height=tile_h,
         regions=[

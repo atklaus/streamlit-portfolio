@@ -45,3 +45,9 @@
   .tile-inspector { margin-top:16px; padding:14px; }
   .tile-detail { grid-template-columns:minmax(0,120px) minmax(0,1fr); }
 }
+.tile-title .kicker { margin:0 0 6px; }
+.tile-title h2::first-letter { text-transform:uppercase; }
+.tile-stage { grid-template-columns:minmax(0,1fr); }
+.scene-output:empty { display:none; }
+.tile-inspector .tile-detail { overflow-wrap:anywhere; }
+.tile-frame img { min-height:1px; }
