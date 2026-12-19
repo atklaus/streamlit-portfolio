@@ -8,6 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from api.telemetry import EventContext, record
 from fastapi.responses import FileResponse
+from requests import RequestException
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
@@ -71,8 +72,15 @@ def _roster(query):
     college = query.college or sorted(teams)[0]
     if college not in teams:
         raise HTTPException(422, "Choose a college from this season.")
-    players = teams[college]["players"] if sample else source.roster(teams[college])
-    if not players:
+    if sample:
+        players = teams[college]["players"]
+    else:
+        try:
+            players = source.roster(teams[college])
+        except (ValueError, RequestException):
+            # Preserve the available schools if just this roster is unavailable.
+            players = {}
+    if not players and isinstance(query, PredictionRequest):
         raise ValueError
     return Roster(
         seasons=seasons,

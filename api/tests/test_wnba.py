@@ -64,7 +64,9 @@ def test_live_roster_career_and_derived_inputs(monkeypatch):
         json=dict(query, college="Connecticut", player="Example"),
     )
     raw = {f["name"]: f["raw"] for f in result.json()["features"]}
-    assert raw["pg_pts"] == 18 and raw["adv_per_college"] == 24 and raw["AP_count"] == 2
+    assert raw["pg_pts"] == 18 and raw["adv_per_college"] == 24
+    assert raw["AP_count"] is None and raw["award_count"] == 2
+    assert source.career("/cbb/players/test.html")["ap_count"].iloc[0] == 2
     frame = service.build_model_input(
         pd.DataFrame([dict(pg_fg=4, pg_3p=2, pg_fga=10, pg_conf="Big 10")]),
         "Connecticut",
@@ -72,5 +74,15 @@ def test_live_roster_career_and_derived_inputs(monkeypatch):
     assert list(frame.columns) == service.SCHEMA["features"]
     assert frame["adv_efg%"][0] == 0.5
     assert frame["college_team_UConn"][0] == frame["conference_Big Ten"][0] == 1
+    monkeypatch.setattr(source, "fetch", lambda path: html.split(b"<h2>")[0])
+    unavailable = client.post("/api/v1/wnba/roster", json=query).json()
+    assert unavailable["colleges"] == ["Connecticut"] and not unavailable["players"]
+    assert (
+        client.post(
+            "/api/v1/wnba/predict",
+            json=dict(query, college="Connecticut", player="Example"),
+        ).status_code
+        == 502
+    )
     monkeypatch.setattr(source, "fetch", lambda path: b"")
     assert client.post("/api/v1/wnba/roster", json=query).status_code == 502

@@ -186,10 +186,14 @@ def career(path):
         raise ValueError("Missing career row")
     for stats, key in zip(frames[1:], ["adv_Season", "tot_Season"]):
         frame = frame.merge(stats, how="left", left_on="pg_Season", right_on=key)
-    frame.columns = frame.columns.str.lower()
     details = soup.select("div.nothumb p")
     height = (
         re.search(r"\((.*?)\)", details[1].get_text()) if len(details) > 1 else None
     )
     frame["height"] = height.group(1).replace("cm", "").strip() if height else None
-    return frame.assign(**_award_feature_counts(_extract_award_items(soup)))
+    frame = frame.assign(**_award_feature_counts(_extract_award_items(soup)))
+    # Match prep_df on the live Streamlit path. The trained schema uses
+    # AP_count, so the lowercased ap_count is imputed during reindexing.
+    # Changing that behavior requires a separately evaluated model change.
+    frame.columns = frame.columns.str.lower()
+    return frame
