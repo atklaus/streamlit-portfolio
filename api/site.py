@@ -101,11 +101,11 @@ def warmed_site():
     import pandas as pd
 
     from projects.landscape_img import service as landscape
-    from projects.wnba_success import service as wnba
+    from projects.wnba_success import review as wnba
 
-    college, roster = next(iter(wnba.SAMPLE["colleges"].items()))
+    college, roster = next(iter(wnba.COLLEGES.items()))
     player = next(iter(roster["players"].values()))
-    wnba.estimate(pd.DataFrame([player["features"]]), college)
+    wnba.inspect_career(pd.DataFrame([player["features"]]), college)
     landscape.predict_tiles(
         np.zeros((1, *landscape.MODEL_INPUT_SIZE, 3), dtype=np.uint8)
     )

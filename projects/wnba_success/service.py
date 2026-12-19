@@ -206,9 +206,7 @@ def _award_curves(model, inputs, medians):
     ]
 
 
-def estimate(frame, college, *, sample_scenarios=False):
-    model = classifier()
-    inputs = build_model_input(frame, college)
+def explain_inputs(model, inputs):
     pipeline = model[:-1]
     names = list(pipeline.get_feature_names_out())
     if names != SCHEMA["selected_features"]:
@@ -234,15 +232,27 @@ def estimate(frame, college, *, sample_scenarios=False):
                 used=float(medians[key] if pd.isna(raw) else raw),
             )
         )
+    return dict(
+        intercept=float(model["model"].intercept_[0]),
+        stats=career_stats(inputs.iloc[0]),
+        features=selected,
+    )
+
+
+def estimate(frame, college, *, sample_scenarios=False):
+    """Legacy replay only. The positive label represents NCAA career Win Shares."""
+    model = classifier()
+    inputs = build_model_input(frame, college)
+    details = explain_inputs(model, inputs)
+    imputer = model["preprocess"].named_transformers_["num"]["imputer"]
+    medians = dict(zip(imputer.feature_names_in_, imputer.statistics_, strict=True))
     label = int(model.predict(inputs)[0])
     probability = positive_probability(model, inputs)
     return dict(
         label=label,
         probability=probability,
-        intercept=float(model["model"].intercept_[0]),
-        stats=career_stats(inputs.iloc[0]),
+        **details,
         scenarios=_award_curves(model, inputs, medians)
         if sample_scenarios and probability is not None
         else [],
-        features=selected,
     )

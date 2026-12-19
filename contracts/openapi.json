@@ -3,11 +3,11 @@
     "schemas": {
       "AwardCurve": {
         "properties": {
-          "probabilities": {
+          "changes": {
             "items": {
               "type": "number"
             },
-            "title": "Probabilities",
+            "title": "Changes",
             "type": "array"
           },
           "rebounds": {
@@ -17,7 +17,7 @@
         },
         "required": [
           "rebounds",
-          "probabilities"
+          "changes"
         ],
         "title": "AwardCurve",
         "type": "object"
@@ -815,25 +815,24 @@
             "type": "number"
           },
           "label": {
-            "enum": [
-              0,
-              1
-            ],
             "title": "Label",
+            "type": "null"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "observed": {
+            "title": "Observed",
             "type": "integer"
           },
           "probability": {
-            "anyOf": [
-              {
-                "maximum": 1.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Probability"
+            "title": "Probability",
+            "type": "null"
+          },
+          "required": {
+            "title": "Required",
+            "type": "integer"
           },
           "scenarios": {
             "items": {
@@ -848,9 +847,18 @@
             },
             "title": "Stats",
             "type": "object"
+          },
+          "status": {
+            "const": "retired_ncaa_target",
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
+          "status",
+          "model_version",
+          "observed",
+          "required",
           "label",
           "probability",
           "features",
@@ -1062,8 +1070,16 @@
             "title": "College",
             "type": "string"
           },
+          "end_year": {
+            "title": "End Year",
+            "type": "integer"
+          },
           "player": {
             "title": "Player",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
             "type": "string"
           },
           "stats": {
@@ -1072,9 +1088,16 @@
             },
             "title": "Stats",
             "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
           }
         },
         "required": [
+          "end_year",
+          "version",
+          "reference",
           "college",
           "player",
           "stats"

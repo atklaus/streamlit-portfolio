@@ -103,7 +103,7 @@ def test_actual_storage_formats_and_dbt_models(monkeypatch, tmp_path):
         source="sample",
         college="UConn",
         player="Breanna Stewart",
-        season=2023,
+        season=2016,
         tracking=ctx,
     )
     for _ in range(2):
@@ -182,7 +182,7 @@ def test_prediction_repeat_window_and_distinct_actions():
 
     events = []
     sink = telemetry.Recorder(lambda records, *_: events.extend(records))
-    fields = dict(player="Breanna Stewart", college="UConn", season=2023)
+    fields = dict(player="Breanna Stewart", college="UConn", season=2016)
     data = context()
 
     def predict(player):

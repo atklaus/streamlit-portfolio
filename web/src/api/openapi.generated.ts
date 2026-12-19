@@ -149,8 +149,8 @@ export interface components {
     schemas: {
         /** AwardCurve */
         AwardCurve: {
-            /** Probabilities */
-            probabilities: number[];
+            /** Changes */
+            changes: number[];
             /** Rebounds */
             rebounds: number;
         };
@@ -475,19 +475,27 @@ export interface components {
             features: components["schemas"]["Feature"][];
             /** Intercept */
             intercept: number;
-            /**
-             * Label
-             * @enum {integer}
-             */
-            label: 0 | 1;
+            /** Label */
+            label: null;
+            /** Model Version */
+            model_version: string;
+            /** Observed */
+            observed: number;
             /** Probability */
-            probability: number | null;
+            probability: null;
+            /** Required */
+            required: number;
             /** Scenarios */
             scenarios: components["schemas"]["AwardCurve"][];
             /** Stats */
             stats: {
                 [key: string]: number;
             };
+            /**
+             * Status
+             * @constant
+             */
+            status: "retired_ncaa_target";
         };
         /** PredictionRequest */
         PredictionRequest: {
@@ -563,12 +571,18 @@ export interface components {
         SamplePlayer: {
             /** College */
             college: string;
+            /** End Year */
+            end_year: number;
             /** Player */
             player: string;
+            /** Reference */
+            reference: string;
             /** Stats */
             stats: {
                 [key: string]: number;
             };
+            /** Version */
+            version: string;
         };
         /** SceneScore */
         SceneScore: {

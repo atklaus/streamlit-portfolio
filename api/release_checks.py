@@ -146,10 +146,9 @@ def test_release_worker_loads_both_models_before_accepting_requests():
         assert wnba._cached_classifier.cache_info().currsize == 1
         assert landscape.runtime.cache_info().currsize == 1
         assert release.get("/api/v1/health").json()["status"] == "ok"
-        fixture = json.loads(Path("api/tests/wnba_streamlit.json").read_text())[0]
-        payload = {k: fixture[k] for k in ("college", "season", "player")}
+        payload = dict(college="UConn", season=2016, player="Breanna Stewart")
         result = release.post(
             "/api/v1/wnba/predict", json=dict(payload, source="sample")
         ).json()
-        assert result["label"] == fixture["label"]
-        assert abs(result["probability"] - fixture["probability"]) < 1e-12
+        assert result["status"] == "retired_ncaa_target" and result["observed"] == 20
+        assert result["label"] is result["probability"] is None

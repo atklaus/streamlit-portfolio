@@ -133,8 +133,7 @@ def profile(client, pipe, startup_ms, *, cold_overlap=False):
 
     sleep(0.3)
     idle = sample()
-    fixture = json.loads(Path("api/tests/wnba_streamlit.json").read_text())[0]
-    payload = {k: fixture[k] for k in ("college", "season", "player")}
+    payload = dict(college="UConn", season=2016, player="Breanna Stewart")
 
     def predict():
         result = (
@@ -142,8 +141,8 @@ def profile(client, pipe, startup_ms, *, cold_overlap=False):
             .raise_for_status()
             .json()
         )
-        assert result["label"] == fixture["label"]
-        assert abs(result["probability"] - fixture["probability"]) < 1e-12
+        assert result["status"] == "retired_ncaa_target" and result["observed"] == 20
+        assert result["label"] is result["probability"] is None
 
     def classify(data, count):
         response = client.post(

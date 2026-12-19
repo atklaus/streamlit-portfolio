@@ -164,12 +164,16 @@ def roster(path):
     if table is None:
         raise ValueError("Roster missing")
     pattern = re.compile(r"^/cbb/players/[a-z0-9-]+\.html$")
-    return {
-        a.get_text(strip=True): a["href"] for a in table.find_all("a", href=pattern)
-    }
+    players = {}
+    for link in table.find_all("a", href=pattern):
+        name = link.get_text(strip=True)
+        if name in players and players[name] != link["href"]:
+            raise ValueError("Ambiguous player name")
+        players[name] = link["href"]
+    return players
 
 
-def career(path):
+def career(path, *, legacy=False):
     soup = BeautifulSoup(fetch(path), "lxml")
     frames = []
     for prefix, name, key in (
@@ -180,7 +184,10 @@ def career(path):
         frame = _table_to_df(_find_stats_table(soup, name, ["players_" + key, key]))
         if frame is None or "Season" not in frame:
             raise ValueError("Missing statistics")
-        frames.append(frame[frame.Season == "Career"].head(1).add_prefix(prefix))
+        career_rows = frame[frame.Season == "Career"]
+        if len(career_rows) > 1:
+            raise ValueError("Ambiguous career table")
+        frames.append(career_rows.add_prefix(prefix))
     frame = frames[0]
     if frame.empty:
         raise ValueError("Missing career row")
@@ -191,9 +198,20 @@ def career(path):
         re.search(r"\((.*?)\)", details[1].get_text()) if len(details) > 1 else None
     )
     frame["height"] = height.group(1).replace("cm", "").strip() if height else None
-    frame = frame.assign(**_award_feature_counts(_extract_award_items(soup)))
-    # Match prep_df on the live Streamlit path. The trained schema uses
-    # AP_count, so the lowercased ap_count is imputed during reindexing.
-    # Changing that behavior requires a separately evaluated model change.
+    awards = _extract_award_items(soup)
+    if legacy:
+        # Replay the original adapter only in the archival parity check.
+        frame = frame.assign(**_award_feature_counts(awards))
     frame.columns = frame.columns.str.lower()
+    if not legacy and awards:
+        # Match the workbook, including capital AP, comma-delimited entries
+        # and the historical '3x AP AA' convention. Absent lists stay unknown.
+        entries = [part for item in awards for part in item.split(",") if part.strip()]
+        if entries:
+            frame["award_count"] = len(entries)
+            frame["AP_count"] = sum(
+                int(prefix) if (prefix := item.split("x")[0].strip()).isdigit() else 1
+                for item in entries
+                if "AP" in item
+            )
     return frame

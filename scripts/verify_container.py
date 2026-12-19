@@ -104,19 +104,18 @@ def check(port, container):
     request("/api/v1/wnba/roster", {"source": "live"}, expected=503)
     assert request("/api/v1/wnba/paper").startswith(b"%PDF")
 
-    fixtures = json.loads((ROOT / "api/tests/wnba_streamlit.json").read_text())
-    assert fixtures
+    fixtures = json.loads(request("/api/v1/wnba/roster", {"source":"sample"}))["examples"]
+    assert len(fixtures) == 6
     for index, row in enumerate(fixtures, 1):
-        payload = {key: row[key] for key in ("college", "season", "player")}
         result = measured(
             f"prediction_{index}",
             "/api/v1/wnba/predict",
-            dict(payload, source="sample"),
+            dict(source="sample", season=row["end_year"], player=row["player"], college=row["college"]),
         )
         assert result["scenarios"] and len(result["features"]) == 20
-        assert result["label"] == row["label"]
-        assert abs(result["probability"] - row["probability"]) < 1e-12
-        assert {f["name"]: f["raw"] for f in result["features"]} == row["selected"]
+        assert result["label"] is result["probability"] is None
+        assert result["status"] == "retired_ncaa_target" and result["stats"] == row["stats"]
+        assert result["observed"] == (14 if row["player"] in ("Paige Bueckers","Aliyah Collier") else 20)
 
     photo = (ROOT / "static/images/frisbee.jpeg").read_bytes()
     result = measured("photograph", "/api/v1/landscape/classify", photo)

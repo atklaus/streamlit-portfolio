@@ -13,7 +13,7 @@ from requests import RequestException
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
-from projects.wnba_success import service, source
+from projects.wnba_success import review, service, source
 
 router = APIRouter(prefix="/api/v1/wnba", tags=["wnba"])
 slots = BoundedSemaphore(2)
@@ -27,6 +27,9 @@ class RosterQuery(BaseModel):
 
 
 class SamplePlayer(BaseModel):
+    end_year: int
+    version: str
+    reference: str
     college: str
     player: str
     stats: dict[str, FiniteFloat]
@@ -58,12 +61,16 @@ class Feature(BaseModel):
 class AwardCurve(BaseModel):
     rebounds: int
     # Array index is the hypothetical award count, from zero upwards.
-    probabilities: list[FiniteFloat]
+    changes: list[FiniteFloat]
 
 
 class Prediction(BaseModel):
-    label: Literal[0, 1]
-    probability: float | None = Field(ge=0, le=1)
+    status: Literal["retired_ncaa_target"]
+    model_version: str
+    observed: int
+    required: int
+    label: None
+    probability: None
     features: list[Feature]
     intercept: FiniteFloat
     stats: dict[str, FiniteFloat]
@@ -78,20 +85,38 @@ def _roster(query):
         "true",
         "y",
     ):
-        raise HTTPException(503, "Live data is disabled. Choose the sample roster.")
+        raise HTTPException(503, "Live data is disabled. Choose Career profiles.")
     year = date.today().year
-    seasons = [service.SAMPLE["season"]] if sample else list(range(year, year - 20, -1))
+    seasons = (
+        sorted(
+            {
+                entry["end_year"]
+                for team in review.COLLEGES.values()
+                for entry in team["players"].values()
+            },
+            reverse=True,
+        )
+        if sample
+        else list(range(year, year - 20, -1))
+    )
     season = query.season if query.season is not None else seasons[0]
     if season not in seasons:
         raise HTTPException(422, "Choose an available season.")
-    teams = service.SAMPLE["colleges"] if sample else source.teams(season)
+    teams = review.COLLEGES if sample else source.teams(season)
     if not teams:
         raise ValueError
-    college = query.college or sorted(teams)[0]
+    college = query.college or ("UConn" if sample else sorted(teams)[0])
     if college not in teams:
         raise HTTPException(422, "Choose a college from this season.")
     if sample:
         players = teams[college]["players"]
+        # Browse the full career collection across years. Only prediction requests
+        # bind to a specific player's final college season.
+        if isinstance(query, PredictionRequest) and query.player in players:
+            if players[query.player]["end_year"] != season:
+                raise HTTPException(422, "Choose the final season of this career.")
+        else:
+            season = players[sorted(players)[0]]["end_year"]
     else:
         try:
             players = source.roster(teams[college])
@@ -108,6 +133,9 @@ def _roster(query):
         players=sorted(players),
         examples=[
             SamplePlayer(
+                end_year=entry["end_year"],
+                version=entry["version"],
+                reference=entry["reference"],
                 college=name,
                 player=player,
                 stats=service.career_stats(entry["features"]),
@@ -140,7 +168,7 @@ def _lookup(query):
     except Exception:
         raise HTTPException(
             502,
-            "Could not load the roster or career stats. Try again or choose the sample roster.",
+            "Could not load the roster or career stats. Try again or choose Career profiles.",
         ) from None
     finally:
         slots.release()
@@ -157,11 +185,7 @@ def roster(request: RosterQuery) -> Roster:
 def predict(request: PredictionRequest, tasks: BackgroundTasks) -> Prediction:
     frame = _lookup(request)
     try:
-        prediction = Prediction(
-            **service.estimate(
-                frame, request.college, sample_scenarios=request.source == "sample"
-            )
-        )
+        prediction = Prediction(**review.inspect_career(frame, request.college))
         if request.tracking:
             # Names have been matched against the server roster before logging.
             sample = request.source == "sample"
@@ -181,7 +205,7 @@ def predict(request: PredictionRequest, tasks: BackgroundTasks) -> Prediction:
         return prediction
     except Exception:
         raise HTTPException(
-            503, "The model could not score these statistics. Try again later."
+            503, "Could not verify the college statistics. Try another record."
         ) from None
 
 

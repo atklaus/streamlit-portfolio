@@ -380,6 +380,25 @@ export function Wnba() {
             inputs above.
           </p>
         </details>
+        <details>
+          <summary>Could college stats predict sustained WNBA play?</summary>
+          <p>
+            I tested a separate question for players who had already made their WNBA debut.
+            Would they play at least ten regular-season games in each of two of their first
+            three seasons? The study matched 452 players with college records. Gaps between
+            groups allowed three seasons of follow-up.
+          </p>
+          <p>
+            I used 242 earlier players to train the models and another 62 to choose one.
+            Of the 68 players set aside for testing, 39 met the target. The selected model
+            had a Brier score of 0.272. Giving everyone the training group’s average rate
+            did better at 0.245. Lower scores mean smaller probability errors.
+          </p>
+          <p>
+            The test group was small, and some early college records appear incomplete.
+            The results don’t support individual forecasts.
+          </p>
+        </details>
         <a className="text-link" href="/api/v1/wnba/paper" download>
           Download the original study (PDF)
         </a>
