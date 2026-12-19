@@ -11,6 +11,7 @@ from ..utils import stable_hash
 class WosFile:
     header_lines: List[str]
     records: List[List[Tuple[str, str]]]
+    end_marker: bool = False
 
 
 def _parse_line(line: str) -> Tuple[str, str]:
@@ -24,6 +25,7 @@ def parse_wos_plaintext(path: str) -> WosFile:
     records: List[List[Tuple[str, str]]] = []
     current: List[Tuple[str, str]] = []
     in_records = False
+    end_marker = False
 
     with open(path, "r", errors="ignore") as f:
         for line in f:
@@ -38,6 +40,9 @@ def parse_wos_plaintext(path: str) -> WosFile:
                     header_lines.append(line)
                     continue
 
+            if line.strip() == "EF":
+                end_marker = True
+                break
             if line.strip() == "ER":
                 if current:
                     records.append(current)
@@ -46,7 +51,10 @@ def parse_wos_plaintext(path: str) -> WosFile:
 
             if line.startswith("  ") and current:
                 tag, value = current[-1]
-                current[-1] = (tag, f"{value} {line.strip()}".strip())
+                if tag in ("CR", "AU", "AF"):
+                    current.append((tag, line.strip()))
+                else:
+                    current[-1] = (tag, f"{value} {line.strip()}".strip())
                 continue
 
             current.append(_parse_line(line))
@@ -54,7 +62,7 @@ def parse_wos_plaintext(path: str) -> WosFile:
     if current:
         records.append(current)
 
-    return WosFile(header_lines=header_lines, records=records)
+    return WosFile(header_lines=header_lines, records=records, end_marker=end_marker)
 
 
 def write_wos_plaintext(path: str, wos_file: WosFile) -> None:
@@ -69,6 +77,8 @@ def write_wos_plaintext(path: str, wos_file: WosFile) -> None:
                 lines.append(f"{tag}")
         lines.append("ER")
 
+    if wos_file.end_marker:
+        lines.append("EF")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 

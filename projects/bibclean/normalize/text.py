@@ -24,12 +24,16 @@ def _normalize_journal_abbrev(text: str) -> str:
     return text
 
 
-def _remove_boilerplate_tokens(text: str) -> str:
+def _remove_boilerplate_tokens(text: str, options: config.MatchingOptions) -> str:
     if not text:
         return ""
-    if not config.boilerplate_tokens:
+    if not options.boilerplate_tokens:
         return text
-    pattern = r"\b(?:" + "|".join(re.escape(tok) for tok in config.boilerplate_tokens) + r")\b"
+    pattern = (
+        r"\b(?:"
+        + "|".join(re.escape(tok) for tok in options.boilerplate_tokens)
+        + r")\b"
+    )
     return re.sub(pattern, " ", text)
 
 
@@ -52,7 +56,9 @@ def _merge_initials_tokens(text: str) -> str:
     return " ".join(merged)
 
 
-def normalize_text(text: str) -> str:
+def normalize_text(
+    text: str, options: config.MatchingOptions = config.DEFAULT_MATCHING
+) -> str:
     if text is None:
         return ""
     text = text.replace("&", " and ")
@@ -60,8 +66,8 @@ def normalize_text(text: str) -> str:
     text = text.lower()
     text = _punct_re.sub(" ", text)
     text = _normalize_journal_abbrev(text)
-    text = _remove_boilerplate_tokens(text)
-    if config.enable_initials_normalization:
+    text = _remove_boilerplate_tokens(text, options)
+    if options.enable_initials_normalization:
         text = _merge_initials_tokens(text)
     text = _ws_re.sub(" ", text).strip()
     return text

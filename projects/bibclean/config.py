@@ -1,7 +1,9 @@
 """Configuration constants for bibclean.
 
-Keep values here hardcoded for now; Streamlit can later surface them.
+Runtime changes are passed as immutable arguments.
 """
+
+from dataclasses import dataclass
 
 auto_merge_threshold = 90
 review_threshold = 88
@@ -39,3 +41,14 @@ merged_scopus_filename = "merged_scopus.csv"
 reference_mapping_filename = "reference_mapping.csv"
 summary_filename = "summary.json"
 document_mapping_filename = "document_mapping.csv"
+
+
+@dataclass(frozen=True)
+class MatchingOptions:
+    enable_structured_override: bool = True
+    enable_initials_normalization: bool = True
+    journal_match_bonus: int = 3
+    boilerplate_tokens: tuple[str, ...] = tuple(boilerplate_tokens)
+
+
+DEFAULT_MATCHING = MatchingOptions()

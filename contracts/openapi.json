@@ -20,6 +20,7 @@
         "type": "object"
       },
       "CleanerExportRequest": {
+        "additionalProperties": false,
         "properties": {
           "approved": {
             "items": {
@@ -35,6 +36,14 @@
             },
             "maxItems": 5,
             "title": "Files",
+            "type": "array"
+          },
+          "kept": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Kept",
             "type": "array"
           },
           "mode": {
@@ -111,6 +120,30 @@
             "title": "Auto Merge Threshold",
             "type": "integer"
           },
+          "boilerplate_tokens": {
+            "default": [
+              "vol",
+              "no",
+              "pp",
+              "p",
+              "v",
+              "issue",
+              "iss"
+            ],
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Boilerplate Tokens",
+            "type": "array"
+          },
+          "deduplicate": {
+            "default": false,
+            "title": "Deduplicate",
+            "type": "boolean"
+          },
           "doc_merge_threshold": {
             "default": 90,
             "maximum": 100.0,
@@ -118,9 +151,26 @@
             "title": "Doc Merge Threshold",
             "type": "integer"
           },
+          "enable_initials_normalization": {
+            "default": true,
+            "title": "Enable Initials Normalization",
+            "type": "boolean"
+          },
+          "enable_structured_override": {
+            "default": true,
+            "title": "Enable Structured Override",
+            "type": "boolean"
+          },
+          "journal_match_bonus": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Journal Match Bonus",
+            "type": "integer"
+          },
           "max_candidates_per_ref": {
             "default": 50,
-            "maximum": 50.0,
+            "maximum": 200.0,
             "minimum": 5.0,
             "title": "Max Candidates Per Ref",
             "type": "integer"
@@ -131,6 +181,11 @@
             "minimum": 0.0,
             "title": "Review Threshold",
             "type": "integer"
+          },
+          "verbose": {
+            "default": false,
+            "title": "Verbose",
+            "type": "boolean"
           }
         },
         "title": "CleanerOptions",
@@ -165,6 +220,7 @@
         "type": "object"
       },
       "CleanerRequest": {
+        "additionalProperties": false,
         "properties": {
           "files": {
             "items": {
@@ -215,6 +271,13 @@
             "title": "Exports",
             "type": "array"
           },
+          "mapping": {
+            "items": {
+              "$ref": "#/components/schemas/MappingRow"
+            },
+            "title": "Mapping",
+            "type": "array"
+          },
           "operation_id": {
             "title": "Operation Id",
             "type": "string"
@@ -226,6 +289,13 @@
             "title": "Pairs",
             "type": "array"
           },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSummary"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
           "summary": {
             "$ref": "#/components/schemas/CleanerSummary"
           }
@@ -233,6 +303,8 @@
         "required": [
           "operation_id",
           "summary",
+          "sources",
+          "mapping",
           "pairs",
           "exports"
         ],
@@ -241,12 +313,24 @@
       },
       "CleanerSummary": {
         "properties": {
+          "canonical_documents": {
+            "title": "Canonical Documents",
+            "type": "integer"
+          },
           "clusters": {
             "title": "Clusters",
             "type": "integer"
           },
           "documents": {
             "title": "Documents",
+            "type": "integer"
+          },
+          "merged_clusters": {
+            "title": "Merged Clusters",
+            "type": "integer"
+          },
+          "references": {
+            "title": "References",
             "type": "integer"
           },
           "review_pairs": {
@@ -260,6 +344,9 @@
         },
         "required": [
           "documents",
+          "references",
+          "canonical_documents",
+          "merged_clusters",
           "unique_references",
           "clusters",
           "review_pairs"
@@ -378,6 +465,39 @@
           "scores"
         ],
         "title": "LandscapeResult",
+        "type": "object"
+      },
+      "MappingRow": {
+        "properties": {
+          "canonical_reference": {
+            "title": "Canonical Reference",
+            "type": "string"
+          },
+          "cluster_id": {
+            "title": "Cluster Id",
+            "type": "integer"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "integer"
+          },
+          "raw_reference": {
+            "title": "Raw Reference",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_reference",
+          "canonical_reference",
+          "confidence",
+          "cluster_id",
+          "reason"
+        ],
+        "title": "MappingRow",
         "type": "object"
       },
       "Prediction": {
@@ -563,6 +683,33 @@
           "votes"
         ],
         "title": "SceneScore",
+        "type": "object"
+      },
+      "SourceSummary": {
+        "properties": {
+          "documents": {
+            "title": "Documents",
+            "type": "integer"
+          },
+          "format": {
+            "enum": [
+              "scopus_csv",
+              "wos_plaintext"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "references": {
+            "title": "References",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "format",
+          "documents",
+          "references"
+        ],
+        "title": "SourceSummary",
         "type": "object"
       },
       "ValidationError": {

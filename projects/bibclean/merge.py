@@ -40,19 +40,30 @@ def _merge_into(canonical: Document, incoming: Document) -> None:
     canonical.references.extend(incoming.references)
 
 
-def merge_documents(documents: List[Document], *, doc_merge_threshold: int | None = None) -> Tuple[List[Document], List[DocumentMapping]]:
-    doc_merge_threshold = config.doc_merge_threshold if doc_merge_threshold is None else doc_merge_threshold
+def merge_documents(
+    documents: List[Document],
+    *,
+    options: config.MatchingOptions = config.DEFAULT_MATCHING,
+    doc_merge_threshold: int | None = None,
+) -> Tuple[List[Document], List[DocumentMapping]]:
+    doc_merge_threshold = (
+        config.doc_merge_threshold
+        if doc_merge_threshold is None
+        else doc_merge_threshold
+    )
     canonical_docs: List[Document] = []
     mappings: List[DocumentMapping] = []
 
     index_by_doi: Dict[str, int] = {}
     block_index: Dict[str, List[int]] = {}
 
-    for doc in documents:
+    # Process DOI-bearing documents first for matching only. Restore input
+    # ordering below so a missing DOI does not make merges depend on file order.
+    indexed = sorted(enumerate(documents), key=lambda pair: not pair[1].doi)
+    titles = {}
+    for _, doc in indexed:
         block_key = (
-            f"{doc.year}:{doc.first_author}"
-            if doc.year and doc.first_author
-            else None
+            f"{doc.year}:{doc.first_author}" if doc.year and doc.first_author else None
         )
         if doc.doi:
             existing_idx = index_by_doi.get(doc.doi)
@@ -85,11 +96,13 @@ def merge_documents(documents: List[Document], *, doc_merge_threshold: int | Non
 
         best_idx = None
         best_score = 0
-        doc_title_norm = normalize_text(doc.title)
+        doc_title_norm = normalize_text(doc.title, options)
 
         for idx in candidates:
             cand = canonical_docs[idx]
-            score = fuzz.token_set_ratio(doc_title_norm, normalize_text(cand.title))
+            if idx not in titles:
+                titles[idx] = normalize_text(cand.title, options)
+            score = fuzz.token_set_ratio(doc_title_norm, titles[idx])
             if score > best_score:
                 best_score = score
                 best_idx = idx
@@ -118,4 +131,9 @@ def merge_documents(documents: List[Document], *, doc_merge_threshold: int | Non
             if block_key:
                 block_index.setdefault(block_key, []).append(canonical_idx)
 
-    return canonical_docs, mappings
+    ordered = [mapping for _, mapping in sorted(zip([i for i, _ in indexed], mappings))]
+    indices = list(dict.fromkeys(mapping.canonical_index for mapping in ordered))
+    new_indexes = {original: i for i, original in enumerate(indices)}
+    for mapping in ordered:
+        mapping.canonical_index = new_indexes[mapping.canonical_index]
+    return [canonical_docs[i] for i in indices], ordered

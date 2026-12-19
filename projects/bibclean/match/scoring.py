@@ -16,7 +16,11 @@ def _journal_key(norm_text: str) -> str:
     return ""
 
 
-def score_pair(ref_a: Reference, ref_b: Reference) -> Tuple[int, str]:
+def score_pair(
+    ref_a: Reference,
+    ref_b: Reference,
+    options: config.MatchingOptions = config.DEFAULT_MATCHING,
+) -> Tuple[int, str]:
     if ref_a.doi and ref_b.doi and ref_a.doi == ref_b.doi:
         return 100, "doi_exact"
 
@@ -25,16 +29,20 @@ def score_pair(ref_a: Reference, ref_b: Reference) -> Tuple[int, str]:
 
     if ref_a.year and ref_b.year and ref_a.year != ref_b.year:
         adjustments -= 10
-    if ref_a.first_author and ref_b.first_author and ref_a.first_author != ref_b.first_author:
+    if (
+        ref_a.first_author
+        and ref_b.first_author
+        and ref_a.first_author != ref_b.first_author
+    ):
         adjustments -= 10
     journal_a = _journal_key(ref_a.norm)
     journal_b = _journal_key(ref_b.norm)
     if journal_a and journal_a == journal_b:
-        adjustments += config.journal_match_bonus
+        adjustments += options.journal_match_bonus
 
     confidence = int(round(base_score + adjustments))
     confidence = max(0, min(100, confidence))
-    if config.enable_structured_override:
+    if options.enable_structured_override:
         if (
             ref_a.year
             and ref_b.year

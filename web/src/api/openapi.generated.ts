@@ -143,6 +143,8 @@ export interface components {
             approved: string[];
             /** Files */
             files?: components["schemas"]["CleanerFile"][];
+            /** Kept */
+            kept?: string[];
             /**
              * Mode
              * @default clean
@@ -173,10 +175,43 @@ export interface components {
              */
             auto_merge_threshold: number;
             /**
+             * Boilerplate Tokens
+             * @default [
+             *       "vol",
+             *       "no",
+             *       "pp",
+             *       "p",
+             *       "v",
+             *       "issue",
+             *       "iss"
+             *     ]
+             */
+            boilerplate_tokens: string[];
+            /**
+             * Deduplicate
+             * @default false
+             */
+            deduplicate: boolean;
+            /**
              * Doc Merge Threshold
              * @default 90
              */
             doc_merge_threshold: number;
+            /**
+             * Enable Initials Normalization
+             * @default true
+             */
+            enable_initials_normalization: boolean;
+            /**
+             * Enable Structured Override
+             * @default true
+             */
+            enable_structured_override: boolean;
+            /**
+             * Journal Match Bonus
+             * @default 3
+             */
+            journal_match_bonus: number;
             /**
              * Max Candidates Per Ref
              * @default 50
@@ -187,6 +222,11 @@ export interface components {
              * @default 88
              */
             review_threshold: number;
+            /**
+             * Verbose
+             * @default false
+             */
+            verbose: boolean;
         };
         /** CleanerPair */
         CleanerPair: {
@@ -217,18 +257,28 @@ export interface components {
         CleanerResult: {
             /** Exports */
             exports: components["schemas"]["CleanerArtifact"][];
+            /** Mapping */
+            mapping: components["schemas"]["MappingRow"][];
             /** Operation Id */
             operation_id: string;
             /** Pairs */
             pairs: components["schemas"]["CleanerPair"][];
+            /** Sources */
+            sources: components["schemas"]["SourceSummary"][];
             summary: components["schemas"]["CleanerSummary"];
         };
         /** CleanerSummary */
         CleanerSummary: {
+            /** Canonical Documents */
+            canonical_documents: number;
             /** Clusters */
             clusters: number;
             /** Documents */
             documents: number;
+            /** Merged Clusters */
+            merged_clusters: number;
+            /** References */
+            references: number;
             /** Review Pairs */
             review_pairs: number;
             /** Unique References */
@@ -284,6 +334,19 @@ export interface components {
             tiles: number;
             /** Width */
             width: number;
+        };
+        /** MappingRow */
+        MappingRow: {
+            /** Canonical Reference */
+            canonical_reference: string;
+            /** Cluster Id */
+            cluster_id: number;
+            /** Confidence */
+            confidence: number;
+            /** Raw Reference */
+            raw_reference: string;
+            /** Reason */
+            reason: string;
         };
         /** Prediction */
         Prediction: {
@@ -344,6 +407,18 @@ export interface components {
             probability: number;
             /** Votes */
             votes: number;
+        };
+        /** SourceSummary */
+        SourceSummary: {
+            /** Documents */
+            documents: number;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "scopus_csv" | "wos_plaintext";
+            /** References */
+            references: number;
         };
         /** ValidationError */
         ValidationError: {

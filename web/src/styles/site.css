@@ -206,3 +206,10 @@ svg text { fill: var(--color-text); font-family: var(--font-sans); font-size: 12
 .scene-result meter::-webkit-meter-optimum-value { background:var(--color-accent); }
 .scene-result :is(small,strong) { text-align:right; }
 @media(max-width:760px) { .scene-layout { grid-template-columns:1fr; gap:0; } }
+.cleaner-panel p { overflow-wrap:anywhere; }
+.cleaner-toggle { display:flex; align-items:start; gap:8px; margin-top:12px; font-size:.9rem; }
+.cleaner-toggle input { margin-top:5px; accent-color:var(--color-accent); }
+.cleaner-upload input:not([type=file]),.cleaner-pair select { padding:9px; border:1px solid var(--color-line); border-radius:4px; background:var(--color-background); color:var(--color-text); min-width:0; }
+.cleaner-pair { justify-content:space-between; }
+.cleaner-pair select { flex-shrink:0; }
+@media(max-width:580px) { .cleaner-pair { flex-direction:column; } .cleaner-pair select { width:100%; } }

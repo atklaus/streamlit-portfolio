@@ -18,8 +18,13 @@ def test_sample_and_upload_produce_identical_scopus_bytes():
     with TestClient(app) as client:
         body = {"sample": "scopus"}
         result = client.post(ANALYZE, json=body).json()
-        export = client.post(EXPORT, json={**body, "operation_id": result["operation_id"], "approved": []}).json()
-        encoded = base64.b64encode((FIXTURES / "scopus_sample.csv").read_bytes()).decode()
+        export = client.post(
+            EXPORT,
+            json={**body, "operation_id": result["operation_id"], "approved": []},
+        ).json()
+        encoded = base64.b64encode(
+            (FIXTURES / "scopus_sample.csv").read_bytes()
+        ).decode()
         upload = {"files": [{"suffix": ".csv", "content": encoded}]}
         analysis = client.post(ANALYZE, json=upload).json()
         assert analysis == result
@@ -31,11 +36,21 @@ def test_sample_and_upload_produce_identical_scopus_bytes():
 
 def test_wos_and_merge_export():
     with TestClient(app) as client:
-        for sample, mode, filename in [("wos", "clean", "references_cleaned.txt"), ("both", "merge", "merged_cleaned.csv")]:
+        for sample, mode, filename in [
+            ("wos", "clean", "references_cleaned.txt"),
+            ("both", "merge", "merged_cleaned.csv"),
+        ]:
             body = {"sample": sample, "mode": mode}
             result = client.post(ANALYZE, json=body)
             assert result.status_code == 200
-            output = client.post(EXPORT, json={**body, "operation_id": result.json()["operation_id"], "approved": []})
+            output = client.post(
+                EXPORT,
+                json={
+                    **body,
+                    "operation_id": result.json()["operation_id"],
+                    "approved": [],
+                },
+            )
             assert output.status_code == 200
             assert output.json()["exports"][0]["filename"] == filename
             assert output.json()["exports"][0]["text"]
@@ -43,13 +58,29 @@ def test_wos_and_merge_export():
 
 def test_reviews_require_current_operation_and_valid_pairs():
     with TestClient(app) as client:
-        body = {"sample": "scopus", "options": {"auto_merge_threshold": 100, "review_threshold": 0}}
+        body = {
+            "sample": "scopus",
+            "options": {"auto_merge_threshold": 100, "review_threshold": 0},
+        }
         result = client.post(ANALYZE, json=body).json()
         assert result["pairs"]
         op = result["operation_id"]
-        assert client.post(EXPORT, json={**body, "operation_id": "0"*64, "approved": []}).status_code == 422
-        assert client.post(EXPORT, json={**body, "operation_id": op, "approved": ["unknown"]}).status_code == 422
-        result = client.post(EXPORT, json={**body, "operation_id": op, "approved": [result["pairs"][0]["id"]]})
+        assert (
+            client.post(
+                EXPORT, json={**body, "operation_id": "0" * 64, "approved": []}
+            ).status_code
+            == 422
+        )
+        assert (
+            client.post(
+                EXPORT, json={**body, "operation_id": op, "approved": ["unknown"]}
+            ).status_code
+            == 422
+        )
+        result = client.post(
+            EXPORT,
+            json={**body, "operation_id": op, "approved": [result["pairs"][0]["id"]]},
+        )
         assert result.status_code == 200
         assert '"approved_review_pairs": 1' in result.json()["exports"][-1]["text"]
 
@@ -57,9 +88,19 @@ def test_reviews_require_current_operation_and_valid_pairs():
 def test_zero_threshold_and_concurrent_options():
     def analyze(threshold):
         with TestClient(app) as client:
-            res = client.post(ANALYZE, json={"sample": "scopus", "options":{"auto_merge_threshold": threshold, "review_threshold": 0}})
+            res = client.post(
+                ANALYZE,
+                json={
+                    "sample": "scopus",
+                    "options": {
+                        "auto_merge_threshold": threshold,
+                        "review_threshold": 0,
+                    },
+                },
+            )
             assert res.status_code == 200
             return res.json()
+
     with ThreadPoolExecutor(2) as pool:
         low, high = list(pool.map(analyze, [0, 100]))
     assert low["operation_id"] != high["operation_id"]
@@ -69,7 +110,153 @@ def test_zero_threshold_and_concurrent_options():
 
 def test_upload_and_validation_limits():
     with TestClient(app) as client:
-        assert client.post(ANALYZE, content="x" * (3*1024*1024+1)).status_code == 413
-        response = client.post(ANALYZE, json={"files": [{"suffix":".pdf","content":"PRIVATE_UPLOAD"}]})
+        assert (
+            client.post(ANALYZE, content="x" * (3 * 1024 * 1024 + 1)).status_code == 413
+        )
+        response = client.post(
+            ANALYZE, json={"files": [{"suffix": ".pdf", "content": "PRIVATE_UPLOAD"}]}
+        )
         assert response.status_code == 422
         assert "PRIVATE_UPLOAD" not in response.text
+
+
+def upload(suffix, text):
+    return {"suffix": suffix, "content": base64.b64encode(text.encode()).decode()}
+
+
+def test_continuations_end_marker_dedup_and_final_mapping():
+    text = """FN Clarivate Web of Science
+VR 1.0
+PT J
+TI A title
+   spanning two lines
+AU Sample, A
+   Example, E
+CR Smith 2021 DOI 10.1234/article
+   Smith 2021 DOI 10.1234/article
+   Other 2018
+ER
+EF
+"""
+    body = {
+        "files": [upload(".txt", text)],
+        "options": {"deduplicate": True, "verbose": True},
+    }
+    with TestClient(app) as client:
+        data = client.post(ANALYZE, json=body).json()
+        assert data["sources"] == [
+            {"format": "wos_plaintext", "documents": 1, "references": 3}
+        ]
+        assert len(data["mapping"]) == 2
+        result = client.post(
+            EXPORT, json={**body, "approved": [], "operation_id": data["operation_id"]}
+        ).json()
+        output = result["exports"][0]["text"]
+        assert output.count("CR Smith") == 1 and "CR Other" in output
+        assert "TI A title spanning two lines" in output
+        assert output.endswith("ER\nEF\n")
+
+
+def test_document_dedup_in_both_orders_and_sample_mapping():
+    docs = [
+        upload(
+            ".csv",
+            "Authors,Title,Year,DOI,References\nSmith,Reference study,2018,"
+            + doi
+            + ",Smith 2010\n",
+        )
+        for doi in ("", "10.1234/paper")
+    ]
+    with TestClient(app) as client:
+        for files in [docs, docs[::-1]]:
+            body = {"mode": "merge", "files": files, "options": {"deduplicate": True}}
+            data = client.post(ANALYZE, json=body).json()
+            assert data["summary"]["canonical_documents"] == 1
+            cleaned = client.post(
+                EXPORT,
+                json={**body, "approved": [], "operation_id": data["operation_id"]},
+            ).json()["exports"][0]["text"]
+            assert cleaned.count("Smith 2010") == 1 and "10.1234/paper" in cleaned
+        sample = {"mode": "merge", "sample": "both"}
+        data = client.post(ANALYZE, json=sample).json()
+        assert (
+            data["summary"]["documents"] == 9
+            and data["summary"]["canonical_documents"] == 6
+        )
+        output = client.post(
+            EXPORT,
+            json={**sample, "approved": [], "operation_id": data["operation_id"]},
+        ).json()["exports"]
+        assert (
+            output[1]["text"]
+            == (FIXTURES / "bibclean_demo/document_mapping.csv").read_text()
+        )
+
+
+def test_advanced_matching_is_request_local_and_has_effect():
+    from projects.bibclean import config
+
+    files = [
+        upload(
+            ".csv",
+            "Title,References\nPaper,Smith 2010 V12 P123 apples; Smith 2010 V12 P123 oranges\n",
+        )
+    ]
+
+    def analyze(enabled):
+        with TestClient(app) as client:
+            opts = dict(
+                enable_structured_override=enabled,
+                enable_initials_normalization=enabled,
+                journal_match_bonus=0 if enabled else 10,
+                boilerplate_tokens=[],
+                max_candidates_per_ref=200,
+                verbose=True,
+                auto_merge_threshold=97,
+                review_threshold=0,
+            )
+            return client.post(ANALYZE, json=dict(files=files, options=opts)).json()
+
+    with ThreadPoolExecutor(2) as pool:
+        rows = list(pool.map(analyze, [True, False] * 5))
+    assert [r["summary"]["clusters"] for r in rows] == [1, 2] * 5
+    assert rows[::2] == [rows[0]] * 5 and rows[1::2] == [rows[1]] * 5
+    assert config.journal_match_bonus == 3 and config.enable_structured_override
+
+
+def test_review_kept_unsure_and_transitive_conflicts():
+    body = {
+        "files": [
+            upload(
+                ".csv",
+                "References\nSmith 2001 apple; Smith 2001 berry; Smith 2001 lemon\n",
+            )
+        ],
+        "options": {
+            "auto_merge_threshold": 100,
+            "review_threshold": 0,
+            "verbose": True,
+        },
+    }
+    with TestClient(app) as client:
+        data = client.post(ANALYZE, json=body).json()
+        a, b, c = [pair["id"] for pair in data["pairs"]]
+        export = dict(body, operation_id=data["operation_id"], approved=[a], kept=[b])
+        output = client.post(EXPORT, json=export).json()
+        assert len({row["cluster_id"] for row in output["mapping"]}) == 2
+        assert all(
+            action in output["exports"][-2]["text"]
+            for action in ("merge", "keep", "unsure")
+        )
+        assert (
+            client.post(EXPORT, json=dict(export, approved=[a, c])).status_code == 422
+        )
+
+
+def test_streamlit_ui_thresholds_match_both_sample_workflows():
+    with TestClient(app) as client:
+        for name, docs, refs, clusters in (("scopus", 5, 19, 14), ("wos", 4, 16, 11)):
+            data = client.post(ANALYZE, json={"sample": name, "options": {
+                "auto_merge_threshold": 85, "review_threshold": 85}}).json()["summary"]
+            assert (data["documents"], data["references"], data["clusters"]) == (docs, refs, clusters)
+            assert data["merged_clusters"] == 5

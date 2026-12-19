@@ -19,8 +19,8 @@ from .normalize.parse import (
 from .normalize.text import normalize_text
 
 
-def _build_reference(raw: str) -> Reference:
-    norm = normalize_text(raw)
+def _build_reference(raw: str, options: config.MatchingOptions) -> Reference:
+    norm = normalize_text(raw, options)
     doi = extract_doi(raw)
     year = extract_year(raw)
     first_author = extract_first_author(raw)
@@ -52,14 +52,28 @@ def _build_reference(raw: str) -> Reference:
 def canonicalize_references(
     raw_references: Iterable[str],
     *,
+    options: config.MatchingOptions = config.DEFAULT_MATCHING,
     auto_merge_threshold: int | None = None,
     review_threshold: int | None = None,
     return_review_pairs: bool = False,
     max_candidates_per_ref: int | None = None,
-) -> Tuple[pd.DataFrame, Dict, Dict[str, str]] | Tuple[pd.DataFrame, Dict, Dict[str, str], pd.DataFrame]:
-    auto_merge_threshold = config.auto_merge_threshold if auto_merge_threshold is None else auto_merge_threshold
-    review_threshold = config.review_threshold if review_threshold is None else review_threshold
-    max_candidates_per_ref = config.max_candidates_per_ref if max_candidates_per_ref is None else max_candidates_per_ref
+) -> (
+    Tuple[pd.DataFrame, Dict, Dict[str, str]]
+    | Tuple[pd.DataFrame, Dict, Dict[str, str], pd.DataFrame]
+):
+    auto_merge_threshold = (
+        config.auto_merge_threshold
+        if auto_merge_threshold is None
+        else auto_merge_threshold
+    )
+    review_threshold = (
+        config.review_threshold if review_threshold is None else review_threshold
+    )
+    max_candidates_per_ref = (
+        config.max_candidates_per_ref
+        if max_candidates_per_ref is None
+        else max_candidates_per_ref
+    )
     raw_list = [r.strip() for r in raw_references if r and str(r).strip()]
     if not raw_list:
         mapping_df = pd.DataFrame(
@@ -95,7 +109,7 @@ def canonicalize_references(
         return mapping_df, summary, {}
     unique_raws = sorted(set(raw_list))
 
-    refs: List[Reference] = [_build_reference(raw) for raw in unique_raws]
+    refs: List[Reference] = [_build_reference(raw, options) for raw in unique_raws]
     index_by_raw = {ref.raw: idx for idx, ref in enumerate(refs)}
 
     blocks: Dict[str, List[int]] = {}
@@ -113,7 +127,7 @@ def canonicalize_references(
         for offset, i in enumerate(indices):
             compare_to = indices[offset + 1 : offset + 1 + max_candidates_per_ref]
             for j in compare_to:
-                confidence, reason = score_pair(refs[i], refs[j])
+                confidence, reason = score_pair(refs[i], refs[j], options)
                 if confidence > best_score[i]:
                     best_score[i] = confidence
                 if confidence > best_score[j]:

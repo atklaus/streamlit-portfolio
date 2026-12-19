@@ -1,7 +1,7 @@
 import json
 import os
 import tempfile
-from contextlib import contextmanager
+from contextlib import ExitStack
 from pathlib import Path
 
 import pandas as pd
@@ -41,18 +41,6 @@ with page_guard(os.path.basename(__file__)):
         "Clean and consolidate references from Scopus or Web of Science so they import cleanly into "
         "bibliometrix/Biblioshiny."
     )
-
-
-    @contextmanager
-    def _temp_config(overrides: dict):
-        originals = {key: getattr(bc_config, key) for key in overrides}
-        for key, value in overrides.items():
-            setattr(bc_config, key, value)
-        try:
-            yield
-        finally:
-            for key, value in originals.items():
-                setattr(bc_config, key, value)
 
 
     def _init_state():
@@ -122,6 +110,13 @@ with page_guard(os.path.basename(__file__)):
 
     def _preview_upload(upload) -> dict:
         temp_path = _write_upload_to_temp(upload)
+        try:
+            return _read_preview(upload, temp_path)
+        finally:
+            Path(temp_path).unlink(missing_ok=True)
+
+
+    def _read_preview(upload, temp_path):
         file_format = detect_input_format(temp_path)
         if file_format == "scopus_csv":
             df, ref_col = load_scopus_csv(temp_path)
@@ -225,11 +220,10 @@ with page_guard(os.path.basename(__file__)):
 
 
     def _wos_to_bytes(wos_file) -> bytes:
-        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".txt")
-        tmp.close()
-        write_wos_plaintext(tmp.name, wos_file)
-        with open(tmp.name, "rb") as f:
-            return f.read()
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "cleaned.txt"
+            write_wos_plaintext(str(target), wos_file)
+            return target.read_bytes()
 
 
     def _build_outputs_list(entries):
@@ -476,24 +470,19 @@ with page_guard(os.path.basename(__file__)):
                 state["mode"] = mode_label
                 with st.status("Running bibclean…", expanded=True) as status:
                     status.update(label="Writing uploads", state="running")
-                    tmp_paths = []
-                    for upload in uploaded_files:
-                        if upload is None:
-                            continue
-                        tmp_paths.append(_write_upload_to_temp(upload))
-
-                    overrides = {
-                        "max_candidates_per_ref": int(max_candidates),
-                        "doc_merge_threshold": int(doc_merge_threshold),
-                        "journal_match_bonus": int(journal_match_bonus),
-                        "boilerplate_tokens": [
-                            tok.strip() for tok in boilerplate_tokens_raw.split(",") if tok.strip()
-                        ],
-                        "enable_structured_override": structured_override,
-                        "enable_initials_normalization": initials_normalization,
-                    }
-
-                    with _temp_config(overrides):
+                    matching = bc_config.MatchingOptions(
+                        journal_match_bonus=int(journal_match_bonus),
+                        boilerplate_tokens=tuple(tok.strip() for tok in boilerplate_tokens_raw.split(",") if tok.strip()),
+                        enable_structured_override=structured_override,
+                        enable_initials_normalization=initials_normalization,
+                    )
+                    with ExitStack() as cleanup:
+                        tmp_paths = []
+                        for upload in uploaded_files:
+                            if upload is not None:
+                                path = Path(_write_upload_to_temp(upload))
+                                cleanup.callback(path.unlink, missing_ok=True)
+                                tmp_paths.append(str(path))
                         if mode_label == "Mode A":
                             status.update(label="Detecting format + extracting references", state="running")
                             input_path = tmp_paths[0]
@@ -504,7 +493,8 @@ with page_guard(os.path.basename(__file__)):
                                 df, ref_col = load_scopus_csv(input_path)
                                 raw_refs = extract_scopus_references(df, ref_col)
                                 mapping_df, summary, mapping_dict, review_pairs_df = canonicalize_references(
-                                    raw_refs,
+                                    options=matching, max_candidates_per_ref=int(max_candidates),
+                                    raw_references=raw_refs,
                                     auto_merge_threshold=auto_merge_threshold,
                                     review_threshold=review_threshold,
                                     return_review_pairs=True,
@@ -561,7 +551,8 @@ with page_guard(os.path.basename(__file__)):
                                 header_lines = list(wos_file.header_lines)
                                 raw_refs = extract_wos_references(raw_records)
                                 mapping_df, summary, mapping_dict, review_pairs_df = canonicalize_references(
-                                    raw_refs,
+                                    options=matching, max_candidates_per_ref=int(max_candidates),
+                                    raw_references=raw_refs,
                                     auto_merge_threshold=auto_merge_threshold,
                                     review_threshold=review_threshold,
                                     return_review_pairs=True,
@@ -627,7 +618,7 @@ with page_guard(os.path.basename(__file__)):
                                     wos_file = parse_wos_plaintext(path)
                                     documents.extend(build_documents_from_wos(wos_file.records))
 
-                            canonical_docs, doc_mappings = merge_documents(documents)
+                            canonical_docs, doc_mappings = merge_documents(documents, options=matching, doc_merge_threshold=doc_merge_threshold)
                             canonical_ids = {
                                 idx: compute_canonical_doc_id(doc)
                                 for idx, doc in enumerate(canonical_docs)
@@ -652,13 +643,14 @@ with page_guard(os.path.basename(__file__)):
 
                             status.update(label="Matching + clustering", state="running")
                             mapping_df, summary, mapping_dict, review_pairs_df = canonicalize_references(
-                                raw_refs,
+                                    options=matching, max_candidates_per_ref=int(max_candidates),
+                                raw_references=raw_refs,
                                 auto_merge_threshold=auto_merge_threshold,
                                 review_threshold=review_threshold,
                                 return_review_pairs=True,
                             )
                             summary["document_merge"] = {
-                                "doc_merge_threshold": bc_config.doc_merge_threshold,
+                                "doc_merge_threshold": doc_merge_threshold,
                                 "total_documents": len(documents),
                                 "canonical_documents": len(canonical_docs),
                             }

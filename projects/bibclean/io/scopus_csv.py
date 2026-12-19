@@ -62,12 +62,20 @@ def _normalize_scopus_rows(rows: List[List[str]]) -> Tuple[List[str], List[List[
     return header, normalized_rows
 
 
-def load_scopus_csv(path: str) -> Tuple[pd.DataFrame, str]:
+def load_scopus_csv(
+    path: str, *, max_rows: int | None = None
+) -> Tuple[pd.DataFrame, str]:
     with open(path, "r", newline="", errors="ignore") as f:
         reader = csv.reader(f)
-        rows = list(reader)
+        rows = []
+        for row in reader:
+            if max_rows is not None and (len(rows) > max_rows or len(row) > 512):
+                raise ValueError("Scopus dimensions exceed the processing limit.")
+            rows.append(row)
 
     header, normalized_rows = _normalize_scopus_rows(rows)
+    if max_rows is not None and len(header) > 512:
+        raise ValueError("Too many columns.")
     df = pd.DataFrame(normalized_rows, columns=header)
 
     ref_col = find_column_case_insensitive(df.columns, "References")

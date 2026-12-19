@@ -27,7 +27,7 @@ test('review selections and combined sample export are operational', async ({ pa
   await page.getByLabel('Auto-merge confidence').fill('100');
   await page.getByLabel('Review confidence').fill('0');
   await page.getByRole('button', { name: 'Analyze references' }).click();
-  await page.getByRole('checkbox').first().check();
+  await page.getByRole('combobox').first().selectOption('merge');
   await page.getByRole('button', { name: 'Prepare exports' }).click();
   await expect(page.getByRole('button', { name: 'summary.json' })).toBeVisible();
   await page.getByRole('button', { name: 'Merge exports' }).click();

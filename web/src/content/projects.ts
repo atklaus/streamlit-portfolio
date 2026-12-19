@@ -16,7 +16,7 @@ export const projects: Project[] = [
     href: '/work/landscape-intelligence', kind: 'landscape' },
   { slug: 'reference-cleaner', title: 'Reference Cleaner', discipline: 'Data quality',
     description: 'Parse, normalize and reconcile bibliographic references across Scopus and Web of Science exports.',
-    href: 'https://databuilds.dev/app/bibliometrix_reference_cleaner', kind: 'references' },
+    href: '/work/reference-cleaner', kind: 'references' },
 ];
 
 export const experiments = [
