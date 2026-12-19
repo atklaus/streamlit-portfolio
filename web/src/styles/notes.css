@@ -1,0 +1,56 @@
+.essay h2 { margin-bottom: 9px; text-wrap: balance; }
+.essay h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.essay h3 { text-wrap: balance; }
+.note-byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-bottom: 24px;
+  color: var(--color-muted);
+  font-size: .9rem;
+}
+.note-query {
+  margin: 26px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: .93rem;
+  line-height: 1.6;
+}
+.note-query figcaption { font-size: 1.08rem; font-weight: 600; }
+.note-query p { margin: 4px 0 10px; }
+.note-query small { display: block; margin-top: 10px; color: var(--color-muted); font-size: .82rem; }
+.note-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.note-filters label { flex: 1 1 115px; font-size: .84rem; font-weight: 550; }
+.note-filters select {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px;
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 1px solid var(--color-muted);
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.note-query pre {
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--color-subtle);
+  border-radius: 3px;
+}
+.note-query code { font: .87rem/1.7 var(--font-mono); }
+.note-query pre b { color: var(--color-accent); }
+.note-query pre span { text-decoration: underline; text-underline-offset: 3px; }
+.note-query ul { margin: 0; padding: 0; list-style: none; font-size: .86rem; }
+.note-query li { padding-top: 10px; border-top: 1px solid var(--color-line); color: var(--color-muted); }
+.note-query li strong { color: var(--color-text); }
+@media (max-width: 580px) {
+  .note-query { padding: 14px; }
+  .note-query pre { padding: 10px; }
+  .note-query code { font-size: .8rem; }
+}

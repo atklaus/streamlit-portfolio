@@ -96,7 +96,7 @@ export function Home() {
             <strong>The open-source data stack</strong>
             <span>How I'd approach building a data and AI platform without spending a fortune.</span>
           </a>
-          <a href="/notes">
+          <a href="/notes#better-data-better-intelligence">
             <strong>Better data. Better intelligence.</strong>
             <span>Why I think AI has made good data engineering even more important.</span>
           </a>

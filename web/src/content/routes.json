@@ -1,12 +1,12 @@
 {
   "/": ["Adam Klaus, data engineer in Chicago", "Hi, I'm Adam. This is where I share the projects I've built and what I'm learning about data engineering, machine learning and AI."],
   "/work": ["Projects", "Try my WNBA model, classify a landscape photo, clean research citations or take a look at how I built this site."],
-  "/work/platform": ["How this site works", "Follow data from an event on DataBuilds to a daily session count. See how I use object storage, DuckDB and dbt along the way."],
+  "/work/platform": ["How this site works", "Follow a sample WNBA submission from an event to a daily count. Try a duplicate and see how I use DuckDB and dbt to check the result."],
   "/work/reference-cleaner": ["Reference Cleaner", "Clean a Scopus or Web of Science export, combine databases and review possible duplicate references before downloading your files."],
-  "/work/wnba-elite-impact": ["WNBA Elite Impact", "How much can college basketball stats tell us about a player's WNBA career? Try my model and see which stats influence its estimate of career impact."],
-  "/work/landscape-intelligence": ["Landscape Image Classifier", "Upload a photo to see which of six scenes my neural network picks. Compare the scores for the whole photo with votes from individual sections."],
-  "/stack": ["The open-source data stack", "Here's how I'd put together a data and AI platform on a small budget, from a setup on my laptop to one I'd host online."],
-  "/notes": ["Notes", "What I'm learning as I build DataBuilds, starting with why I think AI has made good data engineering even more important."],
+  "/work/wnba-elite-impact": ["WNBA Elite Impact", "Compare college stats, try my WNBA model and see what happens to the estimate when you fill in two missing stats."],
+  "/work/landscape-intelligence": ["Landscape Image Classifier", "Try a sample or upload a photo. See which of six scenes my neural network picks, then inspect the scores for any tile."],
+  "/stack": ["The open-source data stack", "Compare six ways I'd build a data platform. Start with a project idea, choose tools and see which other parts of the setup need to change."],
+  "/notes": ["Notes", "Better data. Better intelligence. Try a short SQL example and see how project details change which documents you'd give a model."],
   "/lab": ["Lab", "Try Conway's Game of Life, estimate the overlap of two ellipses or find out what makes a prime number happy."],
   "/about": ["About Adam Klaus", "I'm a data engineer in Chicago. Here's a little about my work, why I built DataBuilds and how to get in touch."]
 }

@@ -7,6 +7,7 @@ import './styles/landscape.css';
 import './styles/stack.css';
 import './styles/platform.css';
 import './styles/wnba.css';
+import './styles/notes.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Application root is missing.');
