@@ -35,15 +35,25 @@ for (const colorScheme of ['dark', 'light'] as const)
     });
   }
 test('diagram controls update the highlighted stage and explanation', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Context', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Context', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page.getByText('Give intelligence something to work with.')).toBeVisible();
-  await page.getByRole('button', { name: 'Outcomes', exact: true }).click();
-  await expect(page.getByText('Build something people can use.')).toBeVisible();
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(page.getByLabel('System', { exact: true })).toBeChecked();
+    const diagram = page.locator('.architecture');
+    const height = await diagram.evaluate(el => el.clientHeight);
+    for (const [name, heading] of [
+      ['Context', 'Finding the right information.'],
+      ['Results', 'Does it actually help?'],
+      ['Data', 'It starts with the data.'],
+    ]) {
+      const button = diagram.getByRole('button', { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(diagram.getByText(heading)).toBeVisible();
+      await expect(diagram.locator('.diagram-explanation strong:visible')).toHaveCount(1);
+      expect(await diagram.evaluate(el => el.clientHeight)).toBe(height);
+    }
+  }
 });
 test('theme follows system, then persists the explicit preference', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
@@ -72,7 +82,7 @@ test('mobile menu supports keyboard navigation and Escape', async ({ page }) => 
     'true',
   );
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Work' })).toBeFocused();
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Projects' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
   await open.click();

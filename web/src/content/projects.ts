@@ -1,32 +1,54 @@
 import metadata from './routes.json';
-export type Project = {
-  slug: string; title: string; discipline: string; description: string;
-  href: string; kind: 'platform' | 'basketball' | 'landscape' | 'references';
+
+export const platform = {
+  slug: 'databuilds-platform',
+  title: 'The DataBuilds platform',
+  discipline: 'Data engineering',
+  description: "At some point, building this website became a data engineering project of its own. Here's a look at how I've put everything together, from collecting and storing data to transforming it with DuckDB and dbt.",
+  href: '/work/platform',
+  action: 'How this site works',
 };
 
-export const projects: Project[] = [
-  { slug: 'databuilds-platform', title: 'The DataBuilds platform', discipline: 'Data infrastructure',
-    description: 'The infrastructure behind this site. From ingestion and dbt models to object storage, lineage and application serving.',
-    href: '/work/platform', kind: 'platform' },
-  { slug: 'wnba-elite-impact', title: 'WNBA Elite Impact', discipline: 'Applied machine learning',
-    description: 'A structured feature and inference pipeline exploring the relationship between college performance and elite professional career impact.',
-    href: '/work/wnba-elite-impact', kind: 'basketball' },
-  { slug: 'landscape-intelligence', title: 'Landscape Intelligence', discipline: 'Computer vision',
-    description: 'An image classification pipeline that connects full-frame preprocessing, tiled model inference and interpretable results.',
-    href: '/work/landscape-intelligence', kind: 'landscape' },
-  { slug: 'reference-cleaner', title: 'Reference Cleaner', discipline: 'Data quality',
-    description: 'Parse, normalize and reconcile bibliographic references across Scopus and Web of Science exports.',
-    href: '/work/reference-cleaner', kind: 'references' },
-];
+export const projects = [
+  {
+    slug: 'wnba-elite-impact',
+    title: 'WNBA Elite Impact',
+    discipline: 'Machine learning',
+    description: "How much can a player's college basketball career tell us about their future in the WNBA? I built a model using historical NCAA and WNBA statistics to find out.",
+    href: '/work/wnba-elite-impact',
+    kind: 'basketball',
+    action: 'Try the model',
+  },
+  {
+    slug: 'landscape-intelligence',
+    title: 'Landscape Image Classifier',
+    discipline: 'Computer vision',
+    description: 'I trained a neural network on thousands of labeled images to see how well it could identify different types of landscapes. Upload a photo and see what it thinks.',
+    href: '/work/landscape-intelligence',
+    kind: 'landscape',
+    action: 'Upload a photo',
+  },
+  {
+    slug: 'reference-cleaner',
+    title: 'Reference Cleaner',
+    discipline: 'Research tools',
+    description: "If you've ever combined research citations from multiple databases, you've probably dealt with duplicate references and inconsistent formatting. I built this tool to make that process a little easier.",
+    href: '/work/reference-cleaner',
+    kind: 'references',
+    action: 'Clean your references',
+  },
+] as const;
+
+export const labIntro = "A few smaller projects I've put together over the years, mostly because I was curious how something worked.";
 
 export const experiments = [
-  { title: 'Conway’s Game of Life', detail: 'Cellular automata and emergent behavior', href: '/lab#life' },
-  { title: 'Monte Carlo Ellipses', detail: 'Numerical methods and geometry', href: '/lab#ellipses' },
-  { title: 'Happy Prime', detail: 'Number theory and algorithms', href: '/lab#happy-prime' },
+  { title: "Conway's Game of Life", detail: 'Seeing how a few simple rules can produce some surprisingly complex patterns.', href: '/lab#life' },
+  { title: 'Monte Carlo Ellipses', detail: 'Estimating the overlap between two ellipses using random points.', href: '/lab#ellipses' },
+  { title: 'Happy Prime', detail: 'Finding numbers that are both happy and prime.', href: '/lab#happy-prime' },
 ];
 
 export const navigation = [
-  { path: '/work', label: 'Work' }, { path: '/stack', label: 'Stack' },
+  { path: '/work', label: 'Projects' }, { path: '/stack', label: 'Stack' },
   { path: '/notes', label: 'Notes' }, { path: '/lab', label: 'Lab' },
   { path: '/about', label: 'About' },
 ] as const;

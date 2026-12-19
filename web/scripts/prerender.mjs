@@ -31,7 +31,8 @@ for (const [pathname, [title,description]] of Object.entries(metadata)) {
   await writeFile(directory+'/index.html', html);
 }
 await writeFile('dist/404.html', template.replace('<!--app-html-->', render('/not-found'))
-  .replace(/<title>.*?<\/title>/, '<title>Page not found | DataBuilds</title>'));
+  .replace(/<title>.*?<\/title>/, '<title>Page not found | DataBuilds</title>')
+  .replace(/<meta name="description"[^>]+>/, '<meta name="description" content="This page could not be found. Visit the homepage or browse Adam’s projects.">'));
 await copyFile('../static/images/og_image_1200x630.png','dist/og-image.png');
 await copyFile('../static/images/favicon.ico','dist/favicon.ico');
 await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+

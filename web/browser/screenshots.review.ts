@@ -63,8 +63,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await expect(page.getByText(/px · 70 tiles/)).toBeVisible();
             await capture('-classification');
           } else if (route === '/work/reference-cleaner') {
-            await page.getByLabel('Auto-merge confidence').fill('100');
-            await page.getByLabel('Review confidence').fill('0');
+            await page.getByLabel('Auto-merge score').fill('100');
+            await page.getByLabel('Review score').fill('0');
             await page.getByRole('button', { name: 'Analyze references' }).click();
             await page.getByLabel('Decision for pair 1', { exact: true }).selectOption('merge');
             await expect(page.getByText(/1 approved · 0 kept separate/)).toBeVisible();
