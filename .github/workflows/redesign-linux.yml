@@ -1,0 +1,148 @@
+name: Redesign Linux verification
+
+on:
+  push:
+    branches: [redesign/application-foundation]
+  pull_request:
+    branches: [redesign/application-foundation, master]
+    paths:
+      - '.github/**'
+      - 'web/**'
+      - 'api/**'
+      - 'contracts/**'
+      - 'deploy/**'
+      - '.dockerignore'
+      - 'workers/**'
+      - 'static/**'
+      - 'projects/**'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'analytics/**'
+      - 'app/**'
+      - 'pages/**'
+      - 'shared/**'
+      - 'tests/**'
+      - '*.py'
+      - 'pyproject.toml'
+      - 'poetry.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redesign-linux-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABUILDS_RELEASE: preview
+  DATABUILDS_EVENTS: disabled
+  DATABUILDS_TELEMETRY: 'off'
+  LOGGING_ENABLED: 'false'
+  WNBA_OFFLINE: '1'
+  AWS_EC2_METADATA_DISABLED: 'true'
+  TF_NUM_INTRAOP_THREADS: '2'
+  TF_NUM_INTEROP_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-redesign
+      - name: Build and prerender the preview
+        run: npm --prefix web run build
+      - name: Install the locked Chromium build and system libraries
+        working-directory: web
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Run the full suite and review matrix on React and FastAPI
+        run: npm --prefix web run test:browser -- --config=playwright.review.config.ts
+      - name: Check that each theme and viewport produced all captures
+        run: |
+          for theme in light dark; do
+            for width in 375 768 1440; do
+              folder="web/review-screenshots/$theme-$width"
+              count=$(find "$folder" -name '*.png' -type f -size +0c | wc -l)
+              echo "$folder — $count captures"
+              test "$count" -eq 14
+            done
+          done
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-screenshots
+          path: web/review-screenshots/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save HTML, JUnit, failure screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromium-report
+          path: |
+            web/playwright-report/
+            web/test-results/browser.xml
+            web/test-results/**/trace.zip
+            web/test-results/**/*.png
+            web/test-results/**/error-context.md
+          if-no-files-found: error
+          retention-days: 14
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the candidate locally and record its ID and byte size
+        run: |
+          mkdir -p "$RUNNER_TEMP/container-report"
+          docker build --platform linux/amd64 --file deploy/Dockerfile \
+            --build-arg DATABUILDS_RELEASE=preview --build-arg DATABUILDS_EVENTS=disabled \
+            --tag databuilds:review . 2>&1 | tee "$RUNNER_TEMP/container-report/build.log"
+          docker image inspect --format '{"id":"{{.Id}}","size_bytes":{{.Size}},"arch":"{{.Architecture}}"}' \
+            databuilds:review | tee "$RUNNER_TEMP/container-report/image.json"
+      - name: Start the unmodified release command without network access
+        run: |
+          mkdir -p "$RUNNER_TEMP/probe"
+          cp --parents scripts/verify_container.py api/tests/wnba_streamlit.json \
+            static/images/frisbee.jpeg web/src/content/routes.json "$RUNNER_TEMP/probe/"
+          chmod -R a+rX "$RUNNER_TEMP/probe"
+          docker run --detach --name databuilds-review --network none \
+            --cpus 2 --memory 2048m --memory-swap 2048m \
+            --mount "type=bind,src=$RUNNER_TEMP/probe,dst=/probe,readonly" \
+            --env DATABUILDS_TELEMETRY=off --env LOGGING_ENABLED=false --env WNBA_OFFLINE=1 \
+            databuilds:review
+      - name: Check health, routes, trained models, Cleaner and worker resource usage
+        run: |
+          docker exec databuilds-review python /probe/scripts/verify_container.py --container \
+            | tee "$RUNNER_TEMP/container-report/measurements.json"
+          docker stats --no-stream --format '{{json .}}' databuilds-review \
+            | tee "$RUNNER_TEMP/container-report/stats.json"
+      - name: Save startup diagnostics and remove the test container
+        if: always()
+        run: |
+          if docker container inspect databuilds-review >/dev/null 2>&1; then
+            trap 'docker rm --force databuilds-review' EXIT
+            docker logs databuilds-review > "$RUNNER_TEMP/container-report/server.log" 2>&1
+            docker inspect --format '{{json .State}}' databuilds-review > "$RUNNER_TEMP/container-report/state.json"
+          fi
+      - name: Save container evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-report
+          path: ${{ runner.temp }}/container-report/
+          if-no-files-found: error
+          retention-days: 14
