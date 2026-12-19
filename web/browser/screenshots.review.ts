@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import routes from '../src/content/routes.json';
+
+const routes = JSON.parse(readFileSync(new URL('../src/content/routes.json', import.meta.url), 'utf8'));
 
 const viewports = [
   { width: 375, height: 812 },
