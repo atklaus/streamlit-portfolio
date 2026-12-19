@@ -35,4 +35,5 @@ web/.test-build
 web/.prerender
 web/dist
 web/test-results
+web/review-screenshots/
 web/playwright-report

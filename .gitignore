@@ -135,6 +135,7 @@ web/.prerender/
 web/.vite/
 web/.test-build/
 web/test-results/
+web/review-screenshots/
 web/playwright-report/
 .preview/
 data/
