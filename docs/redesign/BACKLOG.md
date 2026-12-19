@@ -4,10 +4,13 @@ Updated December 19, 2026. [Implementation evidence](IMPLEMENTATION.md) supersed
 
 ## Remaining gates
 
+The [engineering checkpoint](VERIFICATION.md) separates local evidence from release acceptance. These gates apply to publication and cutover. Continue local product work independently.
+
 | ID | Priority | Status | Acceptance |
 | --- | --- | --- | --- |
-| F02, F04, F06 | P0 | Browser and independent review pending | Run the 18 Playwright cases on the combined real application. Review 375, 768 and 1440 pixel layouts in both themes, reduced motion, keyboard order, visible focus, zoom, screen reader output, errors and file downloads. Confirm clean CI. |
-| F05 | P1 | Local preview running, no hosted release | Build the Linux amd64 image and exercise a separate access-controlled review origin after authorization. Use no production credentials or routes. |
+| F02, F04, F06 | P0 | Browser launch blocked before all 18 page checks | Run the 18 Playwright cases on a permitted host with the combined real application. Capture the [screenshot set](RELEASE.md#verify-without-publishing). Review 375, 768 and 1440 pixel layouts in both themes, reduced motion, keyboard order, visible focus, zoom, screen reader output, errors and file downloads. Confirm clean CI. |
+| F05 | P1 | Local worker measured, Docker unavailable | Build the Linux amd64 image. Measure image size, startup, peak memory, sustained concurrency and recovery under the proposed limits. Exercise a separate access-controlled review origin after authorization. Use no production credentials or routes. |
+| Git | Publication | Local commits preserved, GitHub authentication unavailable | Recheck the remote tip and publish only the exact fast-forward history on the redesign branch when authorized and authenticated. |
 | D03, T02 | P0 | Local formats and SQL pass | Use an isolated R2 bucket and Iceberg catalog to test actual ingestion, bounded writer throughput, failure handling, rollover and session reconciliation. Check retry IDs and the visitor identity change. Keep one worker and one machine until shared deduplication and session recovery have been proven. |
 | R02 | Release gate | Local routing and SEO pass | Verify the origin selection through a real isolated Worker. Check cold/warm model responses, memory and timeout limits, cache behavior, five root assets together, old URLs, 404s and independence of public documentation. Validate direct-origin and ingress controls. |
 | R03 | Release gate | [Plan written](RELEASE.md) | Rehearse prior-image and legacy-origin rollback, including health, WebSocket and upload paths. Review existing default-branch deployment triggers. Require explicit production approval. |
@@ -32,7 +35,7 @@ Updated December 19, 2026. [Implementation evidence](IMPLEMENTATION.md) supersed
 | S01–S03 | Local and small hosted Stack profiles, links, keyboard controls, shareable selections and operating tradeoffs. |
 | P01–P02 | Reviewed dbt source snapshot, selected column documentation, dependency explorer and explicit provenance. |
 | B01–B03 | Request-local matching, both file formats and modes, advanced controls, manual review, deduplication, exports, concurrency and fixture comparisons. |
-| N01 | Shipped WNBA pipeline, sample and live roster paths, 99-column live parity check, feature explanations and explicit missing values. |
+| N01 | One shared cold model load, shipped WNBA pipeline, sample and live roster paths, 99-column live parity check, feature explanations and explicit missing values. |
 | L01 | Full-frame inference with the shipped SavedModel, measured CPU batches, bounded images and class score comparison. |
 | X01 | Life presets and configuration, original text-driven ellipse simulation with a finite sample, numeric simulation and Happy Prime sequence. |
 | T02, R02 | Opt-in event writer, privacy and duplicate checks, six dbt SQL models on local DuckDB, SEO output, finite redirects, admin exclusion and simulated Worker rollback. |

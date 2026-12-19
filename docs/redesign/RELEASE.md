@@ -2,6 +2,8 @@
 
 The release candidate lives on `redesign/application-foundation`. The review preview is local. No Fly app, Worker variable, route, bucket, schedule or production secret has changed. A future cutover requires explicit production approval. The existing push to `master` can deploy the legacy Fly app and run analytics. Review those triggers before any merge.
 
+The [December engineering checkpoint](VERIFICATION.md) records 93 passing non-browser checks and local resource measurements. Browser acceptance, the Linux container, isolated telemetry and hosted rollback still need evidence before cutover. Local product work can continue independently.
+
 ## Release unit and ownership
 
 Build one Linux amd64 image from [deploy/Dockerfile](../../deploy/Dockerfile) at a recorded commit. It includes the prerendered React site, FastAPI, the two trained artifacts and Cleaner fixtures. Node runs only during the build. The Python process has no Streamlit pages, administrative routes, dbt project or catalog credentials. Use a distinct Fly application for each approved release origin. Record the image digest, Fly release, machine count, Worker version, variables and prior origin together.
@@ -17,7 +19,11 @@ Keep [publishing ownership](../PUBLISHING.md) in force until approval. A candida
 
 ## Verify without publishing
 
-Use the [local setup](IMPLEMENTATION.md#local-run) and a clean checkout. Run the browser suite on a host with Chromium permission and port 4173 free. The verifier starts the combined server. Check keyboard navigation, visible focus, zoom, result tables, file selection, downloads, screen reader announcements and reduced motion at 375, 768 and 1440 CSS pixels in both themes. Review the results with the owner.
+The [candidate Dockerfile](../../deploy/Dockerfile) runs `api.site:warmed_site --factory`. The worker loads both trained models with offline inputs before accepting requests. A failed initialization blocks startup. Keep the prior origin serving while the replacement starts. The first health response took a median 6.713 seconds on macOS. Verify the proposed 60-second startup grace period on the target machine. A healthy process alone cannot confirm model parity.
+
+Use the [local setup](IMPLEMENTATION.md#local-run) and a clean checkout. Run the browser suite on a host with Chromium permission and port 4173 free. The verifier starts the combined server with lazy loading. Also smoke-test the preloaded worker before release.
+
+Check keyboard navigation, visible focus, zoom, result tables, file selection, downloads, screen reader announcements and reduced motion at 375, 768 and 1440 CSS pixels in both themes. Check direct addresses, in-app links, hydration, horizontal overflow, browser errors and empty, loading, error, retry and success states. Use the actual sample prediction and paper, the repository JPEG and both Cleaner file formats including manual review. Confirm the downloaded files match the results. Capture screenshots of Home, Work, Platform, Stack, WNBA, Landscape, Cleaner review and exports, all three Lab experiments, Notes and About. Record viewport, theme, revision and browser with each capture. Use public fixtures only. Review the results with the owner.
 
 ```sh
 (cd web && npx playwright install chromium)
@@ -26,10 +32,16 @@ DATABUILDS_RELEASE=production DATABUILDS_EVENTS=enabled npm --prefix web run bui
 DATABUILDS_RELEASE=production DATABUILDS_EVENTS=enabled api/.venv/bin/python -m pytest -q api/release_checks.py
 npm --prefix web run build
 docker build --platform linux/amd64 -f deploy/Dockerfile -t databuilds:review .
-docker run --rm --platform linux/amd64 -p 127.0.0.1:8080:8080 databuilds:review
+docker image inspect --format '{{.Id}} {{.Size}}' databuilds:review
+docker run --detach --rm --name databuilds-review --platform linux/amd64 \
+  --cpus 2 --memory 2048m --publish 127.0.0.1:8080:8080 \
+  --env DATABUILDS_TELEMETRY=off --env LOGGING_ENABLED=false --env WNBA_OFFLINE=1 databuilds:review
+docker stats --no-stream databuilds-review
 ```
 
-The production-mode local build only tests output. The last web build restores preview defaults. Test the review container over loopback, including both models after a cold start. Health is liveness only. Measure CPU, memory, latency and rejection rates with concurrent requests before accepting the proposed two shared CPUs and 2 GiB of memory. Exercise dropped requests and slow uploads. Verify an oversized body is rejected before processing, the app recovers from an upstream roster failure and `WNBA_OFFLINE=1` still permits sample predictions.
+Record the image ID and size in bytes. Measure from container start to the first successful `GET /api/v1/health`. Sample container CPU and memory through startup, idle, concurrent inference and recovery. Record the peak from the container memory controller where available. Compare with the [local workload](VERIFICATION.md#measured-runtime). Repeat cold starts and sustained mixed requests. Stop the local rehearsal with `docker stop databuilds-review` after collecting results.
+
+The production-mode local build only tests output. The last web build restores preview defaults. Test the review container over loopback, including both models after a cold start. Health is liveness only. Measure CPU, memory, latency and rejection rates with concurrent requests before accepting the proposed two shared CPUs and 2 GiB of memory. Exercise dropped requests and slow uploads. Verify an oversized body is rejected before processing and `WNBA_OFFLINE=1` still permits sample predictions. Exercise upstream roster failure and recovery separately using a controlled adapter fixture.
 
 ## Stage separately
 

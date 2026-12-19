@@ -4,7 +4,9 @@ Updated December 19, 2026 on `redesign/application-foundation`. The local React 
 
 ## Phase 2 handoff
 
-The [product vision](PRODUCT_VISION.md) and [roadmap](ROADMAP.md) establish the direction and review process for product development. This documentation milestone leaves the application and deployment configuration unchanged. The [verification record](#verification-record) covers the migration checkpoint.
+The [product vision](PRODUCT_VISION.md) and [roadmap](ROADMAP.md) establish the direction and review process for product development. The [original verification record](#verification-record) covers the migration checkpoint.
+
+**December 19, 2026 · Engineering checkpoint.** The [current verification record](VERIFICATION.md) documents 93 passing non-browser tests, the combined HTTP workflows, one shared WNBA model load and the proposed preloaded release worker. The release worker trades longer startup and higher idle memory for responsive endpoints during first use. Browser screenshots, Linux execution, exact GitHub publication and isolated hosting checks remain open. Product development can continue locally.
 
 For each subsequent phase, add a short dated entry with the user outcome, the decision and its tradeoff, the checks performed and any remaining limitation. Link related backlog items and evidence. Leave earlier results tied to the revision that produced them.
 
@@ -26,6 +28,8 @@ TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM
 DATABUILDS_TELEMETRY=off api/.venv/bin/python -m uvicorn api.site:app \
   --host 127.0.0.1 --port 4173 --limit-concurrency 24 --no-access-log
 ```
+
+To match the review worker, replace `api.site:app` in the command above with `api.site:warmed_site --factory --workers 1`. This initializes both models before the first health response. Keep the default command for lazy development startup.
 
 For development see the [API guide](../../api/README.md) and [web guide](../../web/README.md). FastAPI owns the contract. Regenerate `contracts/openapi.json` with `api/.venv/bin/python -m api.export_contracts`, then run `npm --prefix web run contracts`. The verifier checks both generated outputs. The API dispatches only under `/api/` on the combined server. The page server serves the finite route set and assets, returns a genuine 404 for unknown paths and leaves API responses uncached.
 
@@ -87,7 +91,7 @@ The writer serializes snapshots and remembers 256 actions per session across 2,0
 
 ## Verification record
 
-With supported Python 3.11 and installed web dependencies, run `poetry install --only main` for the legacy environment, then `poetry run python scripts/verify.py`. A local Python 3.11 environment populated from the lockfile can also run `.venv/bin/python scripts/verify.py`. The current run passed the following checks.
+With supported Python 3.11 and installed web dependencies, run `poetry install --only main` for the legacy environment, then `poetry run python scripts/verify.py`. A local Python 3.11 environment populated from the lockfile can also run `.venv/bin/python scripts/verify.py`. The original migration run through `1c98321` passed the following checks. See the [engineering checkpoint](VERIFICATION.md) for the subsequent rerun.
 
 | Suite | Passed | Evidence |
 | --- | ---: | --- |
@@ -98,4 +102,4 @@ With supported Python 3.11 and installed web dependencies, run `poetry install -
 
 TypeScript, generated contract drift, both Vite builds and all six inventory asset digests passed. The three release checks passed separately with production metadata and event opt-in enabled locally. The final preview was rebuilt with defaults. A loopback HTTP run checked all ten pages, health, redirect and admin behavior, a WNBA prediction, a combined Cleaner run with five files and the six-score image response.
 
-**Open verification.** The 18 Playwright cases were enumerated. Local macOS process restrictions prevented browser startup and the managed in-app browser denied local navigation despite user permission. The current build still needs rendered desktop, tablet and mobile checks, visual review in both themes, actual download and keyboard checks and assistive-technology review. jsdom has no layout engine. The Docker engine was unavailable. Linux dependency resolution and the installed API dependency check passed. A clean temporary tree containing only the final Dockerfile stage’s copied files served both models, Cleaner, static resources and health without importing Streamlit on macOS. The image, isolated hosted preview, real edge rollback and live data integration have not run. Streamlit is retained as a comparison and rollback target.
+**At the original checkpoint.** The 18 Playwright cases were enumerated. Local macOS process restrictions prevented browser startup and the managed in-app browser denied local navigation despite user permission. The current build still needs rendered desktop, tablet and mobile checks, visual review in both themes, actual download and keyboard checks and assistive-technology review. jsdom has no layout engine. The Docker engine was unavailable. Linux dependency resolution and the installed API dependency check passed. A clean temporary tree containing only the final Dockerfile stage’s copied files served both models, Cleaner, static resources and health without importing Streamlit on macOS. The image, isolated hosted preview, real edge rollback and live data integration have not run. Streamlit is retained as a comparison and rollback target.

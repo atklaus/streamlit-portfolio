@@ -2,7 +2,7 @@
 
 **React and FastAPI review branch** · [Product vision](docs/redesign/PRODUCT_VISION.md) · [Implementation roadmap](docs/redesign/ROADMAP.md)
 
-[Run the complete preview](docs/redesign/IMPLEMENTATION.md#local-run) · [Page audit and verification](docs/redesign/IMPLEMENTATION.md#page-audit) · [Proposed deployment and rollback](docs/redesign/RELEASE.md)
+[Run the complete preview](docs/redesign/IMPLEMENTATION.md#local-run) · [Page audit](docs/redesign/IMPLEMENTATION.md#page-audit) · [Engineering checkpoint](docs/redesign/VERIFICATION.md) · [Proposed deployment and rollback](docs/redesign/RELEASE.md)
 
 The following sections describe the existing Streamlit production deployment and data platform.
 
