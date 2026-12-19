@@ -13,6 +13,8 @@
     "build": "vite build --manifest && vite build --ssr src/entry-server.tsx --outDir .prerender && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "verify": "npm run contracts:check && npm run typecheck && npm test && npm run build",
+    "verify:browser": "cd .. && python3 -m scripts.verify_browser",
+    "smoke:browser": "node scripts/smoke-browser.mjs",
     "test:browser": "playwright test",
     "contracts": "openapi-typescript ../contracts/openapi.json -o src/api/openapi.generated.ts",
     "contracts:check": "openapi-typescript ../contracts/openapi.json -o src/api/openapi.generated.ts --check"

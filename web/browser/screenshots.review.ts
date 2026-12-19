@@ -29,7 +29,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             // fixed offscreen controls stay outside Chromium's full-page capture.
             await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
             await page.screenshot({
-              path: resolve('review-screenshots', variant, name + suffix + '.png'),
+              path: resolve(process.env.DATABUILDS_BROWSER_OUTPUT || '.', 'review-screenshots', variant, name + suffix + '.png'),
               fullPage: true,
               animations: 'disabled',
             });

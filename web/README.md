@@ -12,6 +12,10 @@ Keep the accepted tokens in `src/styles/tokens.css`, the shared layout and the e
 
 `npm run verify` checks contract drift and types, runs the Node tests and builds the prerendered route documents. The tests include React hydration, keyboard interactions, axe rules and contrast calculations. Real layout and file workflows require Playwright.
 
+For a complete verification run from this directory in a regular Mac Terminal, use `npm run verify:browser`. It creates a private build on an available port and preserves each run's evidence. See [setup and diagnostics](../docs/redesign/BROWSER.md) for prerequisites, smoke-only commands and report paths.
+
+For the lower-level commands used by CI, run
+
 ```sh
 npx playwright install chromium
 npm run test:browser

@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+const localPort = process.env.DATABUILDS_BROWSER_PORT;
+
 export default defineConfig({
   testDir: './browser',
   fullyParallel: false,
@@ -7,13 +9,14 @@ export default defineConfig({
   timeout: 90000,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://127.0.0.1:' + (localPort ? Number(localPort) : 4173),
     browserName: 'chromium',
-    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
-      : {},
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+      ...(localPort ? { chromiumSandbox: true } : {}),
+    },
   },
-  webServer: [{
+  webServer: localPort ? [] : [{
     command: '"' + (process.env.DATABUILDS_API_PYTHON || 'api/.venv/bin/python') + '" -m uvicorn api.site:app --host 127.0.0.1 --port 4173 --no-access-log',
     cwd: '..',
     url: 'http://127.0.0.1:4173/api/v1/health',

@@ -31,6 +31,7 @@ README.md
 **/.venv
 **/.env.*
 **/.aws
+web/.preview
 web/.test-build
 web/.prerender
 web/dist
