@@ -256,7 +256,32 @@ def test_review_kept_unsure_and_transitive_conflicts():
 def test_streamlit_ui_thresholds_match_both_sample_workflows():
     with TestClient(app) as client:
         for name, docs, refs, clusters in (("scopus", 5, 19, 14), ("wos", 4, 16, 11)):
-            data = client.post(ANALYZE, json={"sample": name, "options": {
-                "auto_merge_threshold": 85, "review_threshold": 85}}).json()["summary"]
-            assert (data["documents"], data["references"], data["clusters"]) == (docs, refs, clusters)
+            data = client.post(
+                ANALYZE,
+                json={
+                    "sample": name,
+                    "options": {"auto_merge_threshold": 85, "review_threshold": 85},
+                },
+            ).json()["summary"]
+            assert (data["documents"], data["references"], data["clusters"]) == (
+                docs,
+                refs,
+                clusters,
+            )
             assert data["merged_clusters"] == 5
+
+
+def test_expanded_header_limit_and_no_references():
+    with TestClient(app) as client:
+        header = '"References' + ",Column" * 512 + '"\n'
+        response = client.post(
+            ANALYZE, json={"files": [upload(".csv", header + "Private row\n")]}
+        )
+        assert response.status_code == 422 and "Private row" not in response.text
+        body = {"files": [upload(".csv", "Title,References\nStudy,\n")]}
+        info = client.post(ANALYZE, json=body).json()
+        assert info["summary"]["references"] == 0 and not info["pairs"]
+        export = client.post(
+            EXPORT, json=dict(body, approved=[], operation_id=info["operation_id"])
+        ).json()
+        assert export["exports"][0]["text"] == "Title,References\nStudy,\n"

@@ -36,7 +36,9 @@ def _split_scopus_line(line: str, header_len: int) -> List[str]:
     return [field.strip() for field in fields]
 
 
-def _normalize_scopus_rows(rows: List[List[str]]) -> Tuple[List[str], List[List[str]]]:
+def _normalize_scopus_rows(
+    rows: List[List[str]], *, max_columns: int | None = None
+) -> Tuple[List[str], List[List[str]]]:
     if not rows:
         raise ValueError("Scopus CSV appears empty")
 
@@ -44,6 +46,10 @@ def _normalize_scopus_rows(rows: List[List[str]]) -> Tuple[List[str], List[List[
     if len(header) == 1 and "," in header[0]:
         header = [col.strip() for col in _parse_csv_line(header[0])]
 
+    # Quoted exports can contain an entire header inside a single CSV field.
+    # Check its expanded width before padding any data rows.
+    if max_columns is not None and len(header) > max_columns:
+        raise ValueError("Too many columns.")
     data_rows = rows[1:]
     normalized_rows: List[List[str]] = []
     for row in data_rows:
@@ -73,9 +79,9 @@ def load_scopus_csv(
                 raise ValueError("Scopus dimensions exceed the processing limit.")
             rows.append(row)
 
-    header, normalized_rows = _normalize_scopus_rows(rows)
-    if max_rows is not None and len(header) > 512:
-        raise ValueError("Too many columns.")
+    header, normalized_rows = _normalize_scopus_rows(
+        rows, max_columns=512 if max_rows is not None else None
+    )
     df = pd.DataFrame(normalized_rows, columns=header)
 
     ref_col = find_column_case_insensitive(df.columns, "References")

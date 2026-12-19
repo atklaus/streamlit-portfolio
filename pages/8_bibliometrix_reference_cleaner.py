@@ -643,7 +643,7 @@ with page_guard(os.path.basename(__file__)):
 
                             status.update(label="Matching + clustering", state="running")
                             mapping_df, summary, mapping_dict, review_pairs_df = canonicalize_references(
-                                    options=matching, max_candidates_per_ref=int(max_candidates),
+                                options=matching, max_candidates_per_ref=int(max_candidates),
                                 raw_references=raw_refs,
                                 auto_merge_threshold=auto_merge_threshold,
                                 review_threshold=review_threshold,
